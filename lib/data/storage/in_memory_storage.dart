@@ -273,7 +273,7 @@ class InMemoryStorage implements Storage {
 
   @override
   Future<T> transaction<T>(Future<T> Function(StorageExecutor tx) block) async {
-    final Map<String, List<Map<String, Object?>>> snapshot =
+    final Map<String, List<Map<String, Object?>>> workingTables =
         <String, List<Map<String, Object?>>>{
           for (final MapEntry<String, List<Map<String, Object?>>> entry
               in _tables.entries)
@@ -281,19 +281,12 @@ class InMemoryStorage implements Storage {
                 .map((Map<String, Object?> r) => Map<String, Object?>.from(r))
                 .toList(),
         };
-    final InMemoryStorage working = InMemoryStorage._(_tables);
-    try {
-      final T result = await block(working);
-      _tables
-        ..clear()
-        ..addAll(working._tables);
-      return result;
-    } catch (_) {
-      _tables
-        ..clear()
-        ..addAll(snapshot);
-      rethrow;
-    }
+    final InMemoryStorage working = InMemoryStorage._(workingTables);
+    final T result = await block(working);
+    _tables
+      ..clear()
+      ..addAll(working._tables);
+    return result;
   }
 
   @override

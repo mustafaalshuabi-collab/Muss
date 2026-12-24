@@ -136,7 +136,7 @@ void main() {
       final BackupSnapshot snapshot = await backup.export(storage);
       final Map<String, Object?> tampered =
           jsonDecode(snapshot.toJson()) as Map<String, Object?>;
-      (tampered['tables'] as Map<String, Object?>)['app_settings'] =
+      (tampered['tables'] as Map<String, Object?>)['organizations'] =
           <Object?>[];
       await expectLater(
         backup.restore(storage, jsonEncode(tampered)),
