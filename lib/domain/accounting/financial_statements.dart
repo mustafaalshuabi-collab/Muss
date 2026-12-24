@@ -473,7 +473,7 @@ class FinancialStatementService {
     ReportFilter filter,
   ) async {
     final BalanceSheet bs = await balanceSheet(tx, organizationId, filter);
-    final IncomeStatement is = await incomeStatement(tx, organizationId, filter);
+    final IncomeStatement income = await incomeStatement(tx, organizationId, filter);
     final Money currentAssets = bs.assets.fold<Money>(
       Money.zero(filter.currency),
       (Money sum, TrialBalanceRow r) =>
@@ -492,10 +492,10 @@ class FinancialStatementService {
     return FinancialRatios(
       currentRatio: _ratio(currentAssets, currentLiabilities),
       quickRatio: _ratio(currentAssets - inventory, currentLiabilities),
-      grossMarginPercent: _percent(is.grossProfit, is.totalRevenue),
-      netMarginPercent: _percent(is.netIncome, is.totalRevenue),
+      grossMarginPercent: _percent(income.grossProfit, income.totalRevenue),
+      netMarginPercent: _percent(income.netIncome, income.totalRevenue),
       debtToEquity: _ratio(bs.totalLiabilities, bs.totalEquity),
-      returnOnAssetsPercent: _percent(is.netIncome, bs.totalAssets),
+      returnOnAssetsPercent: _percent(income.netIncome, bs.totalAssets),
     );
   }
 
