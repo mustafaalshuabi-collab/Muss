@@ -100,7 +100,6 @@ class PayrollService {
           'Deductions exceed gross pay for ${employee.name}',
         );
       }
-      totalGross += gross;
       totalDeductions += input.deductions;
       totalNet += net;
       payslips.add(

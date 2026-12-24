@@ -504,7 +504,7 @@ class _RevenueChart extends StatelessWidget {
     return BarChart(
       BarChartData(
         maxY: maxY * 1.15,
-        borderData: const FlBorderData(show: false),
+        borderData: FlBorderData(show: false),
         gridData: const FlGridData(show: true, drawVerticalLine: false),
         titlesData: FlTitlesData(
           topTitles: const AxisTitles(
