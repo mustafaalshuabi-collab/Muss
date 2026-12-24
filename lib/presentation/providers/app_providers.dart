@@ -9,6 +9,7 @@ import 'package:muss/core/l10n/app_localizations.dart';
 import 'package:muss/core/storage/storage.dart';
 import 'package:muss/core/utils/id.dart';
 import 'package:muss/data/auth/auth_service.dart';
+import 'package:muss/data/auth/local_auth_service.dart';
 import 'package:muss/data/backup/backup_service.dart';
 import 'package:muss/data/remote/backend_client.dart';
 import 'package:muss/data/storage/sqlite_storage.dart';
@@ -107,6 +108,10 @@ final secureStorageProvider = Provider<FlutterSecureStorage>(
   (_) => const FlutterSecureStorage(),
 );
 
+final localAuthServiceProvider = Provider<LocalAuthService>(
+  (_) => const LocalAuthService(),
+);
+
 class BackendConfig {
   const BackendConfig({required this.baseUrl, required this.anonKey});
 
@@ -158,9 +163,42 @@ final activeOrganizationProvider = FutureProvider<Organization?>((ref) async {
   return all.isEmpty ? null : all.first;
 });
 
+/// Returns true when the active organization has password-protected users
+/// and no valid persisted local session exists.
+final authGateProvider = FutureProvider<bool>((ref) async {
+  final Storage storage = await ref.watch(storageProvider.future);
+  final Organization? org = await ref.watch(activeOrganizationProvider.future);
+  if (org == null) return false;
+  final LocalAuthService auth = ref.watch(localAuthServiceProvider);
+  if (!await auth.requiresSignIn(storage, org.id)) return false;
+  final AppUser? restored = await auth.restoreSession(storage, org);
+  return restored == null;
+});
+
 class CurrentUserNotifier extends Notifier<AppUser?> {
   @override
-  AppUser? build() => null;
+  AppUser? build() {
+    unawaited(_restore());
+    return null;
+  }
+
+  Future<void> _restore() async {
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final String? stored = prefs.getString(LocalAuthService.sessionKey);
+      if (stored == null || stored.isEmpty) return;
+      final Storage storage = await ref.read(storageProvider.future);
+      final Organization? org = await ref.read(
+        activeOrganizationProvider.future,
+      );
+      final AppUser? user = await ref
+          .read(localAuthServiceProvider)
+          .restoreSession(storage, org);
+      if (user != null) state = user;
+    } on Exception {
+      // A corrupt or stale persisted session is treated as signed out.
+    }
+  }
 
   void setUser(AppUser? user) => state = user;
 }

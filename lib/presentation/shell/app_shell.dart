@@ -134,6 +134,16 @@ class AppShell extends ConsumerWidget {
                   )
                   .toList(),
             ),
+          if (user != null)
+            IconButton(
+              tooltip: s.signOut,
+              icon: const Icon(Icons.logout),
+              onPressed: () async {
+                await ref.read(localAuthServiceProvider).signOut();
+                ref.read(currentUserProvider.notifier).setUser(null);
+                ref.invalidate(authGateProvider);
+              },
+            ),
           IconButton(
             tooltip: s.language,
             icon: Icon(

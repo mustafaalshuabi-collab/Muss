@@ -269,4 +269,13 @@ class AppStrings {
   String get email => isArabic ? 'البريد الإلكتروني' : 'Email';
   String get password => isArabic ? 'كلمة المرور' : 'Password';
   String get rate => isArabic ? 'المعدل' : 'Rate';
+  String get signIn => isArabic ? 'تسجيل الدخول' : 'Sign In';
+  String get loginHint => isArabic
+      ? 'أدخل بيانات حسابك للمتابعة'
+      : 'Enter your account credentials to continue';
+  String get invalidCredentials => isArabic
+      ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة'
+      : 'Invalid email or password';
+  String get adminName => isArabic ? 'اسم المسؤول' : 'Administrator Name';
+  String get baseCurrency => isArabic ? 'العملة الأساسية' : 'Base Currency';
 }

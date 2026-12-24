@@ -4,7 +4,9 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:muss/core/l10n/app_localizations.dart';
+import 'package:muss/core/errors/failures.dart';
 import 'package:muss/core/money/money.dart';
+import 'package:muss/core/security/password_hasher.dart';
 import 'package:muss/core/storage/storage.dart';
 import 'package:muss/core/theme/app_theme.dart';
 import 'package:muss/domain/accounting/chart_of_accounts.dart';
@@ -397,60 +399,143 @@ class DashboardScreen extends ConsumerWidget {
   ) async {
     final AppStrings s = AppLocalizations.of(context);
     final TextEditingController nameController = TextEditingController();
+    final TextEditingController adminNameController = TextEditingController(
+      text: 'Administrator',
+    );
     final TextEditingController emailController = TextEditingController(
       text: 'admin@muss.local',
     );
+    final TextEditingController passwordController = TextEditingController();
+    const List<String> currencies = <String>[
+      'SAR',
+      'USD',
+      'AED',
+      'EUR',
+      'GBP',
+      'KWD',
+    ];
+    String baseCurrency = 'SAR';
     final int year = DateTime.now().year;
     final bool created =
         await showDialog<bool>(
           context: context,
-          builder: (BuildContext dialogContext) => AlertDialog(
-            title: Text(s.createOrganization),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                TextField(
-                  controller: nameController,
-                  decoration: InputDecoration(labelText: s.name),
-                  autofocus: true,
+          builder: (BuildContext dialogContext) => StatefulBuilder(
+            builder: (BuildContext dialogContext, StateSetter setDialogState) =>
+                AlertDialog(
+                  title: Text(s.createOrganization),
+                  content: SizedBox(
+                    width: 440,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          TextField(
+                            controller: nameController,
+                            decoration: InputDecoration(labelText: s.name),
+                            autofocus: true,
+                          ),
+                          const SizedBox(height: 10),
+                          DropdownButtonFormField<String>(
+                            initialValue: baseCurrency,
+                            decoration: InputDecoration(
+                              labelText: s.baseCurrency,
+                            ),
+                            items: currencies
+                                .map(
+                                  (String c) => DropdownMenuItem<String>(
+                                    value: c,
+                                    child: Text(c),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (String? v) => setDialogState(
+                              () => baseCurrency = v ?? baseCurrency,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          TextField(
+                            controller: adminNameController,
+                            decoration: InputDecoration(
+                              labelText: s.adminName,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          TextField(
+                            controller: emailController,
+                            decoration: InputDecoration(labelText: s.email),
+                            keyboardType: TextInputType.emailAddress,
+                          ),
+                          const SizedBox(height: 10),
+                          TextField(
+                            controller: passwordController,
+                            decoration: InputDecoration(
+                              labelText: s.password,
+                            ),
+                            obscureText: true,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  actions: <Widget>[
+                    TextButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(false),
+                      child: Text(s.cancel),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(true),
+                      child: Text(s.create),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: emailController,
-                  decoration: InputDecoration(labelText: s.currentUser),
-                  keyboardType: TextInputType.emailAddress,
-                ),
-              ],
-            ),
-            actions: <Widget>[
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: Text(s.cancel),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.of(dialogContext).pop(true),
-                child: Text(s.create),
-              ),
-            ],
           ),
         ) ??
         false;
-    if (!created || !context.mounted || nameController.text.trim().isEmpty) {
+    if (!created || !context.mounted) return;
+    if (nameController.text.trim().isEmpty ||
+        emailController.text.trim().isEmpty ||
+        passwordController.text.length < 6) {
+      showFailure(
+        context,
+        const ValidationFailure(
+          'Organization name, email and a password of at least 6 characters are required',
+        ),
+      );
       return;
     }
     try {
       final Storage storage = await ref.read(storageProvider.future);
-      await ref
+      final String email = emailController.text.trim().toLowerCase();
+      final Organization created = await ref
           .read(setupServiceProvider)
           .createOrganization(
             storage,
             name: nameController.text.trim(),
-            baseCurrency: 'SAR',
-            adminEmail: emailController.text.trim(),
+            baseCurrency: baseCurrency,
+            adminEmail: email,
+            adminDisplayName: adminNameController.text.trim().isEmpty
+                ? 'Administrator'
+                : adminNameController.text.trim(),
+            passwordHash: PasswordHasher.hash(passwordController.text),
             fiscalYear: year,
           );
-      if (context.mounted) ref.invalidate(activeOrganizationProvider);
-      if (context.mounted) ref.invalidate(dashboardDataProvider);
+      final List<Map<String, Object?>> users = await storage.query(
+        'users',
+        where: 'organization_id = ? AND email = ?',
+        whereArgs: <Object?>[created.id, email],
+        limit: 1,
+      );
+      if (users.isNotEmpty) {
+        final AppUser admin = AppUser.fromMap(users.first);
+        await ref.read(localAuthServiceProvider).persistSession(admin.id);
+        ref.read(currentUserProvider.notifier).setUser(admin);
+      }
+      if (context.mounted) {
+        ref.invalidate(organizationsProvider);
+        ref.invalidate(activeOrganizationProvider);
+        ref.invalidate(dashboardDataProvider);
+        ref.invalidate(authGateProvider);
+      }
     } catch (error) {
       if (context.mounted) showFailure(context, error);
     }

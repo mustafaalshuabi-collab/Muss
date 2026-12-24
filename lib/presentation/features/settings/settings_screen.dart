@@ -224,8 +224,11 @@ class SettingsScreen extends ConsumerWidget {
                         await ref
                             .read(setupServiceProvider)
                             .setActiveOrganization(storage, v);
+                        await ref.read(localAuthServiceProvider).signOut();
+                        ref.read(currentUserProvider.notifier).setUser(null);
                         ref.invalidate(activeOrganizationProvider);
                         ref.invalidate(_settingsProvider);
+                        ref.invalidate(authGateProvider);
                       } catch (error) {
                         if (context.mounted) showFailure(context, error);
                       }
