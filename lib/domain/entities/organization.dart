@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:muss/core/money/money.dart';
 
 enum InventoryValuationMethod { fifo, weightedAverage }
@@ -86,6 +88,23 @@ class Branch {
     code: (map['code'] as String?) ?? '',
     isActive: (map['is_active'] as int?) != 0,
   );
+
+  static Set<String> _permissionsFromJson(Object? raw) {
+    if (raw is List<Object?>) {
+      return raw.map((Object? e) => e as String).toSet();
+    }
+    if (raw is String && raw.isNotEmpty) {
+      try {
+        final Object? decoded = jsonDecode(raw);
+        if (decoded is List<Object?>) {
+          return decoded.map((Object? e) => e as String).toSet();
+        }
+      } on FormatException {
+        return <String>{};
+      }
+    }
+    return <String>{};
+  }
 }
 
 /// Granular permission identifiers. Format: `<resource>.<action>`.
@@ -264,7 +283,7 @@ class AppUser {
     'email': email,
     'display_name': displayName,
     'role': role.name,
-    'permissions_json': customPermissions.toList(),
+    'permissions_json': jsonEncode(customPermissions.toList()),
     'is_active': isActive ? 1 : 0,
   };
 
@@ -277,10 +296,7 @@ class AppUser {
       (AppRole r) => r.name == map['role'],
       orElse: () => AppRole.custom,
     ),
-    customPermissions:
-        ((map['permissions_json'] as List<Object?>?) ?? const <Object?>[])
-            .map((Object? e) => e as String)
-            .toSet(),
+    customPermissions: _permissionsFromJson(map['permissions_json']),
     isActive: (map['is_active'] as int?) != 0,
   );
 }
