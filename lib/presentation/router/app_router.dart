@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:muss/domain/entities/organization.dart';
 import 'package:muss/presentation/features/accounts/accounts_screen.dart';
 import 'package:muss/presentation/features/assets/assets_screen.dart';
+import 'package:muss/presentation/features/budgets/budgets_screen.dart';
 import 'package:muss/presentation/features/cash/cash_screen.dart';
 import 'package:muss/presentation/features/contacts/contacts_screen.dart';
 import 'package:muss/presentation/features/dashboard/dashboard_screen.dart';
@@ -29,6 +30,7 @@ abstract final class AppRoutes {
   static const String reports = '/reports';
   static const String payroll = '/payroll';
   static const String assets = '/assets';
+  static const String budgets = '/budgets';
   static const String settings = '/settings';
 
   static const List<String> all = <String>[
@@ -43,6 +45,7 @@ abstract final class AppRoutes {
     reports,
     payroll,
     assets,
+    budgets,
     settings,
   ];
 }
@@ -60,6 +63,7 @@ String? requiredPermission(String path) => switch (path) {
   AppRoutes.reports => Permissions.reportsView,
   AppRoutes.payroll => Permissions.payrollManage,
   AppRoutes.assets => Permissions.assetManage,
+  AppRoutes.budgets => Permissions.reportsView,
   AppRoutes.settings => Permissions.settingsManage,
   _ => null,
 };
@@ -119,6 +123,10 @@ GoRouter createAppRouter(Ref ref) {
           GoRoute(
             path: AppRoutes.assets,
             builder: (_, _) => const AssetsScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.budgets,
+            builder: (_, _) => const BudgetsScreen(),
           ),
           GoRoute(
             path: AppRoutes.settings,

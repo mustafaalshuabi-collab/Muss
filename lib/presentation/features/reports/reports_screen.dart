@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:muss/core/errors/failures.dart';
 import 'package:muss/core/l10n/app_localizations.dart';
 import 'package:muss/core/storage/storage.dart';
 import 'package:muss/data/export/report_exporter.dart';
@@ -20,12 +21,14 @@ class ReportQuery {
     this.fromDate,
     this.toDate,
     this.accountId,
+    this.branchId,
   });
 
   final String reportId;
   final DateTime? fromDate;
   final DateTime? toDate;
   final String? accountId;
+  final String? branchId;
 
   ReportQuery copyWith({
     String? reportId,
@@ -33,11 +36,14 @@ class ReportQuery {
     DateTime? toDate,
     String? accountId,
     bool clearAccount = false,
+    String? branchId,
+    bool clearBranch = false,
   }) => ReportQuery(
     reportId: reportId ?? this.reportId,
     fromDate: fromDate ?? this.fromDate,
     toDate: toDate ?? this.toDate,
     accountId: clearAccount ? null : (accountId ?? this.accountId),
+    branchId: clearBranch ? null : (branchId ?? this.branchId),
   );
 }
 
@@ -67,6 +73,7 @@ final _reportProvider = FutureProvider.family<ReportTable, ReportQuery>((
       fromDate: query.fromDate,
       toDate: query.toDate,
       accountId: query.accountId,
+      branchId: query.branchId,
       currency: org.functionalCurrency,
     ),
     strings: strings,
@@ -80,6 +87,21 @@ final _reportAccountsProvider = FutureProvider<List<Account>>((ref) async {
   if (org == null) return const <Account>[];
   return ref.read(statementsProvider).accounts(storage, org.id);
 });
+
+final _reportBranchesProvider =
+    FutureProvider<List<Map<String, Object?>>>((ref) async {
+      final Storage storage = await ref.watch(storageProvider.future);
+      final Organization? org = await ref.watch(
+        activeOrganizationProvider.future,
+      );
+      if (org == null) return const <Map<String, Object?>>[];
+      return storage.query(
+        'branches',
+        where: 'organization_id = ?',
+        whereArgs: <Object?>[org.id],
+        orderBy: 'name ASC',
+      );
+    });
 
 class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key});
@@ -100,6 +122,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final AsyncValue<ReportTable> table = ref.watch(_reportProvider(_query));
     final AsyncValue<List<Account>> accounts = ref.watch(
       _reportAccountsProvider,
+    );
+    final AsyncValue<List<Map<String, Object?>>> branches = ref.watch(
+      _reportBranchesProvider,
     );
 
     return AsyncView<ReportTable>(
@@ -162,6 +187,36 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
+                AsyncView<List<Map<String, Object?>>>(
+                  value: branches,
+                  onRetry: () => ref.invalidate(_reportBranchesProvider),
+                  builder: (BuildContext context,
+                          List<Map<String, Object?>> list) =>
+                      DropdownButtonFormField<String?>(
+                        initialValue: _query.branchId,
+                        isExpanded: true,
+                        decoration: InputDecoration(labelText: s.branch),
+                        items: <DropdownMenuItem<String?>>[
+                          DropdownMenuItem<String?>(
+                            value: null,
+                            child: Text(s.allBranches),
+                          ),
+                          ...list.map(
+                            (Map<String, Object?> b) =>
+                                DropdownMenuItem<String?>(
+                                  value: b['id'] as String,
+                                  child: Text((b['name'] as String?) ?? ''),
+                                ),
+                          ),
+                        ],
+                        onChanged: (String? v) => setState(
+                          () => _query = v == null
+                              ? _query.copyWith(clearBranch: true)
+                              : _query.copyWith(branchId: v),
+                        ),
+                      ),
+                ),
+                const SizedBox(height: 12),
                 if (_query.reportId == 'general_ledger')
                   AsyncView<List<Account>>(
                     value: accounts,
@@ -211,13 +266,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 label: Text(s.exportExcel),
               ),
               FilledButton.icon(
-                onPressed: () async {
-                  try {
-                    await _exporter.printOrSharePdf(data, rtl: rtl);
-                  } catch (error) {
-                    if (context.mounted) showFailure(context, error);
-                  }
-                },
+                onPressed: () => _printPdf(context, data, rtl),
                 icon: const Icon(Icons.picture_as_pdf_outlined),
                 label: Text(s.exportPdf),
               ),
@@ -252,6 +301,24 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     );
   }
 
+  Future<void> _printPdf(
+    BuildContext context,
+    ReportTable data,
+    bool rtl,
+  ) async {
+    final AppStrings s = AppLocalizations.of(context);
+    final AppUser? user = ref.read(currentUserProvider);
+    if (user != null && !user.has(Permissions.reportsExport)) {
+      showFailure(context, PermissionFailure(s.noPermission));
+      return;
+    }
+    try {
+      await _exporter.printOrSharePdf(data, rtl: rtl);
+    } catch (error) {
+      if (context.mounted) showFailure(context, error);
+    }
+  }
+
   Future<void> _pickDate(BuildContext context, {required bool isFrom}) async {
     final DateTime now = DateTime.now();
     final DateTime initial = (isFrom ? _query.fromDate : _query.toDate) ?? now;
@@ -274,6 +341,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final ReportTable? data = ref.read(_reportProvider(_query)).value;
     if (data == null) {
       showFailure(context, s.loading);
+      return;
+    }
+    final AppUser? user = ref.read(currentUserProvider);
+    if (user != null && !user.has(Permissions.reportsExport)) {
+      showFailure(context, PermissionFailure(s.noPermission));
       return;
     }
     try {

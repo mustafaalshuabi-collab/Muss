@@ -55,6 +55,12 @@ class JournalScreen extends ConsumerWidget {
         ? 'ar'
         : 'en';
     final AsyncValue<List<JournalEntry>> entries = ref.watch(_journalProvider);
+    final AppUser? user = ref.read(currentUserProvider);
+    final bool canApprove =
+        user == null || user.has(Permissions.journalApprove);
+    final bool canPost = user == null || user.has(Permissions.journalPost);
+    final bool canReverse =
+        user == null || user.has(Permissions.journalReversal);
     return AsyncView<List<JournalEntry>>(
       value: entries,
       onRetry: () => ref.invalidate(_journalProvider),
@@ -137,7 +143,24 @@ class JournalScreen extends ConsumerWidget {
                                   ),
                                 ),
                               ),
-                              if (entry.status == JournalStatus.posted)
+                              if (entry.status == JournalStatus.draft &&
+                                  canApprove)
+                                TextButton.icon(
+                                  onPressed: () =>
+                                      _approve(context, ref, entry),
+                                  icon: const Icon(Icons.fact_check_outlined),
+                                  label: Text(s.approve),
+                                ),
+                              if (entry.status == JournalStatus.approved &&
+                                  canPost)
+                                TextButton.icon(
+                                  onPressed: () =>
+                                      _postApproved(context, ref, entry),
+                                  icon: const Icon(Icons.publish_outlined),
+                                  label: Text(s.post),
+                                ),
+                              if (entry.status == JournalStatus.posted &&
+                                  canReverse)
                                 TextButton.icon(
                                   onPressed: () =>
                                       _reverse(context, ref, entry),
@@ -154,6 +177,60 @@ class JournalScreen extends ConsumerWidget {
               ),
       ),
     );
+  }
+
+  static Future<void> _approve(
+    BuildContext context,
+    WidgetRef ref,
+    JournalEntry entry,
+  ) async {
+    final AppStrings s = AppLocalizations.of(context);
+    try {
+      final Storage storage = await ref.read(storageProvider.future);
+      final AppUser? user = ref.read(currentUserProvider);
+      if (user != null && !user.has(Permissions.journalApprove)) {
+        throw PermissionFailure(s.noPermission);
+      }
+      await storage.transaction((StorageExecutor tx) async {
+        await ref
+            .read(journalEngineProvider)
+            .approve(entry.id, tx, actorId: user?.id ?? '');
+      });
+      if (context.mounted) ref.invalidate(_journalProvider);
+    } catch (error) {
+      if (context.mounted) showFailure(context, error);
+    }
+  }
+
+  static Future<void> _postApproved(
+    BuildContext context,
+    WidgetRef ref,
+    JournalEntry entry,
+  ) async {
+    final AppStrings s = AppLocalizations.of(context);
+    final AppUser? user = ref.read(currentUserProvider);
+    if (user != null && !user.has(Permissions.journalPost)) {
+      showFailure(context, PermissionFailure(s.noPermission));
+      return;
+    }
+    if (!await confirmAction(
+      context,
+      title: s.post,
+      message: '${entry.number} · ${entry.description}',
+    )) {
+      return;
+    }
+    try {
+      final Storage storage = await ref.read(storageProvider.future);
+      await storage.transaction((StorageExecutor tx) async {
+        await ref
+            .read(journalEngineProvider)
+            .postApproved(entry.id, tx, actorId: user?.id ?? '');
+      });
+      if (context.mounted) ref.invalidate(_journalProvider);
+    } catch (error) {
+      if (context.mounted) showFailure(context, error);
+    }
   }
 
   static Future<void> _reverse(
@@ -215,8 +292,8 @@ class JournalScreen extends ConsumerWidget {
       _DraftLineController(accountRows),
       _DraftLineController(accountRows),
     ];
-    final bool ok =
-        await showDialog<bool>(
+    final String? action =
+        await showDialog<String>(
           context: context,
           builder: (BuildContext ctx) => StatefulBuilder(
             builder: (BuildContext ctx, StateSetter setState) => AlertDialog(
@@ -300,19 +377,22 @@ class JournalScreen extends ConsumerWidget {
               ),
               actions: <Widget>[
                 TextButton(
-                  onPressed: () => Navigator.pop(ctx, false),
+                  onPressed: () => Navigator.pop(ctx),
                   child: Text(s.cancel),
                 ),
+                OutlinedButton(
+                  onPressed: () => Navigator.pop(ctx, 'draft'),
+                  child: Text(s.saveDraft),
+                ),
                 FilledButton(
-                  onPressed: () => Navigator.pop(ctx, true),
-                  child: Text(s.save),
+                  onPressed: () => Navigator.pop(ctx, 'post'),
+                  child: Text(s.post),
                 ),
               ],
             ),
           ),
-        ) ??
-        false;
-    if (!ok || !context.mounted) return;
+        );
+    if (action == null || !context.mounted) return;
     final String currency = org.functionalCurrency;
     final List<JournalLine> journalLines = <JournalLine>[];
     for (final _DraftLineController line in lines) {
@@ -333,25 +413,31 @@ class JournalScreen extends ConsumerWidget {
     }
     try {
       final AppUser? user = ref.read(currentUserProvider);
-      if (user != null && !user.has(Permissions.journalPost)) {
+      if (action == 'draft') {
+        if (user != null &&
+            !user.has(Permissions.journalCreate) &&
+            !user.has(Permissions.journalPost)) {
+          throw PermissionFailure(s.noPermission);
+        }
+      } else if (user != null && !user.has(Permissions.journalPost)) {
         throw PermissionFailure(s.noPermission);
       }
       await storage.transaction((StorageExecutor tx) async {
-        await ref
-            .read(journalEngineProvider)
-            .post(
-              JournalDraft(
-                organizationId: org.id,
-                date: DateTime.now(),
-                description: description.text.trim().isEmpty
-                    ? s.newJournal
-                    : description.text.trim(),
-                lines: journalLines,
-                currency: currency,
-              ),
-              tx,
-              actorId: user?.id ?? '',
-            );
+        final engine = ref.read(journalEngineProvider);
+        final JournalDraft draft = JournalDraft(
+          organizationId: org.id,
+          date: DateTime.now(),
+          description: description.text.trim().isEmpty
+              ? s.newJournal
+              : description.text.trim(),
+          lines: journalLines,
+          currency: currency,
+        );
+        if (action == 'draft') {
+          await engine.saveDraft(draft, tx, actorId: user?.id ?? '');
+        } else {
+          await engine.post(draft, tx, actorId: user?.id ?? '');
+        }
       });
       if (context.mounted) ref.invalidate(_journalProvider);
     } catch (error) {
@@ -371,11 +457,13 @@ class _StatusChip extends StatelessWidget {
     final Color color = switch (status) {
       'posted' => AppColors.success,
       'reversed' => AppColors.danger,
+      'approved' => AppColors.teal,
       _ => AppColors.amber,
     };
     final String label = switch (status) {
       'posted' => locale == 'ar' ? 'مرحّل' : 'Posted',
       'reversed' => locale == 'ar' ? 'معكوس' : 'Reversed',
+      'approved' => locale == 'ar' ? 'معتمد' : 'Approved',
       _ => locale == 'ar' ? 'مسودة' : 'Draft',
     };
     return Container(

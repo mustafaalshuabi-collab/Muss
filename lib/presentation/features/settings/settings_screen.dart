@@ -1,12 +1,14 @@
 // ignore_for_file: deprecated_member_use
 import 'dart:io';
 
+import 'package:decimal/decimal.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:muss/core/errors/failures.dart';
 import 'package:muss/core/l10n/app_localizations.dart';
+import 'package:muss/core/security/password_hasher.dart';
 import 'package:muss/core/storage/storage.dart';
 import 'package:muss/core/theme/app_theme.dart';
 import 'package:muss/core/utils/id.dart';
@@ -25,7 +27,10 @@ class SettingsOverview {
     required this.organizations,
     required this.activeOrganization,
     required this.periods,
+    required this.branches,
     required this.taxRates,
+    required this.exchangeRates,
+    required this.currencies,
     required this.users,
     required this.outbox,
     required this.conflicts,
@@ -35,7 +40,10 @@ class SettingsOverview {
   final List<Organization> organizations;
   final Organization? activeOrganization;
   final List<Map<String, Object?>> periods;
+  final List<Map<String, Object?>> branches;
   final List<Map<String, Object?>> taxRates;
+  final List<Map<String, Object?>> exchangeRates;
+  final List<Map<String, Object?>> currencies;
   final List<Map<String, Object?>> users;
   final List<OutboxEvent> outbox;
   final List<Map<String, Object?>> conflicts;
@@ -59,6 +67,14 @@ final _settingsProvider = FutureProvider<SettingsOverview>((ref) async {
           whereArgs: <Object?>[orgId],
           orderBy: 'start_date DESC',
         );
+  final List<Map<String, Object?>> branches = orgId == null
+      ? const <Map<String, Object?>>[]
+      : await storage.query(
+          'branches',
+          where: 'organization_id = ?',
+          whereArgs: <Object?>[orgId],
+          orderBy: 'name ASC',
+        );
   final List<Map<String, Object?>> taxRates = orgId == null
       ? const <Map<String, Object?>>[]
       : await storage.query(
@@ -67,6 +83,19 @@ final _settingsProvider = FutureProvider<SettingsOverview>((ref) async {
           whereArgs: <Object?>[orgId],
           orderBy: 'rate ASC',
         );
+  final List<Map<String, Object?>> exchangeRates = orgId == null
+      ? const <Map<String, Object?>>[]
+      : await storage.query(
+          'exchange_rates',
+          where: 'organization_id = ?',
+          whereArgs: <Object?>[orgId],
+          orderBy: 'effective_date DESC',
+        );
+  final List<Map<String, Object?>> currencies = await storage.query(
+    'currencies',
+    where: 'is_active = 1',
+    orderBy: 'code ASC',
+  );
   final List<Map<String, Object?>> users = orgId == null
       ? const <Map<String, Object?>>[]
       : await storage.query(
@@ -92,7 +121,10 @@ final _settingsProvider = FutureProvider<SettingsOverview>((ref) async {
     organizations: orgs,
     activeOrganization: active,
     periods: periods,
+    branches: branches,
     taxRates: taxRates,
+    exchangeRates: exchangeRates,
+    currencies: currencies,
     users: users,
     outbox: await outbox.events(storage),
     conflicts: conflicts,
@@ -244,6 +276,54 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 14),
           SectionCard(
+            title: s.branches,
+            trailing: IconButton(
+              icon: const Icon(Icons.add),
+              tooltip: s.addBranch,
+              onPressed: () => _addBranch(context, ref),
+            ),
+            child: data.branches.isEmpty
+                ? EmptyState(title: s.noDataYet)
+                : Column(
+                    children: data.branches
+                        .map(
+                          (Map<String, Object?> b) => ListTile(
+                            dense: true,
+                            title: Text((b['name'] as String?) ?? ''),
+                            subtitle: Text((b['code'] as String?) ?? ''),
+                          ),
+                        )
+                        .toList(),
+                  ),
+          ),
+          const SizedBox(height: 14),
+          SectionCard(
+            title: s.exchangeRates,
+            trailing: IconButton(
+              icon: const Icon(Icons.add),
+              tooltip: s.addExchangeRate,
+              onPressed: () => _addExchangeRate(context, ref, data.currencies),
+            ),
+            child: data.exchangeRates.isEmpty
+                ? EmptyState(title: s.noDataYet)
+                : Column(
+                    children: data.exchangeRates
+                        .map(
+                          (Map<String, Object?> r) => ListTile(
+                            dense: true,
+                            title: Text(
+                              '1 ${r['from_currency']} = ${r['rate']} ${r['to_currency']}',
+                            ),
+                            subtitle: Text(
+                              (r['effective_date'] as String?) ?? '',
+                            ),
+                          ),
+                        )
+                        .toList(),
+                  ),
+          ),
+          const SizedBox(height: 14),
+          SectionCard(
             title: s.taxRates,
             trailing: IconButton(
               icon: const Icon(Icons.add),
@@ -271,6 +351,11 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 14),
           SectionCard(
             title: s.usersPermissions,
+            trailing: IconButton(
+              icon: const Icon(Icons.person_add_alt_1_outlined),
+              tooltip: s.addUser,
+              onPressed: () => _addUser(context, ref),
+            ),
             child: data.users.isEmpty
                 ? EmptyState(title: s.noDataYet)
                 : Column(
@@ -390,6 +475,334 @@ class SettingsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  static Future<void> _addBranch(BuildContext context, WidgetRef ref) async {
+    final AppStrings s = AppLocalizations.of(context);
+    final Organization? org = await ref.read(activeOrganizationProvider.future);
+    if (org == null || !context.mounted) return;
+    final TextEditingController name = TextEditingController();
+    final TextEditingController code = TextEditingController();
+    final bool ok =
+        await showDialog<bool>(
+          context: context,
+          builder: (BuildContext ctx) => AlertDialog(
+            title: Text(s.addBranch),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                TextField(
+                  controller: name,
+                  decoration: InputDecoration(labelText: s.name),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: code,
+                  decoration: InputDecoration(labelText: s.code),
+                ),
+              ],
+            ),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(s.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(s.save),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+    if (!ok || !context.mounted || name.text.trim().isEmpty) return;
+    try {
+      final Storage storage = await ref.read(storageProvider.future);
+      final String id = const IdGenerator().newId();
+      await storage.transaction((StorageExecutor tx) async {
+        await tx.insert('branches', <String, Object?>{
+          'id': id,
+          'organization_id': org.id,
+          'name': name.text.trim(),
+          'code': code.text.trim(),
+          'is_active': 1,
+        });
+        await _writeAudit(
+          tx,
+          ref,
+          org.id,
+          'branch.create',
+          'branch',
+          id,
+        );
+      });
+      if (context.mounted) ref.invalidate(_settingsProvider);
+    } catch (error) {
+      if (context.mounted) showFailure(context, error);
+    }
+  }
+
+  static Future<void> _addExchangeRate(
+    BuildContext context,
+    WidgetRef ref,
+    List<Map<String, Object?>> currencies,
+  ) async {
+    final AppStrings s = AppLocalizations.of(context);
+    final Organization? org = await ref.read(activeOrganizationProvider.future);
+    if (org == null || !context.mounted) return;
+    if (currencies.length < 2) return;
+    String from = org.functionalCurrency;
+    if (!currencies.any((Map<String, Object?> c) => c['code'] == from)) {
+      from = currencies.first['code'] as String;
+    }
+    String to = currencies
+        .firstWhere(
+          (Map<String, Object?> c) => c['code'] != from,
+          orElse: () => currencies.first,
+        )['code'] as String;
+    final TextEditingController rate = TextEditingController();
+    DateTime effective = DateTime.now();
+    final bool ok =
+        await showDialog<bool>(
+          context: context,
+          builder: (BuildContext ctx) => StatefulBuilder(
+            builder: (BuildContext ctx, StateSetter setDialogState) =>
+                AlertDialog(
+                  title: Text(s.addExchangeRate),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      DropdownButtonFormField<String>(
+                        initialValue: from,
+                        decoration: InputDecoration(labelText: s.from),
+                        items: currencies
+                            .map(
+                              (Map<String, Object?> c) =>
+                                  DropdownMenuItem<String>(
+                                    value: c['code'] as String,
+                                    child: Text(c['code'] as String),
+                                  ),
+                            )
+                            .toList(),
+                        onChanged: (String? v) =>
+                            setDialogState(() => from = v ?? from),
+                      ),
+                      const SizedBox(height: 10),
+                      DropdownButtonFormField<String>(
+                        initialValue: to,
+                        decoration: InputDecoration(labelText: s.to),
+                        items: currencies
+                            .map(
+                              (Map<String, Object?> c) =>
+                                  DropdownMenuItem<String>(
+                                    value: c['code'] as String,
+                                    child: Text(c['code'] as String),
+                                  ),
+                            )
+                            .toList(),
+                        onChanged: (String? v) =>
+                            setDialogState(() => to = v ?? to),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: rate,
+                        decoration: InputDecoration(labelText: s.rate),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          final DateTime? picked = await showDatePicker(
+                            context: ctx,
+                            initialDate: effective,
+                            firstDate: DateTime(2000),
+                            lastDate: DateTime(2100),
+                          );
+                          if (picked != null) {
+                            setDialogState(() => effective = picked);
+                          }
+                        },
+                        icon: const Icon(Icons.event),
+                        label: Text(formatDate(effective, s.languageCode)),
+                      ),
+                    ],
+                  ),
+                  actions: <Widget>[
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: Text(s.cancel),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: Text(s.save),
+                    ),
+                  ],
+                ),
+          ),
+        ) ??
+        false;
+    if (!ok || !context.mounted) return;
+    final Decimal? parsed = Decimal.tryParse(rate.text.trim());
+    if (from == to || parsed == null || parsed <= Decimal.zero) {
+      showFailure(context, const ValidationFailure('Invalid exchange rate'));
+      return;
+    }
+    try {
+      final Storage storage = await ref.read(storageProvider.future);
+      final String id = const IdGenerator().newId();
+      await storage.transaction((StorageExecutor tx) async {
+        await tx.insert('exchange_rates', <String, Object?>{
+          'id': id,
+          'organization_id': org.id,
+          'from_currency': from,
+          'to_currency': to,
+          'rate': parsed.toString(),
+          'effective_date': effective.toIso8601String().substring(0, 10),
+        });
+        await _writeAudit(
+          tx,
+          ref,
+          org.id,
+          'exchange_rate.create',
+          'exchange_rate',
+          id,
+        );
+      });
+      if (context.mounted) ref.invalidate(_settingsProvider);
+    } catch (error) {
+      if (context.mounted) showFailure(context, error);
+    }
+  }
+
+  static Future<void> _addUser(BuildContext context, WidgetRef ref) async {
+    final AppStrings s = AppLocalizations.of(context);
+    final Organization? org = await ref.read(activeOrganizationProvider.future);
+    if (org == null || !context.mounted) return;
+    final TextEditingController name = TextEditingController();
+    final TextEditingController email = TextEditingController();
+    final TextEditingController password = TextEditingController();
+    AppRole role = AppRole.accountant;
+    final List<AppRole> roles = AppRole.values
+        .where((AppRole r) => r != AppRole.custom)
+        .toList();
+    final bool ok =
+        await showDialog<bool>(
+          context: context,
+          builder: (BuildContext ctx) => StatefulBuilder(
+            builder: (BuildContext ctx, StateSetter setDialogState) =>
+                AlertDialog(
+                  title: Text(s.addUser),
+                  content: SizedBox(
+                    width: 420,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          TextField(
+                            controller: name,
+                            decoration: InputDecoration(labelText: s.name),
+                          ),
+                          const SizedBox(height: 10),
+                          TextField(
+                            controller: email,
+                            decoration: InputDecoration(labelText: s.email),
+                            keyboardType: TextInputType.emailAddress,
+                          ),
+                          const SizedBox(height: 10),
+                          TextField(
+                            controller: password,
+                            decoration: InputDecoration(labelText: s.password),
+                            obscureText: true,
+                          ),
+                          const SizedBox(height: 10),
+                          DropdownButtonFormField<AppRole>(
+                            initialValue: role,
+                            decoration: InputDecoration(labelText: s.role),
+                            items: roles
+                                .map(
+                                  (AppRole r) => DropdownMenuItem<AppRole>(
+                                    value: r,
+                                    child: Text(r.name),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (AppRole? v) =>
+                                setDialogState(() => role = v ?? role),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  actions: <Widget>[
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: Text(s.cancel),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: Text(s.save),
+                    ),
+                  ],
+                ),
+          ),
+        ) ??
+        false;
+    if (!ok || !context.mounted) return;
+    if (name.text.trim().isEmpty ||
+        email.text.trim().isEmpty ||
+        password.text.length < 6) {
+      showFailure(
+        context,
+        const ValidationFailure(
+          'Name, email and a password of at least 6 characters are required',
+        ),
+      );
+      return;
+    }
+    try {
+      final Storage storage = await ref.read(storageProvider.future);
+      final String id = const IdGenerator().newId();
+      await storage.transaction((StorageExecutor tx) async {
+        await tx.insert('users', <String, Object?>{
+          'id': id,
+          'organization_id': org.id,
+          'email': email.text.trim().toLowerCase(),
+          'display_name': name.text.trim(),
+          'role': role.name,
+          'permissions_json': '[]',
+          'password_hash': PasswordHasher.hash(password.text),
+          'is_active': 1,
+          'created_at': DateTime.now().toUtc().toIso8601String(),
+        });
+        await _writeAudit(tx, ref, org.id, 'user.create', 'user', id);
+      });
+      if (context.mounted) ref.invalidate(_settingsProvider);
+    } catch (error) {
+      if (context.mounted) showFailure(context, error);
+    }
+  }
+
+  static Future<void> _writeAudit(
+    StorageExecutor tx,
+    WidgetRef ref,
+    String organizationId,
+    String action,
+    String entityType,
+    String entityId,
+  ) async {
+    await tx.insert('audit_logs', <String, Object?>{
+      'id': const IdGenerator().newId(),
+      'organization_id': organizationId,
+      'actor_user_id': ref.read(currentUserProvider)?.id ?? '',
+      'action': action,
+      'entity_type': entityType,
+      'entity_id': entityId,
+      'before_json': '',
+      'after_json': '',
+      'created_at': DateTime.now().toUtc().toIso8601String(),
+    });
   }
 
   static Future<void> _togglePeriod(

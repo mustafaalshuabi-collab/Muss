@@ -39,6 +39,7 @@ final List<_NavItem> _secondaryNav = <_NavItem>[
   ),
   _NavItem(AppRoutes.payroll, Icons.badge_outlined, (s) => s.payroll),
   _NavItem(AppRoutes.assets, Icons.business_outlined, (s) => s.assets),
+  _NavItem(AppRoutes.budgets, Icons.savings_outlined, (s) => s.budgets),
   _NavItem(AppRoutes.settings, Icons.settings_outlined, (s) => s.settings),
 ];
 

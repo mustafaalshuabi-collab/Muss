@@ -246,4 +246,27 @@ class AppStrings {
   String get lightMode => isArabic ? 'الوضع الفاتح' : 'Light mode';
   String get inclusive => isArabic ? 'شامل' : 'Inclusive';
   String get exclusive => isArabic ? 'غير شامل' : 'Exclusive';
+  String get saveDraft => isArabic ? 'حفظ كمسودة' : 'Save Draft';
+  String get approve => isArabic ? 'اعتماد' : 'Approve';
+  String get post => isArabic ? 'ترحيل' : 'Post';
+  String get approved => isArabic ? 'معتمد' : 'Approved';
+  String get budgets => isArabic ? 'الموازنات' : 'Budgets';
+  String get budget => isArabic ? 'الموازنة' : 'Budget';
+  String get newBudget => isArabic ? 'موازنة جديدة' : 'New Budget';
+  String get budgetHint => isArabic
+      ? 'أنشئ موازنة لحساب وفترة لمقارنة المخطط مع الحركة المرحّلة.'
+      : 'Create an account budget for a period to compare plan with posted movement.';
+  String get actual => isArabic ? 'الفعلي' : 'Actual';
+  String get variance => isArabic ? 'الفرق' : 'Variance';
+  String get branches => isArabic ? 'الفروع' : 'Branches';
+  String get branch => isArabic ? 'الفرع' : 'Branch';
+  String get allBranches => isArabic ? 'جميع الفروع' : 'All Branches';
+  String get exchangeRates => isArabic ? 'أسعار الصرف' : 'Exchange Rates';
+  String get effectiveDate => isArabic ? 'تاريخ السريان' : 'Effective Date';
+  String get addBranch => isArabic ? 'إضافة فرع' : 'Add Branch';
+  String get addExchangeRate => isArabic ? 'إضافة سعر صرف' : 'Add Rate';
+  String get addUser => isArabic ? 'إضافة مستخدم' : 'Add User';
+  String get email => isArabic ? 'البريد الإلكتروني' : 'Email';
+  String get password => isArabic ? 'كلمة المرور' : 'Password';
+  String get rate => isArabic ? 'المعدل' : 'Rate';
 }

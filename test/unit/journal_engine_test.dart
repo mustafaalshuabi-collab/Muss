@@ -198,6 +198,45 @@ void main() {
       expect(fx.lines.first.debitBase, Money.parse('375.00', 'SAR'));
     });
 
+    test('draft requires approval before posting and enqueues one event', () async {
+      final JournalEntry draftEntry = await engine.saveDraft(
+        draft(amount: money('300.00')),
+        storage,
+        actorId: 'maker-1',
+      );
+      expect(draftEntry.status, JournalStatus.draft);
+      expect(await storage.query('outbox_events'), isEmpty);
+      await expectLater(
+        engine.postApproved(draftEntry.id, storage, actorId: 'poster-1'),
+        throwsA(isA<ConflictFailure>()),
+      );
+
+      final JournalEntry approved = await engine.approve(
+        draftEntry.id,
+        storage,
+        actorId: 'approver-1',
+      );
+      expect(approved.status, JournalStatus.approved);
+      expect(approved.approvedBy, 'approver-1');
+
+      final JournalEntry posted = await engine.postApproved(
+        approved.id,
+        storage,
+        actorId: 'poster-1',
+      );
+      expect(posted.status, JournalStatus.posted);
+      expect(posted.postedBy, 'poster-1');
+      final List<Map<String, Object?>> outbox = await storage.query(
+        'outbox_events',
+      );
+      expect(outbox, hasLength(1));
+      expect(outbox.single['idempotency_key'], 'journal:${posted.id}');
+      await expectLater(
+        engine.approve(posted.id, storage, actorId: 'approver-1'),
+        throwsA(isA<ConflictFailure>()),
+      );
+    });
+
     test(
       'reversal posts opposite balanced journal and marks original reversed',
       () async {

@@ -216,6 +216,254 @@ class JournalEngine {
     return entry;
   }
 
+  /// Validates [draft] and stores it as an unposted draft. Drafts never
+  /// affect ledgers, reports, or the sync outbox until approved and posted.
+  Future<JournalEntry> saveDraft(
+    JournalDraft draft,
+    StorageExecutor tx, {
+    String actorId = '',
+    String? idempotencyKey,
+  }) async {
+    final String key = idempotencyKey ?? '';
+    if (key.isNotEmpty) {
+      final List<Map<String, Object?>> existing = await tx.query(
+        'journal_entries',
+        where: 'organization_id = ? AND idempotency_key = ?',
+        whereArgs: <Object?>[draft.organizationId, key],
+        limit: 1,
+      );
+      if (existing.isNotEmpty) {
+        final Map<String, Object?> row = existing.first;
+        if (row['reference_id'] == draft.referenceId &&
+            row['description'] == draft.description) {
+          return _loadEntry(tx, row['id'] as String);
+        }
+        throw const ConflictFailure(
+          'Idempotency key already used for a different journal entry',
+        );
+      }
+    }
+
+    final Organization? org = await _organization(draft.organizationId, tx);
+    if (org == null) {
+      throw const NotFoundFailure('Organization not found');
+    }
+
+    final FinancialPeriod? period = await _openPeriod(
+      draft.organizationId,
+      draft.date,
+      tx,
+    );
+    if (period == null) {
+      throw PeriodClosedFailure(
+        'No open financial period covers ${_dateText(draft.date)}',
+      );
+    }
+
+    if (draft.lines.length < 2) {
+      throw const AccountingFailure(
+        'A journal entry requires at least two lines',
+      );
+    }
+
+    final String functionalCurrency = org.functionalCurrency;
+    final Decimal rate = draft.exchangeRate == null
+        ? Decimal.one
+        : Decimal.tryParse(draft.exchangeRate!) ??
+              (throw const AccountingFailure('Invalid exchange rate'));
+    if (rate <= Decimal.zero) {
+      throw const AccountingFailure('Exchange rate must be positive');
+    }
+    if (draft.currency != functionalCurrency && draft.exchangeRate == null) {
+      throw AccountingFailure(
+        'Exchange rate required to post ${draft.currency} into $functionalCurrency',
+      );
+    }
+
+    int lineNo = 0;
+    final List<JournalLine> validated = <JournalLine>[];
+    for (final JournalLine line in draft.lines) {
+      lineNo++;
+      if (line.debit.currency != draft.currency ||
+          line.credit.currency != draft.currency) {
+        throw const AccountingFailure(
+          'Journal line currency does not match the entry currency',
+        );
+      }
+      if (!line.isValid) {
+        throw const AccountingFailure(
+          'Each journal line must have exactly one positive side (debit or credit)',
+        );
+      }
+      final Account? account = await _account(
+        line.accountId,
+        draft.organizationId,
+        tx,
+      );
+      if (account == null) {
+        throw AccountingFailure(
+          'Account ${line.accountId} does not exist in this organization',
+        );
+      }
+      if (!account.isActive || !account.isPostable) {
+        throw AccountingFailure(
+          'Account ${account.code} is not active and postable',
+        );
+      }
+      final Money debitBase = line.debit.convertTo(functionalCurrency, rate);
+      final Money creditBase = line.credit.convertTo(functionalCurrency, rate);
+      validated.add(
+        JournalLine(
+          accountId: line.accountId,
+          debit: line.debit,
+          credit: line.credit,
+          debitBase: debitBase,
+          creditBase: creditBase,
+          memo: line.memo,
+          lineNo: lineNo,
+        ),
+      );
+    }
+
+    final Money totalDebit = validated.fold<Money>(
+      Money.zero(draft.currency),
+      (Money sum, JournalLine l) => sum + l.debit,
+    );
+    final Money totalCredit = validated.fold<Money>(
+      Money.zero(draft.currency),
+      (Money sum, JournalLine l) => sum + l.credit,
+    );
+    if (totalDebit != totalCredit) {
+      throw AccountingFailure(
+        'Unbalanced journal: debits $totalDebit != credits $totalCredit',
+      );
+    }
+
+    final String id = _ids.newId();
+    final String number = await _nextJournalNumber(draft.organizationId, tx);
+    final JournalEntry entry = JournalEntry(
+      id: id,
+      organizationId: draft.organizationId,
+      number: number,
+      date: draft.date,
+      periodId: period.id,
+      branchId: draft.branchId,
+      referenceType: draft.referenceType,
+      referenceId: draft.referenceId,
+      description: draft.description,
+      status: JournalStatus.draft,
+      currency: draft.currency,
+      exchangeRate: draft.exchangeRate,
+      idempotencyKey: key,
+      reversesEntryId: null,
+      createdBy: actorId,
+      createdAt: DateTime.now().toUtc(),
+      lines: validated,
+    );
+    await tx.insert('journal_entries', entry.toMap());
+    for (final JournalLine line in validated) {
+      await tx.insert('journal_lines', <String, Object?>{
+        'id': _ids.newId(),
+        ...line.toMap(),
+        'journal_entry_id': id,
+        'currency': draft.currency,
+      });
+    }
+    await _audit(
+      tx,
+      organizationId: draft.organizationId,
+      actorId: actorId,
+      action: 'journal.draft',
+      entityType: 'journal_entry',
+      entityId: id,
+      afterJson: '{"number":"$number"}',
+    );
+    return entry;
+  }
+
+  /// Approves a draft journal without posting it to the ledger.
+  Future<JournalEntry> approve(
+    String entryId,
+    StorageExecutor tx, {
+    required String actorId,
+  }) async {
+    final JournalEntry entry = await _loadEntry(tx, entryId);
+    if (entry.status != JournalStatus.draft) {
+      throw const ConflictFailure('Only draft journals can be approved');
+    }
+    await tx.update(
+      'journal_entries',
+      <String, Object?>{'status': JournalStatus.approved.name, 'approved_by': actorId},
+      where: 'id = ? AND organization_id = ?',
+      whereArgs: <Object?>[entryId, entry.organizationId],
+    );
+    await _audit(
+      tx,
+      organizationId: entry.organizationId,
+      actorId: actorId,
+      action: 'journal.approve',
+      entityType: 'journal_entry',
+      entityId: entryId,
+      afterJson: '{"number":"${entry.number}"}',
+    );
+    return _loadEntry(tx, entryId);
+  }
+
+  /// Posts a previously approved journal, making it visible to ledger reports
+  /// and enqueueing its sync event exactly once.
+  Future<JournalEntry> postApproved(
+    String entryId,
+    StorageExecutor tx, {
+    required String actorId,
+  }) async {
+    final JournalEntry entry = await _loadEntry(tx, entryId);
+    if (entry.status != JournalStatus.approved) {
+      throw const ConflictFailure('Journal must be approved before posting');
+    }
+    final FinancialPeriod? period = await _openPeriod(
+      entry.organizationId,
+      entry.date,
+      tx,
+    );
+    if (period == null) {
+      throw PeriodClosedFailure(
+        'Financial period for ${_dateText(entry.date)} is closed',
+      );
+    }
+    await tx.update(
+      'journal_entries',
+      <String, Object?>{
+        'status': JournalStatus.posted.name,
+        'posted_by': actorId,
+        'posted_at': DateTime.now().toUtc().toIso8601String(),
+      },
+      where: 'id = ? AND organization_id = ?',
+      whereArgs: <Object?>[entryId, entry.organizationId],
+    );
+    await _audit(
+      tx,
+      organizationId: entry.organizationId,
+      actorId: actorId,
+      action: 'journal.post',
+      entityType: 'journal_entry',
+      entityId: entryId,
+      afterJson: '{"number":"${entry.number}"}',
+    );
+    final JournalEntry posted = await _loadEntry(tx, entryId);
+    final String key = posted.idempotencyKey.isNotEmpty
+        ? posted.idempotencyKey
+        : 'journal:${posted.id}';
+    await _recorder.record(
+      tx,
+      entityType: 'journal_entries',
+      entityId: posted.id,
+      idempotencyKey: key,
+      operation: 'upsert',
+      payload: posted.toMap(),
+    );
+    return posted;
+  }
+
   /// Creates an equal-and-opposite posted journal linked to [entryId].
   /// Original journal lines are never modified; only the status flag changes.
   Future<JournalEntry> reverse(

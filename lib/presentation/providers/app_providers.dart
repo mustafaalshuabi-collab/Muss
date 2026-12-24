@@ -18,6 +18,7 @@ import 'package:muss/domain/accounting/inventory_service.dart';
 import 'package:muss/domain/accounting/journal_engine.dart';
 import 'package:muss/domain/accounting/tax_engine.dart';
 import 'package:muss/domain/entities/organization.dart';
+import 'package:muss/domain/services/budget_service.dart';
 import 'package:muss/domain/services/document_service.dart';
 import 'package:muss/domain/services/fixed_asset_service.dart';
 import 'package:muss/domain/services/payment_service.dart';
@@ -89,6 +90,10 @@ final taxEngineProvider = Provider<TaxEngine>((_) => const TaxEngine());
 
 final statementsProvider = Provider<FinancialStatementService>(
   (_) => const FinancialStatementService(),
+);
+
+final budgetServiceProvider = Provider<BudgetService>(
+  (ref) => BudgetService(ref.watch(idGeneratorProvider), ref.watch(statementsProvider)),
 );
 
 final backupServiceProvider = Provider<BackupService>(
