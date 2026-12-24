@@ -88,23 +88,6 @@ class Branch {
     code: (map['code'] as String?) ?? '',
     isActive: (map['is_active'] as int?) != 0,
   );
-
-  static Set<String> _permissionsFromJson(Object? raw) {
-    if (raw is List<Object?>) {
-      return raw.map((Object? e) => e as String).toSet();
-    }
-    if (raw is String && raw.isNotEmpty) {
-      try {
-        final Object? decoded = jsonDecode(raw);
-        if (decoded is List<Object?>) {
-          return decoded.map((Object? e) => e as String).toSet();
-        }
-      } on FormatException {
-        return <String>{};
-      }
-    }
-    return <String>{};
-  }
 }
 
 /// Granular permission identifiers. Format: `<resource>.<action>`.
@@ -299,6 +282,23 @@ class AppUser {
     customPermissions: _permissionsFromJson(map['permissions_json']),
     isActive: (map['is_active'] as int?) != 0,
   );
+
+  static Set<String> _permissionsFromJson(Object? raw) {
+    if (raw is List<Object?>) {
+      return raw.map((Object? e) => e as String).toSet();
+    }
+    if (raw is String && raw.isNotEmpty) {
+      try {
+        final Object? decoded = jsonDecode(raw);
+        if (decoded is List<Object?>) {
+          return decoded.map((Object? e) => e as String).toSet();
+        }
+      } on FormatException {
+        return <String>{};
+      }
+    }
+    return <String>{};
+  }
 }
 
 class AuditEvent {
