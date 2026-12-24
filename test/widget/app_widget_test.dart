@@ -108,6 +108,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Tax Rates'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Tax Rates'), findsOneWidget);
   });
 }
