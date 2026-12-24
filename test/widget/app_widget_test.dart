@@ -1,0 +1,95 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:muss/core/l10n/app_localizations.dart';
+import 'package:muss/core/storage/storage.dart';
+import 'package:muss/data/storage/in_memory_storage.dart';
+import 'package:muss/presentation/app.dart';
+import 'package:muss/presentation/providers/app_providers.dart';
+import 'package:muss/presentation/router/app_router.dart';
+import 'package:muss/test/helpers/fixtures.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<InMemoryStorage> seededStorage() async {
+  final InMemoryStorage storage = freshStorage();
+  final Organization org = await createTestOrganization(storage, name: 'MUSS Widget Co');
+  await postSimpleJournal(
+    storage,
+    organizationId: org.id,
+    debitAccountId: acc(org.id, '1010'),
+    creditAccountId: acc(org.id, '3110'),
+    amount: money('10000.00'),
+  );
+  return storage;
+}
+
+Widget buildApp(InMemoryStorage storage) {
+  final ProviderContainer container = ProviderContainer(
+    overrides: <Override>[
+      storageProvider.overrideWith((Ref ref) async => storage),
+      backendConfigProvider.overrideWith((Ref ref) async => null),
+    ],
+    // Avoid disposing the container while async provider futures settle.
+  );
+  addTearDown(container.dispose);
+  return UncontrolledProviderScope(
+    container: container,
+    child: const MussApp(),
+  );
+}
+
+void main() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'muss_locale': 'ar',
+      'muss_theme_mode': 'light',
+    });
+  });
+
+  testWidgets('renders Arabic RTL dashboard with statement-derived metrics', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    final InMemoryStorage storage = await seededStorage();
+
+    await tester.pumpWidget(buildApp(storage));
+    await tester.pumpAndSettle();
+
+    expect(Directionality.of(tester.element(find.byType(MussApp))), TextDirection.rtl);
+    expect(find.textContaining(AppStrings('ar').appName), findsWidgets);
+    expect(find.textContaining('10,000.00'), findsWidgets);
+    expect(find.byType(NavigationRail), findsOneWidget);
+  });
+
+  testWidgets('switches to English LTR and opens report catalog', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    final InMemoryStorage storage = await seededStorage();
+
+    await tester.pumpWidget(buildApp(storage));
+    await tester.pumpAndSettle();
+
+    expect(Directionality.of(tester.element(find.byType(MussApp))), TextDirection.rtl);
+    await tester.tap(find.byTooltip(AppStrings('ar').language));
+    await tester.pumpAndSettle();
+    expect(Directionality.of(tester.element(find.byType(MussApp))), TextDirection.ltr);
+    expect(find.textContaining('MUSS'), findsWidgets);
+
+    await tester.tap(find.text('Reports'));
+    await tester.pumpAndSettle();
+    expect(find.text('Report Catalog'), findsOneWidget);
+    expect(find.text('Report Filters'), findsOneWidget);
+    expect(find.text('Trial Balance'), findsWidgets);
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tax Rates'), findsOneWidget);
+  });
+}
