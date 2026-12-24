@@ -527,14 +527,7 @@ class SettingsScreen extends ConsumerWidget {
           'code': code.text.trim(),
           'is_active': 1,
         });
-        await _writeAudit(
-          tx,
-          ref,
-          org.id,
-          'branch.create',
-          'branch',
-          id,
-        );
+        await _writeAudit(tx, ref, org.id, 'branch.create', 'branch', id);
       });
       if (context.mounted) ref.invalidate(_settingsProvider);
     } catch (error) {
@@ -555,11 +548,12 @@ class SettingsScreen extends ConsumerWidget {
     if (!currencies.any((Map<String, Object?> c) => c['code'] == from)) {
       from = currencies.first['code'] as String;
     }
-    String to = currencies
-        .firstWhere(
-          (Map<String, Object?> c) => c['code'] != from,
-          orElse: () => currencies.first,
-        )['code'] as String;
+    String to =
+        currencies.firstWhere(
+              (Map<String, Object?> c) => c['code'] != from,
+              orElse: () => currencies.first,
+            )['code']
+            as String;
     final TextEditingController rate = TextEditingController();
     DateTime effective = DateTime.now();
     final bool ok =

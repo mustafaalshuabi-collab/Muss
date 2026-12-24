@@ -74,7 +74,11 @@ class BudgetService {
       id: _ids.newId(),
       organizationId: organizationId,
       name: name.trim(),
-      periodStart: DateTime(periodStart.year, periodStart.month, periodStart.day),
+      periodStart: DateTime(
+        periodStart.year,
+        periodStart.month,
+        periodStart.day,
+      ),
       periodEnd: DateTime(periodEnd.year, periodEnd.month, periodEnd.day),
       accountId: accountId,
       branchId: branchId == null || branchId.isEmpty ? null : branchId,
@@ -89,8 +93,7 @@ class BudgetService {
       'entity_type': 'budget',
       'entity_id': budget.id,
       'before_json': '',
-      'after_json':
-          '{"name":"${budget.name}","amount":"${budget.amount}"}',
+      'after_json': '{"name":"${budget.name}","amount":"${budget.amount}"}',
       'created_at': DateTime.now().toUtc().toIso8601String(),
     });
     return budget;

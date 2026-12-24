@@ -88,20 +88,19 @@ final _reportAccountsProvider = FutureProvider<List<Account>>((ref) async {
   return ref.read(statementsProvider).accounts(storage, org.id);
 });
 
-final _reportBranchesProvider =
-    FutureProvider<List<Map<String, Object?>>>((ref) async {
-      final Storage storage = await ref.watch(storageProvider.future);
-      final Organization? org = await ref.watch(
-        activeOrganizationProvider.future,
-      );
-      if (org == null) return const <Map<String, Object?>>[];
-      return storage.query(
-        'branches',
-        where: 'organization_id = ?',
-        whereArgs: <Object?>[org.id],
-        orderBy: 'name ASC',
-      );
-    });
+final _reportBranchesProvider = FutureProvider<List<Map<String, Object?>>>((
+  ref,
+) async {
+  final Storage storage = await ref.watch(storageProvider.future);
+  final Organization? org = await ref.watch(activeOrganizationProvider.future);
+  if (org == null) return const <Map<String, Object?>>[];
+  return storage.query(
+    'branches',
+    where: 'organization_id = ?',
+    whereArgs: <Object?>[org.id],
+    orderBy: 'name ASC',
+  );
+});
 
 class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key});
@@ -190,31 +189,31 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 AsyncView<List<Map<String, Object?>>>(
                   value: branches,
                   onRetry: () => ref.invalidate(_reportBranchesProvider),
-                  builder: (BuildContext context,
-                          List<Map<String, Object?>> list) =>
-                      DropdownButtonFormField<String?>(
-                        initialValue: _query.branchId,
-                        isExpanded: true,
-                        decoration: InputDecoration(labelText: s.branch),
-                        items: <DropdownMenuItem<String?>>[
-                          DropdownMenuItem<String?>(
-                            value: null,
-                            child: Text(s.allBranches),
+                  builder:
+                      (BuildContext context, List<Map<String, Object?>> list) =>
+                          DropdownButtonFormField<String?>(
+                            initialValue: _query.branchId,
+                            isExpanded: true,
+                            decoration: InputDecoration(labelText: s.branch),
+                            items: <DropdownMenuItem<String?>>[
+                              DropdownMenuItem<String?>(
+                                value: null,
+                                child: Text(s.allBranches),
+                              ),
+                              ...list.map(
+                                (Map<String, Object?> b) =>
+                                    DropdownMenuItem<String?>(
+                                      value: b['id'] as String,
+                                      child: Text((b['name'] as String?) ?? ''),
+                                    ),
+                              ),
+                            ],
+                            onChanged: (String? v) => setState(
+                              () => _query = v == null
+                                  ? _query.copyWith(clearBranch: true)
+                                  : _query.copyWith(branchId: v),
+                            ),
                           ),
-                          ...list.map(
-                            (Map<String, Object?> b) =>
-                                DropdownMenuItem<String?>(
-                                  value: b['id'] as String,
-                                  child: Text((b['name'] as String?) ?? ''),
-                                ),
-                          ),
-                        ],
-                        onChanged: (String? v) => setState(
-                          () => _query = v == null
-                              ? _query.copyWith(clearBranch: true)
-                              : _query.copyWith(branchId: v),
-                        ),
-                      ),
                 ),
                 const SizedBox(height: 12),
                 if (_query.reportId == 'general_ledger')

@@ -393,7 +393,10 @@ class JournalEngine {
     }
     await tx.update(
       'journal_entries',
-      <String, Object?>{'status': JournalStatus.approved.name, 'approved_by': actorId},
+      <String, Object?>{
+        'status': JournalStatus.approved.name,
+        'approved_by': actorId,
+      },
       where: 'id = ? AND organization_id = ?',
       whereArgs: <Object?>[entryId, entry.organizationId],
     );

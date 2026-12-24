@@ -160,122 +160,119 @@ class BudgetsScreen extends ConsumerWidget {
     final bool? ok = await showDialog<bool>(
       context: context,
       builder: (BuildContext ctx) => StatefulBuilder(
-        builder: (BuildContext ctx, StateSetter setDialogState) =>
-            AlertDialog(
-              title: Text(s.newBudget),
-              content: SizedBox(
-                width: 480,
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
+        builder: (BuildContext ctx, StateSetter setDialogState) => AlertDialog(
+          title: Text(s.newBudget),
+          content: SizedBox(
+            width: 480,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  TextField(
+                    controller: name,
+                    decoration: InputDecoration(labelText: s.name),
+                  ),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    initialValue: accountId,
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: s.account),
+                    items: postable
+                        .map(
+                          (Account a) => DropdownMenuItem<String>(
+                            value: a.id,
+                            child: Text('${a.code} · ${a.name}'),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (String? v) =>
+                        setDialogState(() => accountId = v ?? accountId),
+                  ),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String?>(
+                    initialValue: branchId,
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: s.branch),
+                    items: <DropdownMenuItem<String?>>[
+                      DropdownMenuItem<String?>(
+                        value: null,
+                        child: Text(s.allBranches),
+                      ),
+                      ...refs.branches.map(
+                        (Map<String, Object?> b) => DropdownMenuItem<String?>(
+                          value: b['id'] as String,
+                          child: Text((b['name'] as String?) ?? ''),
+                        ),
+                      ),
+                    ],
+                    onChanged: (String? v) =>
+                        setDialogState(() => branchId = v),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: amount,
+                    decoration: InputDecoration(
+                      labelText: '${s.amount} (${org.functionalCurrency})',
+                    ),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
                     children: <Widget>[
-                      TextField(
-                        controller: name,
-                        decoration: InputDecoration(labelText: s.name),
-                      ),
-                      const SizedBox(height: 10),
-                      DropdownButtonFormField<String>(
-                        initialValue: accountId,
-                        isExpanded: true,
-                        decoration: InputDecoration(labelText: s.account),
-                        items: postable
-                            .map(
-                              (Account a) => DropdownMenuItem<String>(
-                                value: a.id,
-                                child: Text('${a.code} · ${a.name}'),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: (String? v) => setDialogState(
-                          () => accountId = v ?? accountId,
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () async {
+                            final DateTime? picked = await showDatePicker(
+                              context: ctx,
+                              initialDate: start,
+                              firstDate: DateTime(2000),
+                              lastDate: DateTime(2100),
+                            );
+                            if (picked != null) {
+                              setDialogState(() => start = picked);
+                            }
+                          },
+                          icon: const Icon(Icons.event),
+                          label: Text(formatDate(start, s.languageCode)),
                         ),
                       ),
-                      const SizedBox(height: 10),
-                      DropdownButtonFormField<String?>(
-                        initialValue: branchId,
-                        isExpanded: true,
-                        decoration: InputDecoration(labelText: s.branch),
-                        items: <DropdownMenuItem<String?>>[
-                          DropdownMenuItem<String?>(
-                            value: null,
-                            child: Text(s.allBranches),
-                          ),
-                          ...refs.branches.map(
-                            (Map<String, Object?> b) =>
-                                DropdownMenuItem<String?>(
-                                  value: b['id'] as String,
-                                  child: Text((b['name'] as String?) ?? ''),
-                                ),
-                          ),
-                        ],
-                        onChanged: (String? v) =>
-                            setDialogState(() => branchId = v),
-                      ),
-                      const SizedBox(height: 10),
-                      TextField(
-                        controller: amount,
-                        decoration: InputDecoration(
-                          labelText: '${s.amount} (${org.functionalCurrency})',
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () async {
+                            final DateTime? picked = await showDatePicker(
+                              context: ctx,
+                              initialDate: end,
+                              firstDate: DateTime(2000),
+                              lastDate: DateTime(2100),
+                            );
+                            if (picked != null) {
+                              setDialogState(() => end = picked);
+                            }
+                          },
+                          icon: const Icon(Icons.event),
+                          label: Text(formatDate(end, s.languageCode)),
                         ),
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () async {
-                                final DateTime? picked = await showDatePicker(
-                                  context: ctx,
-                                  initialDate: start,
-                                  firstDate: DateTime(2000),
-                                  lastDate: DateTime(2100),
-                                );
-                                if (picked != null) {
-                                  setDialogState(() => start = picked);
-                                }
-                              },
-                              icon: const Icon(Icons.event),
-                              label: Text(formatDate(start, s.languageCode)),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () async {
-                                final DateTime? picked = await showDatePicker(
-                                  context: ctx,
-                                  initialDate: end,
-                                  firstDate: DateTime(2000),
-                                  lastDate: DateTime(2100),
-                                );
-                                if (picked != null) {
-                                  setDialogState(() => end = picked);
-                                }
-                              },
-                              icon: const Icon(Icons.event),
-                              label: Text(formatDate(end, s.languageCode)),
-                            ),
-                          ),
-                        ],
                       ),
                     ],
                   ),
-                ),
+                ],
               ),
-              actions: <Widget>[
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx, false),
-                  child: Text(s.cancel),
-                ),
-                FilledButton(
-                  onPressed: () => Navigator.pop(ctx, true),
-                  child: Text(s.save),
-                ),
-              ],
             ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(s.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(s.save),
+            ),
+          ],
+        ),
       ),
     );
     if (ok != true || !context.mounted) return;

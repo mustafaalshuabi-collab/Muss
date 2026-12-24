@@ -93,7 +93,10 @@ final statementsProvider = Provider<FinancialStatementService>(
 );
 
 final budgetServiceProvider = Provider<BudgetService>(
-  (ref) => BudgetService(ref.watch(idGeneratorProvider), ref.watch(statementsProvider)),
+  (ref) => BudgetService(
+    ref.watch(idGeneratorProvider),
+    ref.watch(statementsProvider),
+  ),
 );
 
 final backupServiceProvider = Provider<BackupService>(

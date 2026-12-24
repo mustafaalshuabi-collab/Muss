@@ -35,19 +35,17 @@ class Budget {
     'amount': amount.toString(),
   };
 
-  factory Budget.fromMap(
-    Map<String, Object?> map, {
-    String currency = 'SAR',
-  }) => Budget(
-    id: map['id'] as String,
-    organizationId: map['organization_id'] as String,
-    name: (map['name'] as String?) ?? '',
-    periodStart: DateTime.parse(map['period_start'] as String),
-    periodEnd: DateTime.parse(map['period_end'] as String),
-    accountId: map['account_id'] as String,
-    branchId: map['branch_id'] as String?,
-    amount: moneyFromMap(map, 'amount', currency),
-  );
+  factory Budget.fromMap(Map<String, Object?> map, {String currency = 'SAR'}) =>
+      Budget(
+        id: map['id'] as String,
+        organizationId: map['organization_id'] as String,
+        name: (map['name'] as String?) ?? '',
+        periodStart: DateTime.parse(map['period_start'] as String),
+        periodEnd: DateTime.parse(map['period_end'] as String),
+        accountId: map['account_id'] as String,
+        branchId: map['branch_id'] as String?,
+        amount: moneyFromMap(map, 'amount', currency),
+      );
 
   static String _date(DateTime value) =>
       value.toIso8601String().substring(0, 10);

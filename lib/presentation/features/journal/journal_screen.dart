@@ -292,106 +292,100 @@ class JournalScreen extends ConsumerWidget {
       _DraftLineController(accountRows),
       _DraftLineController(accountRows),
     ];
-    final String? action =
-        await showDialog<String>(
-          context: context,
-          builder: (BuildContext ctx) => StatefulBuilder(
-            builder: (BuildContext ctx, StateSetter setState) => AlertDialog(
-              title: Text(s.newJournal),
-              content: SizedBox(
-                width: 720,
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      TextField(
-                        controller: description,
-                        decoration: InputDecoration(labelText: s.description),
-                      ),
-                      const SizedBox(height: 12),
-                      ...lines.asMap().entries.map(
-                        (MapEntry<int, _DraftLineController> entry) => Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: Row(
-                            children: <Widget>[
-                              Expanded(
-                                flex: 3,
-                                child: DropdownButtonFormField<String>(
-                                  initialValue: entry.value.accountId,
-                                  isExpanded: true,
-                                  decoration: InputDecoration(
-                                    labelText: '${s.account} ${entry.key + 1}',
-                                  ),
-                                  items: accountRows
-                                      .map(
-                                        (Map<String, Object?> a) =>
-                                            DropdownMenuItem<String>(
-                                              value: a['id'] as String,
-                                              child: Text(
-                                                '${a['code']} · ${a['name']}',
-                                              ),
-                                            ),
-                                      )
-                                      .toList(),
-                                  onChanged: (String? v) => setState(
-                                    () => entry.value.accountId = v!,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              SizedBox(
-                                width: 110,
-                                child: TextField(
-                                  controller: entry.value.debit,
-                                  decoration: InputDecoration(
-                                    labelText: s.debit,
-                                  ),
-                                  keyboardType: TextInputType.number,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              SizedBox(
-                                width: 110,
-                                child: TextField(
-                                  controller: entry.value.credit,
-                                  decoration: InputDecoration(
-                                    labelText: s.credit,
-                                  ),
-                                  keyboardType: TextInputType.number,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      TextButton.icon(
-                        onPressed: () => setState(
-                          () => lines.add(_DraftLineController(accountRows)),
-                        ),
-                        icon: const Icon(Icons.add),
-                        label: Text(s.addLine),
-                      ),
-                    ],
+    final String? action = await showDialog<String>(
+      context: context,
+      builder: (BuildContext ctx) => StatefulBuilder(
+        builder: (BuildContext ctx, StateSetter setState) => AlertDialog(
+          title: Text(s.newJournal),
+          content: SizedBox(
+            width: 720,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  TextField(
+                    controller: description,
+                    decoration: InputDecoration(labelText: s.description),
                   ),
-                ),
+                  const SizedBox(height: 12),
+                  ...lines.asMap().entries.map(
+                    (MapEntry<int, _DraftLineController> entry) => Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Row(
+                        children: <Widget>[
+                          Expanded(
+                            flex: 3,
+                            child: DropdownButtonFormField<String>(
+                              initialValue: entry.value.accountId,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: '${s.account} ${entry.key + 1}',
+                              ),
+                              items: accountRows
+                                  .map(
+                                    (Map<String, Object?> a) =>
+                                        DropdownMenuItem<String>(
+                                          value: a['id'] as String,
+                                          child: Text(
+                                            '${a['code']} · ${a['name']}',
+                                          ),
+                                        ),
+                                  )
+                                  .toList(),
+                              onChanged: (String? v) =>
+                                  setState(() => entry.value.accountId = v!),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          SizedBox(
+                            width: 110,
+                            child: TextField(
+                              controller: entry.value.debit,
+                              decoration: InputDecoration(labelText: s.debit),
+                              keyboardType: TextInputType.number,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          SizedBox(
+                            width: 110,
+                            child: TextField(
+                              controller: entry.value.credit,
+                              decoration: InputDecoration(labelText: s.credit),
+                              keyboardType: TextInputType.number,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => setState(
+                      () => lines.add(_DraftLineController(accountRows)),
+                    ),
+                    icon: const Icon(Icons.add),
+                    label: Text(s.addLine),
+                  ),
+                ],
               ),
-              actions: <Widget>[
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: Text(s.cancel),
-                ),
-                OutlinedButton(
-                  onPressed: () => Navigator.pop(ctx, 'draft'),
-                  child: Text(s.saveDraft),
-                ),
-                FilledButton(
-                  onPressed: () => Navigator.pop(ctx, 'post'),
-                  child: Text(s.post),
-                ),
-              ],
             ),
           ),
-        );
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(s.cancel),
+            ),
+            OutlinedButton(
+              onPressed: () => Navigator.pop(ctx, 'draft'),
+              child: Text(s.saveDraft),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, 'post'),
+              child: Text(s.post),
+            ),
+          ],
+        ),
+      ),
+    );
     if (action == null || !context.mounted) return;
     final String currency = org.functionalCurrency;
     final List<JournalLine> journalLines = <JournalLine>[];
