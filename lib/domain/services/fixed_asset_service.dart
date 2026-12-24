@@ -15,7 +15,7 @@ class FixedAssetService {
   final JournalEngine journalEngine;
 
   Future<FixedAsset> register(
-    Storage tx, {
+    StorageExecutor tx, {
     required String organizationId,
     required String code,
     required String name,
@@ -94,7 +94,7 @@ class FixedAssetService {
   }
 
   Future<Money> postDepreciation(
-    Storage tx, {
+    StorageExecutor tx, {
     required String organizationId,
     required String assetId,
     required DateTime periodDate,
@@ -168,7 +168,7 @@ class FixedAssetService {
   }
 
   Future<Money> dispose(
-    Storage tx, {
+    StorageExecutor tx, {
     required String organizationId,
     required String assetId,
     required DateTime disposalDate,

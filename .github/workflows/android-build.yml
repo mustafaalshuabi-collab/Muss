@@ -37,6 +37,7 @@ jobs:
       - name: Materialize missing Android platform files
         run: |
           flutter create --platforms=android --org=com.muss --project-name=muss .
+          rm -f android/build.gradle.kts android/settings.gradle.kts android/app/build.gradle.kts
           git checkout -- android/ || true
 
       - name: Install dependencies

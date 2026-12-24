@@ -135,7 +135,7 @@ class SetupService {
     return rows.isEmpty ? null : rows.first['value'] as String;
   }
 
-  Future<void> setActiveOrganization(Storage tx, String organizationId) async {
+  Future<void> setActiveOrganization(StorageExecutor tx, String organizationId) async {
     await tx.update(
       'app_settings',
       <String, Object?>{'value': organizationId},
@@ -145,7 +145,7 @@ class SetupService {
   }
 
   Future<void> closePeriod(
-    Storage tx, {
+    StorageExecutor tx, {
     required String organizationId,
     required String periodId,
     required String actorId,
@@ -174,7 +174,7 @@ class SetupService {
   }
 
   Future<void> reopenPeriod(
-    Storage tx, {
+    StorageExecutor tx, {
     required String organizationId,
     required String periodId,
     required String actorId,

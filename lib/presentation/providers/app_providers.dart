@@ -172,7 +172,7 @@ class LocaleNotifier extends Notifier<Locale> {
   Future<void> _load() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String? code = prefs.getString(_prefKey);
-    if (code == 'en' || code == 'ar') {
+    if (code != null && (code == 'en' || code == 'ar')) {
       state = Locale(code);
     }
   }

@@ -31,7 +31,7 @@ class PayrollService {
   final JournalEngine journalEngine;
 
   Future<PayrollRun> run(
-    Storage tx, {
+    StorageExecutor tx, {
     required String organizationId,
     required String periodName,
     required DateTime startDate,

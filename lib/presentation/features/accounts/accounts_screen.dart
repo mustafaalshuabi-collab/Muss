@@ -15,14 +15,14 @@ final _accountsProvider = FutureProvider<List<TrialBalanceRow>>((ref) async {
   final Storage storage = await ref.watch(storageProvider.future);
   final Organization? org = await ref.watch(activeOrganizationProvider.future);
   if (org == null) return const <TrialBalanceRow>[];
-  return ref
+  final TrialBalance tb = await ref
       .watch(statementsProvider)
       .trialBalance(
         storage,
         org.id,
         ReportFilter(currency: org.functionalCurrency),
-      )
-      .rows;
+      );
+  return tb.rows;
 });
 
 class AccountsScreen extends ConsumerStatefulWidget {

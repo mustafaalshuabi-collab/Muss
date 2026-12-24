@@ -16,12 +16,14 @@ class InventoryOverview {
     required this.balances,
     required this.warehouses,
     required this.recentMovements,
+    this.currency = 'SAR',
   });
 
   final List<Product> products;
   final Map<String, Map<String, Object?>> balances;
   final List<Map<String, Object?>> warehouses;
   final List<Map<String, Object?>> recentMovements;
+  final String currency;
 }
 
 final _inventoryProvider = FutureProvider<InventoryOverview>((ref) async {
@@ -66,6 +68,7 @@ final _inventoryProvider = FutureProvider<InventoryOverview>((ref) async {
     },
     warehouses: warehouses,
     recentMovements: movements,
+    currency: org.functionalCurrency,
   );
 });
 
@@ -148,7 +151,7 @@ class InventoryScreen extends ConsumerWidget {
                   const Divider(height: 1),
                   ...data.products.map((Product product) {
                     String totalQty = '0';
-                    Money totalValue = Money.zero(product.currency);
+                    Money totalValue = Money.zero(data.currency);
                     for (final Map<String, Object?> w in data.warehouses) {
                       final Map<String, Object?>? b =
                           data.balances['${product.id}|${w['id']}'];
@@ -158,7 +161,7 @@ class InventoryScreen extends ConsumerWidget {
                       );
                       totalQty = (Decimal.parse(totalQty) + qty).toString();
                       totalValue +=
-                          moneyFromMap(b, 'average_cost', product.currency) *
+                          moneyFromMap(b, 'average_cost', data.currency) *
                           qty;
                     }
                     return ListTile(
@@ -302,7 +305,6 @@ class InventoryScreen extends ConsumerWidget {
         sku: sku.text.trim(),
         name: name.text.trim(),
         salePrice: Money.parse(price.text.trim(), org.functionalCurrency),
-        currency: org.functionalCurrency,
         trackInventory: trackInventory,
       );
       await storage.transaction((StorageExecutor tx) async {

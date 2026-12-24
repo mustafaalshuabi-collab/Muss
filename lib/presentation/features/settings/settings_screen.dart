@@ -632,13 +632,12 @@ class SettingsScreen extends ConsumerWidget {
     ))
       return;
     try {
-      final FilePickerResult? picked = await FilePicker.platform.pickFiles(
+      final PlatformFile? picked = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: <String>['json'],
       );
-      if (picked == null || picked.files.single.path == null) return;
-      final String content = await File(picked.files.single.path!)
-          .readAsString();
+      if (picked == null || picked.path == null) return;
+      final String content = await File(picked.path!).readAsString();
       final Storage storage = await ref.read(storageProvider.future);
       await ref.read(backupServiceProvider).restore(storage, content);
       if (context.mounted) ref.invalidate(_settingsProvider);

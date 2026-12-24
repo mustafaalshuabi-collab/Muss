@@ -22,7 +22,7 @@ class PaymentService {
   final EventRecorder _recorder;
 
   Future<Payment> record(
-    Storage tx, {
+    StorageExecutor tx, {
     required String organizationId,
     required PaymentKind kind,
     required String contactId,

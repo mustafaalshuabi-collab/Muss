@@ -30,7 +30,7 @@ Future<InMemoryStorage> seededStorage() async {
 
 Widget buildApp(InMemoryStorage storage) {
   final ProviderContainer container = ProviderContainer(
-    overrides: <Override>[
+    overrides: [
       storageProvider.overrideWith((Ref ref) async => storage),
       backendConfigProvider.overrideWith((Ref ref) async => null),
     ],

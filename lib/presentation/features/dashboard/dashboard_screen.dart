@@ -142,7 +142,7 @@ final dashboardDataProvider = FutureProvider<DashboardData>((ref) async {
   final List<Money> monthly = <Money>[for (int i = 0; i < 6; i++) zero];
   if (revenueIds.isNotEmpty) {
     final DateTime now = DateTime.now();
-    final List<_MonthlyAmount> projected = await statements
+    final List<MonthlyAmount> projected = await statements
         .monthlyRevenueByAccount(
           storage,
           org.id,
