@@ -117,7 +117,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 DropdownButtonFormField<String>(
                   initialValue: _query.reportId,
                   isExpanded: true,
-                  decoration: InputDecoration(labelText: s.reportList),
+                  decoration: InputDecoration(labelText: s.reportType),
                   items: reportCatalog
                       .map(
                         (ReportSpec r) => DropdownMenuItem<String>(

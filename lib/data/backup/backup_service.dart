@@ -135,10 +135,10 @@ class BackupService {
       for (final String table in tableNames.reversed) {
         await inner.delete(table, where: '1 = 1', whereArgs: const <Object?>[]);
       }
-      for (final MapEntry<String, List<Map<String, Object?>>> entry
-          in snapshot.tables.entries) {
-        for (final Map<String, Object?> row in entry.value) {
-          await inner.insert(entry.key, row);
+      for (final String table in tableNames) {
+        for (final Map<String, Object?> row
+            in snapshot.tables[table] ?? const <Map<String, Object?>>[]) {
+          await inner.insert(table, row);
         }
       }
     });

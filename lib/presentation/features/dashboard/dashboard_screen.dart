@@ -364,14 +364,26 @@ class DashboardScreen extends ConsumerWidget {
         children: <Widget>[
           Icon(icon, size: 17, color: color ?? AppColors.navyLight),
           const SizedBox(width: 7),
-          Text(
-            label,
-            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            caption,
-            style: const TextStyle(fontSize: 11, color: Colors.grey),
+          Flexible(
+            child: Text.rich(
+              TextSpan(
+                children: <InlineSpan>[
+                  TextSpan(
+                    text: label,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                    ),
+                  ),
+                  TextSpan(
+                    text: '  $caption',
+                    style: const TextStyle(fontSize: 11, color: Colors.grey),
+                  ),
+                ],
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
       ),

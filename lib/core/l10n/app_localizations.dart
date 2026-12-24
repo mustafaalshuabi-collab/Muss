@@ -196,6 +196,7 @@ class AppStrings {
       isArabic ? 'العمر الإنتاجي (أشهر)' : 'Useful Life (Months)';
   String get dispose => isArabic ? 'استبعاد الأصل' : 'Dispose Asset';
   String get reportList => isArabic ? 'قائمة التقارير' : 'Report Catalog';
+  String get reportType => isArabic ? 'نوع التقرير' : 'Report Type';
   String get reportFilters => isArabic ? 'عوامل التصفية' : 'Report Filters';
   String get grossProfit => isArabic ? 'مجمل الربح' : 'Gross Profit';
   String get costOfSales => isArabic ? 'تكلفة المبيعات' : 'Cost of Sales';

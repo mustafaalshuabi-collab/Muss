@@ -67,7 +67,10 @@ void main() {
       TextDirection.rtl,
     );
     expect(find.textContaining(AppStrings('ar').appName), findsWidgets);
-    expect(find.textContaining('10,000.00'), findsWidgets);
+    expect(
+      find.textContaining(money('10000.00').format(locale: 'ar')),
+      findsWidgets,
+    );
     expect(find.byType(NavigationRail), findsOneWidget);
   });
 

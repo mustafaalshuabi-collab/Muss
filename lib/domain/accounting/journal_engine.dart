@@ -4,6 +4,7 @@ import 'package:muss/core/events/event_recorder.dart';
 import 'package:muss/core/money/money.dart';
 import 'package:muss/core/utils/id.dart';
 import 'package:muss/core/storage/storage.dart';
+import 'package:muss/data/sync/outbox_service.dart';
 import 'package:muss/domain/entities/accounting.dart';
 import 'package:muss/domain/entities/organization.dart';
 
@@ -16,8 +17,8 @@ import 'package:muss/domain/entities/organization.dart';
 /// - unique idempotency keys (safe retries / offline sync)
 /// - immutability of posted entries (corrections go through [reverse])
 class JournalEngine {
-  const JournalEngine(this._ids, {EventRecorder? recorder})
-    : _recorder = recorder ?? const NoopEventRecorder();
+  JournalEngine(this._ids, {EventRecorder? recorder})
+    : _recorder = recorder ?? OutboxService(_ids);
 
   final IdGenerator _ids;
   final EventRecorder _recorder;
