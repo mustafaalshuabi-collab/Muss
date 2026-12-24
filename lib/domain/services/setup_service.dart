@@ -135,7 +135,10 @@ class SetupService {
     return rows.isEmpty ? null : rows.first['value'] as String;
   }
 
-  Future<void> setActiveOrganization(StorageExecutor tx, String organizationId) async {
+  Future<void> setActiveOrganization(
+    StorageExecutor tx,
+    String organizationId,
+  ) async {
     await tx.update(
       'app_settings',
       <String, Object?>{'value': organizationId},

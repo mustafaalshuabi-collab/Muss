@@ -161,8 +161,7 @@ class InventoryScreen extends ConsumerWidget {
                       );
                       totalQty = (Decimal.parse(totalQty) + qty).toString();
                       totalValue +=
-                          moneyFromMap(b, 'average_cost', data.currency) *
-                          qty;
+                          moneyFromMap(b, 'average_cost', data.currency) * qty;
                     }
                     return ListTile(
                       dense: true,

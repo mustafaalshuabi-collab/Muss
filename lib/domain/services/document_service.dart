@@ -80,7 +80,10 @@ class DocumentService {
   final EventRecorder _recorder;
   final TaxEngine _taxEngine = const TaxEngine();
 
-  Future<BusinessDocument> create(StorageExecutor tx, DocumentInput input) async {
+  Future<BusinessDocument> create(
+    StorageExecutor tx,
+    DocumentInput input,
+  ) async {
     if (input.lines.isEmpty) {
       throw const ValidationFailure('A document requires at least one line');
     }
