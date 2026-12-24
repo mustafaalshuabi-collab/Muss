@@ -140,18 +140,32 @@ class InventoryService {
         consumedCost = averageBefore * outQty;
       }
     }
-    final Money newAverage = inflow
-        ? await _weightedAverageAfterInflow(
-            tx,
-            organizationId: orgId,
-            warehouseId: warehouseId,
-            productId: productId,
-            current: current,
-            currentAverage: averageBefore,
-            inflow: signed,
-            unitCost: unitCost,
-          )
-        : (next == Decimal.zero ? Money.zero(currency) : averageBefore);
+    Money newAverage;
+    if (inflow) {
+      newAverage = await _weightedAverageAfterInflow(
+        tx,
+        organizationId: orgId,
+        warehouseId: warehouseId,
+        productId: productId,
+        current: current,
+        currentAverage: averageBefore,
+        inflow: signed,
+        unitCost: unitCost,
+      );
+    } else if (next == Decimal.zero) {
+      newAverage = Money.zero(currency);
+    } else if (organization.defaultValuation ==
+        InventoryValuationMethod.fifo) {
+      newAverage = await _fifoLotsValuation(
+        tx,
+        organizationId: orgId,
+        warehouseId: warehouseId,
+        productId: productId,
+        currency: currency,
+      ).then((Money value) => value.dividedBy(next));
+    } else {
+      newAverage = averageBefore;
+    }
 
     final Money movementUnitCost = inflow
         ? unitCost
@@ -206,6 +220,28 @@ class InventoryService {
       quantityOnHand: next,
       valuation: newAverage * next,
     );
+  }
+
+  Future<Money> _fifoLotsValuation(
+    StorageExecutor tx, {
+    required String organizationId,
+    required String warehouseId,
+    required String productId,
+    required String currency,
+  }) async {
+    final List<Map<String, Object?>> lots = await tx.query(
+      'stock_lots',
+      where: 'organization_id = ? AND warehouse_id = ? AND product_id = ? AND quantity_remaining > 0',
+      whereArgs: <Object?>[organizationId, warehouseId, productId],
+    );
+    Money total = Money.zero(currency);
+    for (final Map<String, Object?> lot in lots) {
+      final Decimal remaining = Decimal.parse(
+        lot['quantity_remaining'] as String,
+      );
+      total += moneyFromMap(lot, 'unit_cost', currency) * remaining;
+    }
+    return total;
   }
 
   Future<Money> _weightedAverageAfterInflow(

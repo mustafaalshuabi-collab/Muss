@@ -225,11 +225,6 @@ class JournalEngine {
     String? reason,
   }) async {
     final JournalEntry original = await _loadEntry(tx, entryId);
-    if (original.status != JournalStatus.posted) {
-      throw const ImmutableRecordFailure(
-        'Only posted journals can be reversed',
-      );
-    }
     final List<Map<String, Object?>> prior = await tx.query(
       'journal_entries',
       where: 'reverses_entry_id = ?',
@@ -238,6 +233,11 @@ class JournalEngine {
     );
     if (prior.isNotEmpty) {
       throw const ConflictFailure('Journal has already been reversed');
+    }
+    if (original.status != JournalStatus.posted) {
+      throw const ImmutableRecordFailure(
+        'Only posted journals can be reversed',
+      );
     }
     final FinancialPeriod? reversalPeriod = await _openPeriod(
       original.organizationId,
@@ -375,10 +375,10 @@ class JournalEngine {
     int next = 1;
     if (rows.isNotEmpty) {
       final String last = rows.first['number'] as String;
-      final int? parsed = int.tryParse(last.replaceFirst(RegExp(r'^JV-'), ''));
+      final int? parsed = int.tryParse(last.replaceFirst(RegExp(r'^JE-'), ''));
       if (parsed != null) next = parsed + 1;
     }
-    return 'JV-${next.toString().padLeft(6, '0')}';
+    return 'JE-${next.toString().padLeft(6, '0')}';
   }
 
   Future<void> _audit(

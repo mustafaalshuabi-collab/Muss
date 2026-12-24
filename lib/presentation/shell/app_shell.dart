@@ -87,7 +87,13 @@ class AppShell extends ConsumerWidget {
           children: <Widget>[
             const Icon(Icons.account_balance, size: 22),
             const SizedBox(width: 10),
-            Text('${s.appName} · ${current.label(s)}'),
+            Flexible(
+              child: Text(
+                '${s.appName} · ${current.label(s)}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
         ),
         actions: <Widget>[

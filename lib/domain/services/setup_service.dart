@@ -37,11 +37,24 @@ class SetupService {
 
     await tx.transaction((StorageExecutor inner) async {
       await inner.insert('organizations', organization.toMap());
-      for (final Account account in StandardChartOfAccounts.forOrganization(
+      final List<Account> chart = StandardChartOfAccounts.forOrganization(
         orgId,
         baseCurrency,
-      )) {
-        await inner.insert('accounts', account.toMap());
+      );
+      final List<Account> pending = List<Account>.from(chart);
+      final Set<String> inserted = <String>{};
+      while (pending.isNotEmpty) {
+        final int before = pending.length;
+        for (final Account account in List<Account>.from(pending)) {
+          if (account.parentId == null || inserted.contains(account.parentId)) {
+            await inner.insert('accounts', account.toMap());
+            inserted.add(account.id);
+            pending.remove(account);
+          }
+        }
+        if (pending.length == before) {
+          throw StateError('Chart of accounts has unresolved parents');
+        }
       }
       await inner.insert('financial_periods', <String, Object?>{
         'id': _ids.newId(),

@@ -63,7 +63,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      Directionality.of(tester.element(find.byType(MussApp))),
+      Directionality.of(tester.element(find.byType(MaterialApp))),
       TextDirection.rtl,
     );
     expect(find.textContaining(AppStrings('ar').appName), findsWidgets);
@@ -83,13 +83,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      Directionality.of(tester.element(find.byType(MussApp))),
+      Directionality.of(tester.element(find.byType(MaterialApp))),
       TextDirection.rtl,
     );
     await tester.tap(find.byTooltip(AppStrings('ar').language));
     await tester.pumpAndSettle();
     expect(
-      Directionality.of(tester.element(find.byType(MussApp))),
+      Directionality.of(tester.element(find.byType(MaterialApp))),
       TextDirection.ltr,
     );
     expect(find.textContaining('MUSS'), findsWidgets);
