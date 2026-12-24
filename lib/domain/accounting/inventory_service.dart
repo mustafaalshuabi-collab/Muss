@@ -154,8 +154,7 @@ class InventoryService {
       );
     } else if (next == Decimal.zero) {
       newAverage = Money.zero(currency);
-    } else if (organization.defaultValuation ==
-        InventoryValuationMethod.fifo) {
+    } else if (organization.defaultValuation == InventoryValuationMethod.fifo) {
       newAverage = await _fifoLotsValuation(
         tx,
         organizationId: orgId,

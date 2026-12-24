@@ -332,7 +332,9 @@ class InMemoryStorage implements Storage {
             .toList();
         final List<Object?> values = <Object?>[
           for (final String item in items)
-            item == '?' ? _literal(item, args, argIndex++, clause) : _literal(item, args, 0, clause),
+            item == '?'
+                ? _literal(item, args, argIndex++, clause)
+                : _literal(item, args, 0, clause),
         ];
         predicates.add(_Predicate(column, op, null, values));
         continue;
