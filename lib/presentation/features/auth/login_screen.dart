@@ -72,9 +72,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final AppStrings s = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
-    final AsyncValue<Organization?> org = ref.watch(
-      activeOrganizationProvider,
-    );
+    final AsyncValue<Organization?> org = ref.watch(activeOrganizationProvider);
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -160,7 +158,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ? const SizedBox(
                                 width: 18,
                                 height: 18,
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               )
                             : const Icon(Icons.login),
                         label: Text(s.signIn),

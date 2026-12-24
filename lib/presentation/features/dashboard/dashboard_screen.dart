@@ -455,9 +455,7 @@ class DashboardScreen extends ConsumerWidget {
                           const SizedBox(height: 10),
                           TextField(
                             controller: adminNameController,
-                            decoration: InputDecoration(
-                              labelText: s.adminName,
-                            ),
+                            decoration: InputDecoration(labelText: s.adminName),
                           ),
                           const SizedBox(height: 10),
                           TextField(
@@ -468,9 +466,7 @@ class DashboardScreen extends ConsumerWidget {
                           const SizedBox(height: 10),
                           TextField(
                             controller: passwordController,
-                            decoration: InputDecoration(
-                              labelText: s.password,
-                            ),
+                            decoration: InputDecoration(labelText: s.password),
                             obscureText: true,
                           ),
                         ],

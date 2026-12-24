@@ -11,10 +11,7 @@ class LocalAuthService {
 
   static const String sessionKey = 'muss_session_user_id';
 
-  Future<bool> requiresSignIn(
-    StorageExecutor tx,
-    String organizationId,
-  ) async {
+  Future<bool> requiresSignIn(StorageExecutor tx, String organizationId) async {
     final List<Map<String, Object?>> users = await tx.query(
       'users',
       where: 'organization_id = ?',
