@@ -1,9 +1,9 @@
-
 /// Exports report tables to CSV, PDF (with embedded Arabic-capable font), and
 /// XLSX. Export is read-only and never alters accounting data.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+
 import 'package:excel/excel.dart';
 import 'package:flutter/services.dart';
 import 'package:muss/presentation/features/reports/report_catalog.dart';
@@ -12,6 +12,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf/widgets.dart';
 import 'package:printing/printing.dart';
+
 class ReportExporter {
   const ReportExporter();
 

@@ -6,6 +6,7 @@ import 'package:muss/data/storage/in_memory_storage.dart';
 import 'package:muss/domain/accounting/inventory_service.dart';
 import 'package:muss/domain/entities/commerce.dart';
 import 'package:muss/domain/entities/organization.dart';
+
 import '../helpers/fixtures.dart';
 
 void main() {

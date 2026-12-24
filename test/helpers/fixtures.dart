@@ -1,4 +1,3 @@
-
 import 'package:decimal/decimal.dart';
 import 'package:muss/core/money/money.dart';
 import 'package:muss/core/storage/storage.dart';
@@ -9,6 +8,7 @@ import 'package:muss/domain/entities/accounting.dart';
 import 'package:muss/domain/entities/commerce.dart';
 import 'package:muss/domain/entities/organization.dart';
 import 'package:muss/domain/services/setup_service.dart';
+
 const IdGenerator testIds = IdGenerator();
 
 /// Creates a fresh tenant with chart of accounts, open 2026 period, branches,

@@ -1,8 +1,8 @@
-
 import 'package:decimal/decimal.dart';
 import 'package:muss/core/money/money.dart';
 import 'package:muss/core/storage/storage.dart';
 import 'package:muss/domain/entities/accounting.dart';
+
 class ReportFilter {
   const ReportFilter({
     this.fromDate,

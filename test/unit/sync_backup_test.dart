@@ -8,6 +8,7 @@ import 'package:muss/data/remote/backend_client.dart';
 import 'package:muss/data/storage/in_memory_storage.dart';
 import 'package:muss/data/sync/outbox_service.dart';
 import 'package:muss/domain/entities/organization.dart';
+
 import '../helpers/fixtures.dart';
 
 class _FakeHttpClient extends http.BaseClient {
@@ -71,10 +72,8 @@ void main() {
 
     test('records explicit conflict without overwriting local data', () async {
       final BackendClient client = clientFor(
-        (http.BaseRequest _) => http.Response(
-          jsonEncode(<String, Object?>{'version': 9}),
-          409,
-        ),
+        (http.BaseRequest _) =>
+            http.Response(jsonEncode(<String, Object?>{'version': 9}), 409),
       );
       expect(await outbox.sync(storage, client), 0);
       final List<OutboxEvent> events = await outbox.events(storage);

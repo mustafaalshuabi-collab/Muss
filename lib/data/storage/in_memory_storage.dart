@@ -383,9 +383,10 @@ class InMemoryStorage implements Storage {
   static bool _likeMatch(Object? actual, Object? expected) {
     if (actual == null || expected == null) return false;
     final String pattern = expected.toString().replaceAll('%', '.*');
-    return RegExp('^$pattern\$', caseSensitive: false).hasMatch(
-      actual.toString(),
-    );
+    return RegExp(
+      '^$pattern\$',
+      caseSensitive: false,
+    ).hasMatch(actual.toString());
   }
 
   static int _compare(Object? a, Object? b) {

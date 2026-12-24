@@ -1,4 +1,3 @@
-
 /// Fixed asset registration, depreciation postings and disposal accounting.
 import 'package:muss/core/errors/failures.dart';
 import 'package:muss/core/money/money.dart';
@@ -8,6 +7,7 @@ import 'package:muss/domain/accounting/chart_of_accounts.dart';
 import 'package:muss/domain/accounting/journal_engine.dart';
 import 'package:muss/domain/entities/accounting.dart';
 import 'package:muss/domain/entities/payroll_assets.dart';
+
 class FixedAssetService {
   const FixedAssetService(this._ids, {required this.journalEngine});
 

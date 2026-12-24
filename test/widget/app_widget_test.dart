@@ -1,5 +1,5 @@
-
 import '../helpers/fixtures.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +11,7 @@ import 'package:muss/presentation/app.dart';
 import 'package:muss/presentation/providers/app_providers.dart';
 import 'package:muss/presentation/router/app_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 Future<InMemoryStorage> seededStorage() async {
   final InMemoryStorage storage = freshStorage();
   final Organization org = await createTestOrganization(

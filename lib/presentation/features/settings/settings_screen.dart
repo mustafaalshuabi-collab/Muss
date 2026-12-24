@@ -1,5 +1,5 @@
-
 import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +18,7 @@ import 'package:muss/domain/services/setup_service.dart';
 import 'package:muss/presentation/providers/app_providers.dart';
 import 'package:muss/presentation/widgets/ui_kit.dart';
 import 'package:path_provider/path_provider.dart';
+
 class SettingsOverview {
   const SettingsOverview({
     required this.organizations,
