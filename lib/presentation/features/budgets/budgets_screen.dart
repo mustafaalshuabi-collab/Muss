@@ -359,7 +359,7 @@ class _AmountRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextStyle? style = TextStyle(
+    final TextStyle style = TextStyle(
       fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
       color: color,
     );

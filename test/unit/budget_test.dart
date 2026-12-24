@@ -20,9 +20,9 @@ void main() {
       amount: money('1200.00'),
       date: DateTime(2026, 3, 1),
     );
-    final BudgetService service = BudgetService(
+    const BudgetService service = BudgetService(
       testIds,
-      const FinancialStatementService(),
+      FinancialStatementService(),
     );
     final Budget budget = await service.create(
       storage,
