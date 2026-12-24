@@ -1,1 +1,60 @@
-# Muss
+# MUSS
+
+Offline-first, double-entry accounting and business management system built with Flutter. Arabic (RTL) and English (LTR), light/dark, phone/tablet responsive.
+
+> All compilation, static analysis, tests, and Android release builds are executed on GitHub-hosted runners via GitHub Actions. No local Flutter SDK or device debugging is required.
+
+## Capabilities
+
+- **Core accounting**: configurable chart of accounts, immutable posted journals with reversal workflow, strict debit = credit validation, period locking, historical FX conversion, fixed-precision `Decimal` money (never floating point).
+- **Commerce**: sales invoices/quotations/orders/credit notes, purchase bills/orders/debit notes, configurable inclusive/exclusive tax, customer/supplier contacts, receipts and payments with document allocation.
+- **Inventory**: goods/services, warehouses, opening stock, FIFO and weighted-average valuation, append-only stock movements and automatic COGS postings.
+- **Payroll & fixed assets**: employee records, configurable salary components, payslips and payroll journals, asset register, straight-line/declining-balance depreciation and disposal gain/loss.
+- **Reporting**: 20 filterable, statement-derived reports with CSV, XLSX, and PDF export. All figures come from posted journal lines — no hardcoded dashboard values.
+- **Multi-tenant administration**: multiple organizations/branches/currencies/periods, roles and granular permissions, complete audit trail, verified JSON backup/restore.
+- **Offline-first sync**: SQLite (WAL, foreign keys, versioned migrations), durable outbox with idempotency keys, explicit version-conflict detection (no silent overwrite), retry and stale-event recovery. Supabase/PostgREST-compatible backend with user JWT and server-side RLS only.
+
+## Architecture
+
+Feature-first Clean Architecture:
+
+```
+lib/
+  core/        money, errors, storage port, events, theme, localization
+  data/        SQLite/in-memory storage, sync outbox, auth, backup, exports, REST client
+  domain/      entities, accounting engine, tax/inventory/statement services, domain services
+  presentation/ Riverpod 3 providers, GoRouter, responsive shell, UI kit, feature screens
+```
+
+Key documents:
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Database Schema](docs/DATABASE_SCHEMA.md)
+- [Security & RLS](docs/SECURITY.md)
+- [Backend Setup](docs/BACKEND_SETUP.md)
+- [Backup & Restore](docs/BACKUP_RESTORE.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Reference App Notes](docs/REFERENCE_APP_NOTES.md)
+
+## Toolchain
+
+- Flutter `3.50.4` / Dart `3.14.4`
+- Riverpod `3`, GoRouter, `decimal`, `sqflite`, `pdf`, `printing`, `excel`, `fl_chart`
+- No code generation: all JSON/entity mappers are hand-written and typed
+
+## Validation via GitHub Actions
+
+| Workflow | Purpose |
+| --- | --- |
+| `.github/workflows/ci.yml` | `dart format` check, `flutter analyze --fatal-infos --fatal-warnings`, dependency audit |
+| `.github/workflows/tests.yml` | Unit, widget and SQLite integration tests (`flutter test`) |
+| `.github/workflows/android-build.yml` | Release APK and AAB artifacts with secure signing fallback |
+| `.github/workflows/format.yml` | Manual `workflow_dispatch` helper to apply `dart format` on `main` |
+
+Inspect results under the repository's **Actions** tab and download artifacts from the workflow run pages.
+
+## Security
+
+- No service-role keys, database passwords, or secrets are bundled in the Flutter app or committed to Git.
+- Backend access uses the authenticated user's JWT plus the public publishable/anon key; tenant isolation is enforced by PostgreSQL Row Level Security.
+- See [docs/SECURITY.md](docs/SECURITY.md) before deploying a backend.
