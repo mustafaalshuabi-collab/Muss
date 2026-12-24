@@ -1,0 +1,215 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:muss/core/l10n/app_localizations.dart';
+import 'package:muss/core/storage/storage.dart';
+import 'package:muss/core/utils/id.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:muss/data/auth/auth_service.dart';
+import 'package:muss/data/backup/backup_service.dart';
+import 'package:muss/data/remote/backend_client.dart';
+import 'package:muss/data/storage/sqlite_storage.dart';
+import 'package:muss/data/sync/outbox_service.dart';
+import 'package:muss/domain/accounting/financial_statements.dart';
+import 'package:muss/domain/accounting/inventory_service.dart';
+import 'package:muss/domain/accounting/journal_engine.dart';
+import 'package:muss/domain/accounting/tax_engine.dart';
+import 'package:muss/domain/entities/organization.dart';
+import 'package:muss/domain/services/document_service.dart';
+import 'package:muss/domain/services/fixed_asset_service.dart';
+import 'package:muss/domain/services/payment_service.dart';
+import 'package:muss/domain/services/payroll_service.dart';
+import 'package:muss/domain/services/setup_service.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+final idGeneratorProvider = Provider<IdGenerator>((_) => const IdGenerator());
+
+final storageProvider = FutureProvider<Storage>((ref) async {
+  final Directory directory = await getApplicationDocumentsDirectory();
+  final SqliteStorage storage = await SqliteStorage.open(directory.path);
+  ref.onDispose(() => unawaited(storage.close()));
+  return storage;
+});
+
+final outboxProvider = Provider<OutboxService>(
+  (ref) => OutboxService(ref.watch(idGeneratorProvider)),
+);
+
+final journalEngineProvider = Provider<JournalEngine>(
+  (ref) => JournalEngine(
+    ref.watch(idGeneratorProvider),
+    recorder: ref.watch(outboxProvider),
+  ),
+);
+
+final inventoryServiceProvider = Provider<InventoryService>(
+  (ref) => InventoryService(ref.watch(idGeneratorProvider)),
+);
+
+final documentServiceProvider = Provider<DocumentService>(
+  (ref) => DocumentService(
+    ref.watch(idGeneratorProvider),
+    journalEngine: ref.watch(journalEngineProvider),
+    inventoryService: ref.watch(inventoryServiceProvider),
+    recorder: ref.watch(outboxProvider),
+  ),
+);
+
+final paymentServiceProvider = Provider<PaymentService>(
+  (ref) => PaymentService(
+    ref.watch(idGeneratorProvider),
+    journalEngine: ref.watch(journalEngineProvider),
+    recorder: ref.watch(outboxProvider),
+  ),
+);
+
+final payrollServiceProvider = Provider<PayrollService>(
+  (ref) => PayrollService(
+    ref.watch(idGeneratorProvider),
+    journalEngine: ref.watch(journalEngineProvider),
+  ),
+);
+
+final fixedAssetServiceProvider = Provider<FixedAssetService>(
+  (ref) => FixedAssetService(
+    ref.watch(idGeneratorProvider),
+    journalEngine: ref.watch(journalEngineProvider),
+  ),
+);
+
+final setupServiceProvider = Provider<SetupService>(
+  (ref) => SetupService(ref.watch(idGeneratorProvider)),
+);
+
+final taxEngineProvider = Provider<TaxEngine>((_) => const TaxEngine());
+
+final statementsProvider = Provider<FinancialStatementService>(
+  (_) => const FinancialStatementService(),
+);
+
+final backupServiceProvider = Provider<BackupService>((_) => const BackupService());
+
+final secureStorageProvider = Provider<FlutterSecureStorage>(
+  (_) => const FlutterSecureStorage(),
+);
+
+class BackendConfig {
+  const BackendConfig({required this.baseUrl, required this.anonKey});
+
+  final String baseUrl;
+  final String anonKey;
+}
+
+final backendConfigProvider = FutureProvider<BackendConfig?>((ref) async {
+  final FlutterSecureStorage storage = ref.watch(secureStorageProvider);
+  final String? url = await storage.read(key: 'muss_backend_url');
+  final String? key = await storage.read(key: 'muss_anon_key');
+  if (url == null || url.trim().isEmpty || key == null || key.trim().isEmpty) {
+    return null;
+  }
+  return BackendConfig(baseUrl: url.trim(), anonKey: key.trim());
+});
+
+Future<BackendClient?> createConfiguredBackend(WidgetRef ref) async {
+  final BackendConfig? config = await ref.read(backendConfigProvider.future);
+  if (config == null) return null;
+  final BackendClient client = BackendClient(
+    baseUrl: config.baseUrl,
+    anonKey: config.anonKey,
+  );
+  final AuthService auth = AuthService(
+    baseUrl: config.baseUrl,
+    anonKey: config.anonKey,
+    secureStorage: ref.read(secureStorageProvider),
+  );
+  client.accessToken = (await auth.restoreSession())?.accessToken;
+  return client;
+}
+
+final organizationsProvider = FutureProvider<List<Organization>>((ref) async {
+  final Storage storage = await ref.watch(storageProvider.future);
+  return ref.watch(setupServiceProvider).organizations(storage);
+});
+
+final activeOrganizationProvider = FutureProvider<Organization?>((ref) async {
+  final Storage storage = await ref.watch(storageProvider.future);
+  final SetupService setup = ref.watch(setupServiceProvider);
+  final String? activeId = await setup.activeOrganizationId(storage);
+  final List<Organization> all = await setup.organizations(storage);
+  if (activeId != null) {
+    for (final Organization org in all) {
+      if (org.id == activeId) return org;
+    }
+  }
+  return all.isEmpty ? null : all.first;
+});
+
+class CurrentUserNotifier extends Notifier<AppUser?> {
+  @override
+  AppUser? build() => null;
+
+  void setUser(AppUser? user) => state = user;
+}
+
+final currentUserProvider = NotifierProvider<CurrentUserNotifier, AppUser?>(
+  CurrentUserNotifier.new,
+);
+
+class LocaleNotifier extends Notifier<Locale> {
+  static const String _prefKey = 'muss_locale';
+
+  @override
+  Locale build() {
+    unawaited(_load());
+    return AppLocalizations.arabic;
+  }
+
+  Future<void> _load() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String? code = prefs.getString(_prefKey);
+    if (code == 'en' || code == 'ar') {
+      state = Locale(code);
+    }
+  }
+
+  Future<void> setLocale(Locale locale) async {
+    state = locale;
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_prefKey, locale.languageCode);
+  }
+}
+
+final localeProvider = NotifierProvider<LocaleNotifier, Locale>(LocaleNotifier.new);
+
+class ThemeModeNotifier extends Notifier<ThemeMode> {
+  static const String _prefKey = 'muss_theme_mode';
+
+  @override
+  ThemeMode build() {
+    unawaited(_load());
+    return ThemeMode.system;
+  }
+
+  Future<void> _load() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String? value = prefs.getString(_prefKey);
+    if (value != null) {
+      state = ThemeMode.values.firstWhere(
+        (ThemeMode m) => m.name == value,
+        orElse: () => ThemeMode.system,
+      );
+    }
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    state = mode;
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_prefKey, mode.name);
+  }
+}
+
+final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
+  ThemeModeNotifier.new,
+);
