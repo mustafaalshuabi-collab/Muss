@@ -1,0 +1,31 @@
+# Dart / Flutter
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+*.lock.lock
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Secrets & local config (never commit)
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+*.pfx
+local.properties
+google-services.json
+GoogleService-Info.plist
+android/key.properties
+*.g.dart
+*.freezed.dart
+
+# OS
+.DS_Store
+Thumbs.db

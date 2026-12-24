@@ -1,0 +1,38 @@
+# Security Model
+
+## Secrets policy
+
+- **Never** commit API keys, service-role keys, database passwords, signing keystores, or OAuth client secrets to Git.
+- Client configuration contains only non-secret values: backend URL, organization display settings, and public OAuth client ID if applicable.
+- Android release signing uses a keystore decoded at build time from GitHub Actions Secrets (`MUSS_KEYSTORE_BASE64`, `MUSS_KEYSTORE_PASSWORD`, `MUSS_KEY_ALIAS`, `MUSS_KEY_PASSWORD`). If secrets are absent, CI builds a debug-signed release artifact and clearly labels it as unsigned for testing only.
+- Add `.env`, `*.jks`, `*.keystore`, `local.properties`, `google-services.json`, and `*.p12` to `.gitignore`.
+
+## Authentication
+
+- Local-first: an administrator creates the first local organization and account offline.
+- Cloud mode: Supabase Auth (email/password or OAuth). The client receives a short-lived user JWT and refresh token, stored in `flutter_secure_storage` (Android Keystore-backed).
+- Sessions are tracked with hashed tokens; logged-out or revoked sessions cannot access local sensitive data when a passcode/PIN is enabled.
+
+## Authorization
+
+Roles (extensible): `admin`, `accountant`, `cashier`, `salesperson`, `inventory_manager`, `auditor`, plus custom roles defined as permission sets.
+
+Permissions are granular: `<resource>.<view|create|edit|approve|post|export|delete|reversal>`.
+
+Important invariants:
+- Auditors have read + export only.
+- Cashiers cannot post manual journals or edit posted financial records.
+- Posted journal entries are immutable for every role; corrections require a linked reversing journal with `journal.reversal` permission.
+- Server-side RLS is authoritative; client checks exist to prevent accidental invalid actions, not as a security boundary.
+
+## Data protection
+
+- TLS required for all backend communication (`https://` only; cleartext disabled in `AndroidManifest.xml` for release).
+- SQLite database lives in the app-private directory; no world-readable storage.
+- Sensitive exported reports require `reports.export` permission and explicit user confirmation.
+- Audit log records actor, action, entity, before/after snapshots, and timestamp; append-only in application code.
+
+## Vulnerability handling
+
+- Pin dependencies in `pubspec.yaml`; CI runs `dart pub audit` when available and records output.
+- Report suspected vulnerabilities privately to the repository owner before public disclosure.

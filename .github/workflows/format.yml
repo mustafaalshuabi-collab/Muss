@@ -1,0 +1,43 @@
+name: Format
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: format-main
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: '3.50.4'
+
+jobs:
+  format:
+    name: Apply dart format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Format Dart sources
+        run: dart format lib test
+
+      - name: Commit formatted sources
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add lib test
+          if ! git diff --cached --quiet; then
+            git commit -m 'style: apply dart format'
+            git push origin main
+          fi
