@@ -74,8 +74,13 @@ class InventoryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings s = AppLocalizations.of(context);
-    final String locale = AppLocalizations.isArabic(Localizations.localeOf(context)) ? 'ar' : 'en';
-    final AsyncValue<InventoryOverview> overview = ref.watch(_inventoryProvider);
+    final String locale =
+        AppLocalizations.isArabic(Localizations.localeOf(context))
+        ? 'ar'
+        : 'en';
+    final AsyncValue<InventoryOverview> overview = ref.watch(
+      _inventoryProvider,
+    );
     return AsyncView<InventoryOverview>(
       value: overview,
       onRetry: () => ref.invalidate(_inventoryProvider),
@@ -84,7 +89,12 @@ class InventoryScreen extends ConsumerWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Expanded(child: Text(s.inventory, style: Theme.of(context).textTheme.titleLarge)),
+              Expanded(
+                child: Text(
+                  s.inventory,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
               FilledButton.icon(
                 onPressed: () => _addProduct(context, ref, data.warehouses),
                 icon: const Icon(Icons.add),
@@ -94,18 +104,42 @@ class InventoryScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 14),
           if (data.products.isEmpty)
-            Card(child: EmptyState(title: s.noDataYet, message: s.noDataHint))
+            Card(
+              child: EmptyState(title: s.noDataYet, message: s.noDataHint),
+            )
           else
             Card(
               child: Column(
                 children: <Widget>[
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                     child: Row(
                       children: <Widget>[
-                        Expanded(child: Text(s.product, style: const TextStyle(fontWeight: FontWeight.w700))),
-                        SizedBox(width: 110, child: Text(s.quantity, textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w700))),
-                        SizedBox(width: 130, child: Text(s.balance, textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w700))),
+                        Expanded(
+                          child: Text(
+                            s.product,
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 110,
+                          child: Text(
+                            s.quantity,
+                            textAlign: TextAlign.end,
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 130,
+                          child: Text(
+                            s.balance,
+                            textAlign: TextAlign.end,
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
                         const SizedBox(width: 40),
                       ],
                     ),
@@ -118,25 +152,48 @@ class InventoryScreen extends ConsumerWidget {
                       final Map<String, Object?>? b =
                           data.balances['${product.id}|${w['id']}'];
                       if (b == null) continue;
-                      final Decimal qty = Decimal.parse((b['quantity'] as String?) ?? '0');
+                      final Decimal qty = Decimal.parse(
+                        (b['quantity'] as String?) ?? '0',
+                      );
                       totalQty = (Decimal.parse(totalQty) + qty).toString();
-                      totalValue += moneyFromMap(b, 'average_cost', product.currency) * qty;
+                      totalValue +=
+                          moneyFromMap(b, 'average_cost', product.currency) *
+                          qty;
                     }
                     return ListTile(
                       dense: true,
                       title: Text('${product.sku} · ${product.name}'),
-                      subtitle: Text(product.trackInventory ? s.inventory : s.purchases),
+                      subtitle: Text(
+                        product.trackInventory ? s.inventory : s.purchases,
+                      ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
-                          SizedBox(width: 80, child: Text(totalQty, textAlign: TextAlign.end)),
-                          SizedBox(width: 120, child: MoneyText(amount: totalValue, locale: locale)),
+                          SizedBox(
+                            width: 80,
+                            child: Text(totalQty, textAlign: TextAlign.end),
+                          ),
+                          SizedBox(
+                            width: 120,
+                            child: MoneyText(
+                              amount: totalValue,
+                              locale: locale,
+                            ),
+                          ),
                           IconButton(
-                            icon: const Icon(Icons.add_shopping_cart_outlined, size: 20),
+                            icon: const Icon(
+                              Icons.add_shopping_cart_outlined,
+                              size: 20,
+                            ),
                             tooltip: s.stockIn,
                             onPressed: data.warehouses.isEmpty
                                 ? null
-                                : () => _openingStock(context, ref, product, data.warehouses),
+                                : () => _openingStock(
+                                    context,
+                                    ref,
+                                    product,
+                                    data.warehouses,
+                                  ),
                           ),
                         ],
                       ),
@@ -154,7 +211,9 @@ class InventoryScreen extends ConsumerWidget {
                     .map(
                       (Map<String, Object?> m) => ListTile(
                         dense: true,
-                        title: Text('${m['movement_type']} · ${m['product_id']}'),
+                        title: Text(
+                          '${m['movement_type']} · ${m['product_id']}',
+                        ),
                         subtitle: Text((m['date'] as String?) ?? ''),
                         trailing: Text('${m['quantity']}'),
                       ),
@@ -180,39 +239,60 @@ class InventoryScreen extends ConsumerWidget {
     final TextEditingController name = TextEditingController();
     final TextEditingController price = TextEditingController(text: '0.00');
     bool trackInventory = true;
-    final bool ok = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext ctx) => StatefulBuilder(
-        builder: (BuildContext ctx, StateSetter setDialogState) => AlertDialog(
-          title: Text(s.product),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              TextField(controller: sku, decoration: InputDecoration(labelText: s.code), autofocus: true),
-              const SizedBox(height: 10),
-              TextField(controller: name, decoration: InputDecoration(labelText: s.name)),
-              const SizedBox(height: 10),
-              TextField(
-                controller: price,
-                decoration: InputDecoration(labelText: s.unitPrice),
-                keyboardType: TextInputType.number,
-              ),
-              const SizedBox(height: 10),
-              CheckboxListTile(
-                value: trackInventory,
-                title: Text(s.inventory),
-                onChanged: (bool? v) => setDialogState(() => trackInventory = v ?? true),
-              ),
-            ],
+    final bool ok =
+        await showDialog<bool>(
+          context: context,
+          builder: (BuildContext ctx) => StatefulBuilder(
+            builder: (BuildContext ctx, StateSetter setDialogState) =>
+                AlertDialog(
+                  title: Text(s.product),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      TextField(
+                        controller: sku,
+                        decoration: InputDecoration(labelText: s.code),
+                        autofocus: true,
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: name,
+                        decoration: InputDecoration(labelText: s.name),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: price,
+                        decoration: InputDecoration(labelText: s.unitPrice),
+                        keyboardType: TextInputType.number,
+                      ),
+                      const SizedBox(height: 10),
+                      CheckboxListTile(
+                        value: trackInventory,
+                        title: Text(s.inventory),
+                        onChanged: (bool? v) =>
+                            setDialogState(() => trackInventory = v ?? true),
+                      ),
+                    ],
+                  ),
+                  actions: <Widget>[
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: Text(s.cancel),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: Text(s.save),
+                    ),
+                  ],
+                ),
           ),
-          actions: <Widget>[
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(s.save)),
-          ],
-        ),
-      ),
-    ) ?? false;
-    if (!ok || !context.mounted || sku.text.trim().isEmpty || name.text.trim().isEmpty) return;
+        ) ??
+        false;
+    if (!ok ||
+        !context.mounted ||
+        sku.text.trim().isEmpty ||
+        name.text.trim().isEmpty)
+      return;
     try {
       final Storage storage = await ref.read(storageProvider.future);
       final Product product = Product(
@@ -244,53 +324,65 @@ class InventoryScreen extends ConsumerWidget {
     if (org == null || !context.mounted) return;
     String? warehouseId = warehouses.first['id'] as String;
     final TextEditingController qty = TextEditingController(text: '1');
-    final TextEditingController cost = TextEditingController(text: product.salePrice?.amount.toStringAsFixed(2) ?? '0.00');
-    final bool ok = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext ctx) => AlertDialog(
-        title: Text(s.stockIn),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            DropdownButtonFormField<String>(
-              initialValue: warehouseId,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: s.warehouse),
-              items: warehouses
-                  .map(
-                    (Map<String, Object?> w) => DropdownMenuItem<String>(
-                      value: w['id'] as String,
-                      child: Text(w['name'] as String),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (String? v) => warehouseId = v,
+    final TextEditingController cost = TextEditingController(
+      text: product.salePrice?.amount.toStringAsFixed(2) ?? '0.00',
+    );
+    final bool ok =
+        await showDialog<bool>(
+          context: context,
+          builder: (BuildContext ctx) => AlertDialog(
+            title: Text(s.stockIn),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                DropdownButtonFormField<String>(
+                  initialValue: warehouseId,
+                  isExpanded: true,
+                  decoration: InputDecoration(labelText: s.warehouse),
+                  items: warehouses
+                      .map(
+                        (Map<String, Object?> w) => DropdownMenuItem<String>(
+                          value: w['id'] as String,
+                          child: Text(w['name'] as String),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (String? v) => warehouseId = v,
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: qty,
+                  decoration: InputDecoration(labelText: s.quantity),
+                  keyboardType: TextInputType.number,
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: cost,
+                  decoration: InputDecoration(labelText: s.unitPrice),
+                  keyboardType: TextInputType.number,
+                ),
+              ],
             ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: qty,
-              decoration: InputDecoration(labelText: s.quantity),
-              keyboardType: TextInputType.number,
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: cost,
-              decoration: InputDecoration(labelText: s.unitPrice),
-              keyboardType: TextInputType.number,
-            ),
-          ],
-        ),
-        actions: <Widget>[
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(s.save)),
-        ],
-      ),
-    ) ?? false;
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(s.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(s.save),
+              ),
+            ],
+          ),
+        ) ??
+        false;
     if (!ok || !context.mounted || warehouseId == null) return;
     try {
       final Storage storage = await ref.read(storageProvider.future);
       await storage.transaction((StorageExecutor tx) async {
-        await ref.read(inventoryServiceProvider).recordMovement(
+        await ref
+            .read(inventoryServiceProvider)
+            .recordMovement(
               tx,
               organization: org,
               warehouseId: warehouseId!,

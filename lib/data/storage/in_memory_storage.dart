@@ -21,10 +21,14 @@ class InMemoryStorage implements Storage {
     int? limit,
   }) async {
     List<Map<String, Object?>> rows = List<Map<String, Object?>>.from(
-      _table(table).map((Map<String, Object?> r) => Map<String, Object?>.from(r)),
+      _table(table)
+          .map((Map<String, Object?> r) => Map<String, Object?>.from(r)),
     );
     if (where != null && where.trim().isNotEmpty) {
-      final List<_Predicate> predicates = _parseWhere(where, whereArgs ?? const <Object?>[]);
+      final List<_Predicate> predicates = _parseWhere(
+        where,
+        whereArgs ?? const <Object?>[],
+      );
       for (final _Predicate predicate in predicates) {
         rows = rows.where((Map<String, Object?> row) {
           final Object? actual = row[predicate.column];
@@ -40,7 +44,8 @@ class InMemoryStorage implements Storage {
       rows.sort((Map<String, Object?> a, Map<String, Object?> b) {
         for (final List<String> parts in terms) {
           final String column = parts[0];
-          final bool descending = parts.length > 1 && parts[1].toUpperCase() == 'DESC';
+          final bool descending =
+              parts.length > 1 && parts[1].toUpperCase() == 'DESC';
           final int cmp = _compare(a[column], b[column]);
           if (cmp != 0) return descending ? -cmp : cmp;
         }
@@ -84,7 +89,10 @@ class InMemoryStorage implements Storage {
     final RegExpMatch? join = joinPattern.firstMatch(fromClause);
     final Map<String, String> aliasToTable = <String, String>{};
     if (join != null) {
-      final RegExp aliasPattern = RegExp(r'^(\w+)(?:\s+(?:AS\s+)?(\w+))?$', caseSensitive: false);
+      final RegExp aliasPattern = RegExp(
+        r'^(\w+)(?:\s+(?:AS\s+)?(\w+))?$',
+        caseSensitive: false,
+      );
       final RegExpMatch left = aliasPattern.firstMatch(join.group(1)!.trim())!;
       final RegExpMatch right = aliasPattern.firstMatch(join.group(2)!.trim())!;
       aliasToTable[left.group(2) ?? left.group(1)!] = left.group(1)!;
@@ -95,7 +103,9 @@ class InMemoryStorage implements Storage {
       final String rightCol = join.group(6)!;
       final List<Map<String, Object?>> joined = <Map<String, Object?>>[];
       for (final Map<String, Object?> l in _table(aliasToTable[leftAlias]!)) {
-        for (final Map<String, Object?> r in _table(aliasToTable[rightAlias]!)) {
+        for (final Map<String, Object?> r in _table(
+          aliasToTable[rightAlias]!,
+        )) {
           if (l[leftCol] == r[rightCol]) {
             joined.add(<String, Object?>{
               '$leftAlias.$leftCol': l[leftCol],
@@ -110,17 +120,22 @@ class InMemoryStorage implements Storage {
       return _finishRawQuery(joined, selectList, where, orderBy, args);
     }
 
-    final RegExp singlePattern = RegExp(r'^(\w+)(?:\s+(?:AS\s+)?(\w+))?$', caseSensitive: false);
+    final RegExp singlePattern = RegExp(
+      r'^(\w+)(?:\s+(?:AS\s+)?(\w+))?$',
+      caseSensitive: false,
+    );
     final RegExpMatch single = singlePattern.firstMatch(fromClause.trim())!;
     final String table = single.group(1)!;
     final String alias = single.group(2) ?? table;
     aliasToTable[alias] = table;
-    final List<Map<String, Object?>> rows = _table(table).map((Map<String, Object?> r) {
-      return <String, Object?>{
-        for (final MapEntry<String, Object?> e in r.entries)
-          '$alias.${e.key}': e.value,
-      };
-    }).toList();
+    final List<Map<String, Object?>> rows = _table(table)
+        .map((Map<String, Object?> r) {
+          return <String, Object?>{
+            for (final MapEntry<String, Object?> e in r.entries)
+              '$alias.${e.key}': e.value,
+          };
+        })
+        .toList();
     return _finishRawQuery(rows, selectList, where, orderBy, args);
   }
 
@@ -135,7 +150,8 @@ class InMemoryStorage implements Storage {
     if (where != null && where.trim().isNotEmpty) {
       for (final _Predicate predicate in _parseWhere(where, args)) {
         rows = rows.where((Map<String, Object?> row) {
-          final Object? actual = row[predicate.column] ?? row[predicate.column.split('.').last];
+          final Object? actual =
+              row[predicate.column] ?? row[predicate.column.split('.').last];
           return _evaluate(actual, predicate);
         }).toList();
       }
@@ -148,7 +164,8 @@ class InMemoryStorage implements Storage {
       rows.sort((Map<String, Object?> a, Map<String, Object?> b) {
         for (final List<String> parts in terms) {
           final String column = parts[0];
-          final bool descending = parts.length > 1 && parts[1].toUpperCase() == 'DESC';
+          final bool descending =
+              parts.length > 1 && parts[1].toUpperCase() == 'DESC';
           final int cmp = _compare(
             a[column] ?? a[column.split('.').last],
             b[column] ?? b[column.split('.').last],
@@ -158,22 +175,32 @@ class InMemoryStorage implements Storage {
         return 0;
       });
     }
-    final List<String> columns = selectList.split(',').map((String s) => s.trim()).toList();
-    return rows.map((Map<String, Object?> row) {
-      if (columns.length == 1 && columns.first == '*') return Map<String, Object?>.from(row);
-      final Map<String, Object?> projected = <String, Object?>{};
-      for (final String column in columns) {
-        final RegExpMatch? aliased = RegExp(r'^(\S+)\s+AS\s+(\S+)$', caseSensitive: false)
-            .firstMatch(column);
-        if (aliased != null) {
-          final String source = aliased.group(1)!;
-          projected[aliased.group(2)!] = row[source] ?? row[source.split('.').last];
-        } else {
-          projected[column.split('.').last] = row[column] ?? row[column.split('.').last];
-        }
-      }
-      return projected;
-    }).toList(growable: false);
+    final List<String> columns = selectList
+        .split(',')
+        .map((String s) => s.trim())
+        .toList();
+    return rows
+        .map((Map<String, Object?> row) {
+          if (columns.length == 1 && columns.first == '*')
+            return Map<String, Object?>.from(row);
+          final Map<String, Object?> projected = <String, Object?>{};
+          for (final String column in columns) {
+            final RegExpMatch? aliased = RegExp(
+              r'^(\S+)\s+AS\s+(\S+)$',
+              caseSensitive: false,
+            ).firstMatch(column);
+            if (aliased != null) {
+              final String source = aliased.group(1)!;
+              projected[aliased.group(2)!] =
+                  row[source] ?? row[source.split('.').last];
+            } else {
+              projected[column.split('.').last] =
+                  row[column] ?? row[column.split('.').last];
+            }
+          }
+          return projected;
+        })
+        .toList(growable: false);
   }
 
   @override
@@ -184,20 +211,30 @@ class InMemoryStorage implements Storage {
     // by the accounting engine.
     if (copy.containsKey('id') &&
         rows.any((Map<String, Object?> r) => r['id'] == copy['id'])) {
-      throw StateError('PRIMARY KEY constraint failed on $table.id: ${copy['id']}');
+      throw StateError(
+        'PRIMARY KEY constraint failed on $table.id: ${copy['id']}',
+      );
     }
     if (table == 'journal_entries' &&
         (copy['idempotency_key'] as String?) != null &&
         (copy['idempotency_key'] as String).isNotEmpty &&
-        rows.any((Map<String, Object?> r) =>
-            r['organization_id'] == copy['organization_id'] &&
-            r['idempotency_key'] == copy['idempotency_key'])) {
-      throw StateError('UNIQUE constraint failed: journal_entries.idempotency_key');
+        rows.any(
+          (Map<String, Object?> r) =>
+              r['organization_id'] == copy['organization_id'] &&
+              r['idempotency_key'] == copy['idempotency_key'],
+        )) {
+      throw StateError(
+        'UNIQUE constraint failed: journal_entries.idempotency_key',
+      );
     }
     if (table == 'outbox_events' &&
-        rows.any((Map<String, Object?> r) =>
-            r['idempotency_key'] == copy['idempotency_key'])) {
-      throw StateError('UNIQUE constraint failed: outbox_events.idempotency_key');
+        rows.any(
+          (Map<String, Object?> r) =>
+              r['idempotency_key'] == copy['idempotency_key'],
+        )) {
+      throw StateError(
+        'UNIQUE constraint failed: outbox_events.idempotency_key',
+      );
     }
     rows.add(copy);
     return rows.length;
@@ -228,7 +265,9 @@ class InMemoryStorage implements Storage {
   }) async {
     final List<Map<String, Object?>> rows = _table(table);
     final int before = rows.length;
-    rows.removeWhere((Map<String, Object?> row) => _matches(row, where, whereArgs));
+    rows.removeWhere(
+      (Map<String, Object?> row) => _matches(row, where, whereArgs),
+    );
     return before - rows.length;
   }
 
@@ -236,9 +275,12 @@ class InMemoryStorage implements Storage {
   Future<T> transaction<T>(Future<T> Function(StorageExecutor tx) block) async {
     final Map<String, List<Map<String, Object?>>> snapshot =
         <String, List<Map<String, Object?>>>{
-      for (final MapEntry<String, List<Map<String, Object?>>> entry in _tables.entries)
-        entry.key: entry.value.map((Map<String, Object?> r) => Map<String, Object?>.from(r)).toList(),
-    };
+          for (final MapEntry<String, List<Map<String, Object?>>> entry
+              in _tables.entries)
+            entry.key: entry.value
+                .map((Map<String, Object?> r) => Map<String, Object?>.from(r))
+                .toList(),
+        };
     final InMemoryStorage working = InMemoryStorage._(_tables);
     try {
       final T result = await block(working);
@@ -263,7 +305,8 @@ class InMemoryStorage implements Storage {
     List<Object?> whereArgs,
   ) {
     for (final _Predicate predicate in _parseWhere(where, whereArgs)) {
-      final Object? actual = row[predicate.column] ?? row[predicate.column.split('.').last];
+      final Object? actual =
+          row[predicate.column] ?? row[predicate.column.split('.').last];
       if (!_evaluate(actual, predicate)) return false;
     }
     return true;
@@ -295,7 +338,8 @@ class InMemoryStorage implements Storage {
             .map((String s) => s.trim())
             .toList();
         final List<Object?> values = <Object?>[
-          for (final String item in items) _literal(item, args, argIndex++, clause),
+          for (final String item in items)
+            _literal(item, args, argIndex++, clause),
         ];
         predicates.add(_Predicate(column, op, null, values));
         continue;
@@ -306,7 +350,12 @@ class InMemoryStorage implements Storage {
     return predicates;
   }
 
-  static Object? _literal(String rhs, List<Object?> args, int index, String clause) {
+  static Object? _literal(
+    String rhs,
+    List<Object?> args,
+    int index,
+    String clause,
+  ) {
     if (rhs == '?') {
       if (index >= args.length) {
         throw ArgumentError('Missing argument for predicate: $clause');
@@ -320,16 +369,16 @@ class InMemoryStorage implements Storage {
   }
 
   static bool _evaluate(Object? actual, _Predicate p) => switch (p.op) {
-        'IN' => p.inValues!.contains(actual),
-        '=' => actual == p.expected,
-        '!=' || '<>' => actual != p.expected,
-        'LIKE' => _likeMatch(actual, p.expected),
-        '<' => _compare(actual, p.expected) < 0,
-        '<=' => _compare(actual, p.expected) <= 0,
-        '>' => _compare(actual, p.expected) > 0,
-        '>=' => _compare(actual, p.expected) >= 0,
-        _ => throw ArgumentError('Unsupported operator: ${p.op}'),
-      };
+    'IN' => p.inValues!.contains(actual),
+    '=' => actual == p.expected,
+    '!=' || '<>' => actual != p.expected,
+    'LIKE' => _likeMatch(actual, p.expected),
+    '<' => _compare(actual, p.expected) < 0,
+    '<=' => _compare(actual, p.expected) <= 0,
+    '>' => _compare(actual, p.expected) > 0,
+    '>=' => _compare(actual, p.expected) >= 0,
+    _ => throw ArgumentError('Unsupported operator: ${p.op}'),
+  };
 
   bool _likeMatch(Object? actual, Object? expected) {
     if (actual == null || expected == null) return false;

@@ -6,7 +6,8 @@ import 'package:muss/domain/entities/commerce.dart';
 void main() {
   const TaxEngine engine = TaxEngine();
 
-  TaxRate rate(String value, {bool inclusive = false, bool active = true}) => TaxRate(
+  TaxRate rate(String value, {bool inclusive = false, bool active = true}) =>
+      TaxRate(
         id: 'tax-1',
         organizationId: 'org-1',
         name: 'VAT',
@@ -37,8 +38,15 @@ void main() {
     });
 
     test('zero, inactive and null rates produce zero tax', () {
-      for (final TaxRate? r in <TaxRate?>[null, rate('0'), rate('15', active: false)]) {
-        final TaxComputation c = engine.compute(amount: Money.parse('42.00'), rate: r);
+      for (final TaxRate? r in <TaxRate?>[
+        null,
+        rate('0'),
+        rate('15', active: false),
+      ]) {
+        final TaxComputation c = engine.compute(
+          amount: Money.parse('42.00'),
+          rate: r,
+        );
         expect(c.tax, Money.zero('SAR'));
         expect(c.gross, Money.parse('42.00'));
       }

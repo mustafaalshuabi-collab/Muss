@@ -19,12 +19,12 @@ class BackupSnapshot {
   final String checksum;
 
   String toJson() => jsonEncode(<String, Object?>{
-        'format': 'muss-backup',
-        'schema_version': schemaVersion,
-        'created_at': createdAt,
-        'checksum': checksum,
-        'tables': tables,
-      });
+    'format': 'muss-backup',
+    'schema_version': schemaVersion,
+    'created_at': createdAt,
+    'checksum': checksum,
+    'tables': tables,
+  });
 
   factory BackupSnapshot.fromJson(String source) {
     final Object? decoded = jsonDecode(source);
@@ -36,22 +36,31 @@ class BackupSnapshot {
     }
     final int version = (decoded['schema_version'] as num?)?.toInt() ?? 0;
     if (version != DatabaseSchema.version) {
-      throw ValidationFailure('Backup schema version $version is not supported (expected ${DatabaseSchema.version})');
+      throw ValidationFailure(
+        'Backup schema version $version is not supported (expected ${DatabaseSchema.version})',
+      );
     }
     final String expectedChecksum = decoded['checksum'] as String? ?? '';
-    final Map<String, Object?> rawTables = decoded['tables'] as Map<String, Object?>? ?? <String, Object?>{};
-    final Map<String, List<Map<String, Object?>>> tables = <String, List<Map<String, Object?>>>{};
+    final Map<String, Object?> rawTables =
+        decoded['tables'] as Map<String, Object?>? ?? <String, Object?>{};
+    final Map<String, List<Map<String, Object?>>> tables =
+        <String, List<Map<String, Object?>>>{};
     for (final MapEntry<String, Object?> entry in rawTables.entries) {
       final List<Object?> rows = entry.value as List<Object?>;
       tables[entry.key] = rows
-          .map((Object? r) => (r as Map<String, Object?>).map(
-                (String key, Object? value) => MapEntry<String, Object?>(key, value),
-              ))
+          .map(
+            (Object? r) => (r as Map<String, Object?>).map(
+              (String key, Object? value) =>
+                  MapEntry<String, Object?>(key, value),
+            ),
+          )
           .toList();
     }
     final String actualChecksum = _computeChecksum(version, tables);
     if (actualChecksum != expectedChecksum) {
-      throw const ValidationFailure('Backup checksum mismatch; file may be corrupted');
+      throw const ValidationFailure(
+        'Backup checksum mismatch; file may be corrupted',
+      );
     }
     return BackupSnapshot(
       schemaVersion: version,
@@ -89,7 +98,9 @@ class BackupService {
     final List<String> tableNames = <String>[
       for (final String statement in DatabaseSchema.statements)
         if (statement.trimLeft().startsWith('CREATE TABLE'))
-          RegExp(r'CREATE TABLE IF NOT EXISTS (\w+)').firstMatch(statement)!.group(1)!,
+          RegExp(r'CREATE TABLE IF NOT EXISTS (\w+)')
+              .firstMatch(statement)!
+              .group(1)!,
     ]..sort();
     final Map<String, List<Map<String, Object?>>> tables =
         <String, List<Map<String, Object?>>>{};
@@ -97,7 +108,10 @@ class BackupService {
       tables[table] = await tx.query(table);
     }
     final String createdAt = DateTime.now().toUtc().toIso8601String();
-    final String checksum = BackupSnapshot._computeChecksum(DatabaseSchema.version, tables);
+    final String checksum = BackupSnapshot._computeChecksum(
+      DatabaseSchema.version,
+      tables,
+    );
     return BackupSnapshot(
       schemaVersion: DatabaseSchema.version,
       createdAt: createdAt,
@@ -114,12 +128,15 @@ class BackupService {
       final List<String> tableNames = <String>[
         for (final String statement in DatabaseSchema.statements)
           if (statement.trimLeft().startsWith('CREATE TABLE'))
-            RegExp(r'CREATE TABLE IF NOT EXISTS (\w+)').firstMatch(statement)!.group(1)!,
+            RegExp(r'CREATE TABLE IF NOT EXISTS (\w+)')
+                .firstMatch(statement)!
+                .group(1)!,
       ];
       for (final String table in tableNames.reversed) {
         await inner.delete(table, where: '1 = 1', whereArgs: const <Object?>[]);
       }
-      for (final MapEntry<String, List<Map<String, Object?>>> entry in snapshot.tables.entries) {
+      for (final MapEntry<String, List<Map<String, Object?>>> entry
+          in snapshot.tables.entries) {
         for (final Map<String, Object?> row in entry.value) {
           await inner.insert(entry.key, row);
         }

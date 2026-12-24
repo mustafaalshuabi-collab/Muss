@@ -52,7 +52,8 @@ final _cashProvider = FutureProvider<CashOverview>((ref) async {
   for (final Map<String, Object?> line in lines) {
     final String accountId = line['account_id'] as String;
     if (!balances.containsKey(accountId)) continue;
-    balances[accountId] = balances[accountId]! +
+    balances[accountId] =
+        balances[accountId]! +
         moneyFromMap(line, 'debit_base', currency) -
         moneyFromMap(line, 'credit_base', currency);
   }
@@ -83,7 +84,10 @@ class CashScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings s = AppLocalizations.of(context);
-    final String locale = AppLocalizations.isArabic(Localizations.localeOf(context)) ? 'ar' : 'en';
+    final String locale =
+        AppLocalizations.isArabic(Localizations.localeOf(context))
+        ? 'ar'
+        : 'en';
     final AsyncValue<CashOverview> overview = ref.watch(_cashProvider);
     return AsyncView<CashOverview>(
       value: overview,
@@ -93,7 +97,12 @@ class CashScreen extends ConsumerWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Expanded(child: Text(s.cash, style: Theme.of(context).textTheme.titleLarge)),
+              Expanded(
+                child: Text(
+                  s.cash,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
               FilledButton.icon(
                 onPressed: () => _recordPayment(context, ref, data),
                 icon: const Icon(Icons.add),
@@ -108,8 +117,10 @@ class CashScreen extends ConsumerWidget {
                 .map(
                   (Map<String, Object?> a) => MetricCard(
                     label: a['name'] as String,
-                    value: (data.balances[a['account_id'] as String] ?? Money.zero('SAR'))
-                        .format(locale: locale),
+                    value:
+                        (data.balances[a['account_id'] as String] ??
+                                Money.zero('SAR'))
+                            .format(locale: locale),
                     subtitle: (a['kind'] as String?) ?? '',
                     icon: a['kind'] == 'bank'
                         ? Icons.account_balance_outlined
@@ -132,9 +143,13 @@ class CashScreen extends ConsumerWidget {
                               p['kind'] == 'receipt'
                                   ? Icons.call_received_outlined
                                   : Icons.call_made_outlined,
-                              color: p['kind'] == 'receipt' ? AppColors.success : AppColors.danger,
+                              color: p['kind'] == 'receipt'
+                                  ? AppColors.success
+                                  : AppColors.danger,
                             ),
-                            title: Text(p['kind'] == 'receipt' ? s.receipt : s.payment),
+                            title: Text(
+                              p['kind'] == 'receipt' ? s.receipt : s.payment,
+                            ),
                             subtitle: Text((p['date'] as String?) ?? ''),
                             trailing: MoneyText(
                               amount: Money.parse(
@@ -170,80 +185,102 @@ class CashScreen extends ConsumerWidget {
     String? contactId = data.contacts.first['id'] as String;
     final TextEditingController amount = TextEditingController(text: '0.00');
     final TextEditingController reference = TextEditingController();
-    final bool ok = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext ctx) => StatefulBuilder(
-        builder: (BuildContext ctx, StateSetter setDialogState) => AlertDialog(
-          title: Text(s.cash),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                SegmentedButton<PaymentKind>(
-                  segments: <ButtonSegment<PaymentKind>>[
-                    ButtonSegment<PaymentKind>(value: PaymentKind.receipt, label: Text(s.receipt)),
-                    ButtonSegment<PaymentKind>(value: PaymentKind.payment, label: Text(s.payment)),
+    final bool ok =
+        await showDialog<bool>(
+          context: context,
+          builder: (BuildContext ctx) => StatefulBuilder(
+            builder: (BuildContext ctx, StateSetter setDialogState) =>
+                AlertDialog(
+                  title: Text(s.cash),
+                  content: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        SegmentedButton<PaymentKind>(
+                          segments: <ButtonSegment<PaymentKind>>[
+                            ButtonSegment<PaymentKind>(
+                              value: PaymentKind.receipt,
+                              label: Text(s.receipt),
+                            ),
+                            ButtonSegment<PaymentKind>(
+                              value: PaymentKind.payment,
+                              label: Text(s.payment),
+                            ),
+                          ],
+                          selected: <PaymentKind>{kind},
+                          onSelectionChanged: (Set<PaymentKind> v) =>
+                              setDialogState(() => kind = v.first),
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: amount,
+                          decoration: InputDecoration(labelText: s.amount),
+                          keyboardType: TextInputType.number,
+                        ),
+                        const SizedBox(height: 10),
+                        DropdownButtonFormField<String>(
+                          initialValue: contactId,
+                          isExpanded: true,
+                          decoration: InputDecoration(labelText: s.contacts),
+                          items: data.contacts
+                              .map(
+                                (Map<String, Object?> c) =>
+                                    DropdownMenuItem<String>(
+                                      value: c['id'] as String,
+                                      child: Text(c['name'] as String),
+                                    ),
+                              )
+                              .toList(),
+                          onChanged: (String? v) =>
+                              setDialogState(() => contactId = v),
+                        ),
+                        const SizedBox(height: 10),
+                        DropdownButtonFormField<String>(
+                          initialValue: cashId,
+                          isExpanded: true,
+                          decoration: InputDecoration(labelText: s.cash),
+                          items: data.accounts
+                              .map(
+                                (Map<String, Object?> a) =>
+                                    DropdownMenuItem<String>(
+                                      value: a['id'] as String,
+                                      child: Text(a['name'] as String),
+                                    ),
+                              )
+                              .toList(),
+                          onChanged: (String? v) =>
+                              setDialogState(() => cashId = v),
+                        ),
+                        const SizedBox(height: 10),
+                        TextField(
+                          controller: reference,
+                          decoration: InputDecoration(labelText: s.reference),
+                        ),
+                      ],
+                    ),
+                  ),
+                  actions: <Widget>[
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: Text(s.cancel),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: Text(s.save),
+                    ),
                   ],
-                  selected: <PaymentKind>{kind},
-                  onSelectionChanged: (Set<PaymentKind> v) => setDialogState(() => kind = v.first),
                 ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: amount,
-                  decoration: InputDecoration(labelText: s.amount),
-                  keyboardType: TextInputType.number,
-                ),
-                const SizedBox(height: 10),
-                DropdownButtonFormField<String>(
-                  initialValue: contactId,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: s.contacts),
-                  items: data.contacts
-                      .map(
-                        (Map<String, Object?> c) => DropdownMenuItem<String>(
-                          value: c['id'] as String,
-                          child: Text(c['name'] as String),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (String? v) => setDialogState(() => contactId = v),
-                ),
-                const SizedBox(height: 10),
-                DropdownButtonFormField<String>(
-                  initialValue: cashId,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: s.cash),
-                  items: data.accounts
-                      .map(
-                        (Map<String, Object?> a) => DropdownMenuItem<String>(
-                          value: a['id'] as String,
-                          child: Text(a['name'] as String),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (String? v) => setDialogState(() => cashId = v),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: reference,
-                  decoration: InputDecoration(labelText: s.reference),
-                ),
-              ],
-            ),
           ),
-          actions: <Widget>[
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(s.save)),
-          ],
-        ),
-      ),
-    ) ?? false;
+        ) ??
+        false;
     if (!ok || !context.mounted || cashId == null || contactId == null) return;
     try {
       final AppUser? user = ref.read(currentUserProvider);
       final Storage storage = await ref.read(storageProvider.future);
       await storage.transaction((StorageExecutor tx) async {
-        await ref.read(paymentServiceProvider).record(
+        await ref
+            .read(paymentServiceProvider)
+            .record(
               tx,
               organizationId: org.id,
               kind: kind,

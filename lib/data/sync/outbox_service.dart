@@ -68,9 +68,17 @@ class OutboxService implements EventRecorder {
 
   /// Sends pending events oldest-first. Returns the number of events synced;
   /// conflicts and failures remain in the queue for explicit handling.
-  Future<int> sync(Storage tx, BackendClient client, {int maxEvents = 50}) async {
+  Future<int> sync(
+    Storage tx,
+    BackendClient client, {
+    int maxEvents = 50,
+  }) async {
     await recoverStaleEvents(tx);
-    final List<OutboxEvent> pending = await events(tx, status: OutboxStatus.pending, limit: maxEvents);
+    final List<OutboxEvent> pending = await events(
+      tx,
+      status: OutboxStatus.pending,
+      limit: maxEvents,
+    );
     int synced = 0;
     for (final OutboxEvent event in pending) {
       await tx.update(
@@ -116,7 +124,9 @@ class OutboxService implements EventRecorder {
             'id': _ids.newId(),
             'event_id': event.eventId,
             'local_payload_json': event.payloadJson,
-            'remote_payload_json': jsonEncode(error.remotePayload ?? <String, Object?>{}),
+            'remote_payload_json': jsonEncode(
+              error.remotePayload ?? <String, Object?>{},
+            ),
             'reason': error.message,
           });
         });

@@ -12,7 +12,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 Future<InMemoryStorage> seededStorage() async {
   final InMemoryStorage storage = freshStorage();
-  final Organization org = await createTestOrganization(storage, name: 'MUSS Widget Co');
+  final Organization org = await createTestOrganization(
+    storage,
+    name: 'MUSS Widget Co',
+  );
   await postSimpleJournal(
     storage,
     organizationId: org.id,
@@ -57,7 +60,10 @@ void main() {
     await tester.pumpWidget(buildApp(storage));
     await tester.pumpAndSettle();
 
-    expect(Directionality.of(tester.element(find.byType(MussApp))), TextDirection.rtl);
+    expect(
+      Directionality.of(tester.element(find.byType(MussApp))),
+      TextDirection.rtl,
+    );
     expect(find.textContaining(AppStrings('ar').appName), findsWidgets);
     expect(find.textContaining('10,000.00'), findsWidgets);
     expect(find.byType(NavigationRail), findsOneWidget);
@@ -74,10 +80,16 @@ void main() {
     await tester.pumpWidget(buildApp(storage));
     await tester.pumpAndSettle();
 
-    expect(Directionality.of(tester.element(find.byType(MussApp))), TextDirection.rtl);
+    expect(
+      Directionality.of(tester.element(find.byType(MussApp))),
+      TextDirection.rtl,
+    );
     await tester.tap(find.byTooltip(AppStrings('ar').language));
     await tester.pumpAndSettle();
-    expect(Directionality.of(tester.element(find.byType(MussApp))), TextDirection.ltr);
+    expect(
+      Directionality.of(tester.element(find.byType(MussApp))),
+      TextDirection.ltr,
+    );
     expect(find.textContaining('MUSS'), findsWidgets);
 
     await tester.tap(find.text('Reports'));

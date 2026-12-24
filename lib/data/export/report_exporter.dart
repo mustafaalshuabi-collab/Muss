@@ -15,9 +15,8 @@ import 'package:printing/printing.dart';
 class ReportExporter {
   const ReportExporter();
 
-  Uint8List csvBytes(ReportTable table) => Uint8List.fromList(
-        <int>[...utf8Bom, ...utf8.encode(table.toCsv())],
-      );
+  Uint8List csvBytes(ReportTable table) =>
+      Uint8List.fromList(<int>[...utf8Bom, ...utf8.encode(table.toCsv())]);
 
   static const List<int> utf8Bom = <int>[0xEF, 0xBB, 0xBF];
 
@@ -34,7 +33,11 @@ class ReportExporter {
           padding: const pw.EdgeInsets.only(bottom: 12),
           child: pw.Text(
             table.title,
-            style: pw.TextStyle(font: font, fontSize: 16, fontWeight: pw.FontWeight.bold),
+            style: pw.TextStyle(
+              font: font,
+              fontSize: 16,
+              fontWeight: pw.FontWeight.bold,
+            ),
           ),
         ),
         build: (pw.Context context) => <pw.Widget>[
@@ -42,8 +45,14 @@ class ReportExporter {
             headers: table.headers,
             data: table.rows,
             border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
-            headerDecoration: const pw.BoxDecoration(color: PdfColors.blueGrey50),
-            headerStyle: pw.TextStyle(font: font, fontSize: 9, fontWeight: pw.FontWeight.bold),
+            headerDecoration: const pw.BoxDecoration(
+              color: PdfColors.blueGrey50,
+            ),
+            headerStyle: pw.TextStyle(
+              font: font,
+              fontSize: 9,
+              fontWeight: pw.FontWeight.bold,
+            ),
             cellStyle: pw.TextStyle(font: font, fontSize: 8),
             cellAlignments: <int, pw.Alignment>{
               for (int i = 0; i < table.headers.length; i++)
@@ -60,7 +69,11 @@ class ReportExporter {
                 children: <pw.Widget>[
                   pw.Text(
                     table.totals.join('   '),
-                    style: pw.TextStyle(font: font, fontSize: 9, fontWeight: pw.FontWeight.bold),
+                    style: pw.TextStyle(
+                      font: font,
+                      fontSize: 9,
+                      fontWeight: pw.FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
@@ -78,13 +91,21 @@ class ReportExporter {
     return document.save();
   }
 
-  Future<File> writeCsv(ReportTable table, Directory directory, String name) async {
+  Future<File> writeCsv(
+    ReportTable table,
+    Directory directory,
+    String name,
+  ) async {
     final File file = File(p.join(directory.path, '${_slug(name)}.csv'));
     await file.writeAsBytes(csvBytes(table));
     return file;
   }
 
-  Future<File> writeXlsx(ReportTable table, Directory directory, String name) async {
+  Future<File> writeXlsx(
+    ReportTable table,
+    Directory directory,
+    String name,
+  ) async {
     final Excel excel = Excel.createExcel();
     final String defaultSheet = excel.getDefaultSheet()!;
     excel.rename(defaultSheet, 'Report');
@@ -93,7 +114,9 @@ class ReportExporter {
       for (int col = 0; col < cells.length; col++) {
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: col, rowIndex: index))
-            .value = TextCellValue(cells[col]);
+            .value = TextCellValue(
+          cells[col],
+        );
       }
     }
 
@@ -106,7 +129,8 @@ class ReportExporter {
       writeRow(table.rows.length + 2, table.totals);
     }
     final List<int>? bytes = excel.encode();
-    if (bytes == null) throw const FileSystemException('Unable to encode XLSX report');
+    if (bytes == null)
+      throw const FileSystemException('Unable to encode XLSX report');
     final File file = File(p.join(directory.path, '${_slug(name)}.xlsx'));
     await file.writeAsBytes(bytes);
     return file;

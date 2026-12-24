@@ -12,7 +12,10 @@ abstract interface class StorageExecutor {
 
   /// Executes a read-only SQL query with explicit column aliases. Used for
   /// joined ledger projections where column names must not collide.
-  Future<List<Map<String, Object?>>> rawQuery(String sql, [List<Object?>? arguments]);
+  Future<List<Map<String, Object?>>> rawQuery(
+    String sql, [
+    List<Object?>? arguments,
+  ]);
 
   Future<int> insert(String table, Map<String, Object?> values);
 

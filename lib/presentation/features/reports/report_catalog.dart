@@ -30,11 +30,8 @@ class ReportTable {
     return buffer.toString();
   }
 
-  static String _csvLine(List<String> cells) => cells
-      .map(
-        (String c) => '"${c.replaceAll('"', '""')}"',
-      )
-      .join(',');
+  static String _csvLine(List<String> cells) =>
+      cells.map((String c) => '"${c.replaceAll('"', '""')}"').join(',');
 }
 
 class ReportSpec {
@@ -81,10 +78,12 @@ Future<ReportTable> buildReportTable({
   final String currency = filter.currency;
   final Money zero = Money.zero(currency);
   String f(Money money) => money.format(locale: locale);
-  String title(String id) => reportCatalog.firstWhere(
+  String title(String id) => reportCatalog
+      .firstWhere(
         (ReportSpec r) => r.id == id,
         orElse: () => reportCatalog.first,
-      ).label(strings);
+      )
+      .label(strings);
 
   final List<Account> accounts = await statements.accounts(tx, organizationId);
   final Map<String, Account> accountById = <String, Account>{
@@ -93,10 +92,20 @@ Future<ReportTable> buildReportTable({
 
   switch (reportId) {
     case 'trial_balance':
-      final TrialBalance tb = await statements.trialBalance(tx, organizationId, filter);
+      final TrialBalance tb = await statements.trialBalance(
+        tx,
+        organizationId,
+        filter,
+      );
       return ReportTable(
         title: title(reportId),
-        headers: <String>[strings.code, strings.name, strings.debit, strings.credit, strings.balance],
+        headers: <String>[
+          strings.code,
+          strings.name,
+          strings.debit,
+          strings.credit,
+          strings.balance,
+        ],
         rows: tb.rows
             .map(
               (TrialBalanceRow r) => <String>[
@@ -118,14 +127,36 @@ Future<ReportTable> buildReportTable({
       );
 
     case 'income_statement':
-      final IncomeStatement inc = await statements.incomeStatement(tx, organizationId, filter);
+      final IncomeStatement inc = await statements.incomeStatement(
+        tx,
+        organizationId,
+        filter,
+      );
       return ReportTable(
         title: title(reportId),
         headers: <String>[strings.code, strings.name, strings.amount],
         rows: <List<String>>[
-          ...inc.revenue.map((TrialBalanceRow r) => <String>[r.account.code, r.account.name, f(r.net)]),
-          ...inc.costOfSales.map((TrialBalanceRow r) => <String>[r.account.code, r.account.name, f(r.net)]),
-          ...inc.expenses.map((TrialBalanceRow r) => <String>[r.account.code, r.account.name, f(r.net)]),
+          ...inc.revenue.map(
+            (TrialBalanceRow r) => <String>[
+              r.account.code,
+              r.account.name,
+              f(r.net),
+            ],
+          ),
+          ...inc.costOfSales.map(
+            (TrialBalanceRow r) => <String>[
+              r.account.code,
+              r.account.name,
+              f(r.net),
+            ],
+          ),
+          ...inc.expenses.map(
+            (TrialBalanceRow r) => <String>[
+              r.account.code,
+              r.account.name,
+              f(r.net),
+            ],
+          ),
         ],
         totals: <String>[
           '',
@@ -135,14 +166,36 @@ Future<ReportTable> buildReportTable({
       );
 
     case 'balance_sheet':
-      final BalanceSheet bs = await statements.balanceSheet(tx, organizationId, filter);
+      final BalanceSheet bs = await statements.balanceSheet(
+        tx,
+        organizationId,
+        filter,
+      );
       return ReportTable(
         title: title(reportId),
         headers: <String>[strings.code, strings.name, strings.amount],
         rows: <List<String>>[
-          ...bs.assets.map((TrialBalanceRow r) => <String>[r.account.code, r.account.name, f(r.net)]),
-          ...bs.liabilities.map((TrialBalanceRow r) => <String>[r.account.code, r.account.name, f(r.net)]),
-          ...bs.equity.map((TrialBalanceRow r) => <String>[r.account.code, r.account.name, f(r.net)]),
+          ...bs.assets.map(
+            (TrialBalanceRow r) => <String>[
+              r.account.code,
+              r.account.name,
+              f(r.net),
+            ],
+          ),
+          ...bs.liabilities.map(
+            (TrialBalanceRow r) => <String>[
+              r.account.code,
+              r.account.name,
+              f(r.net),
+            ],
+          ),
+          ...bs.equity.map(
+            (TrialBalanceRow r) => <String>[
+              r.account.code,
+              r.account.name,
+              f(r.net),
+            ],
+          ),
         ],
         totals: <String>[
           '',
@@ -152,7 +205,11 @@ Future<ReportTable> buildReportTable({
       );
 
     case 'cash_flow':
-      final CashFlowStatement cf = await statements.cashFlowStatement(tx, organizationId, filter);
+      final CashFlowStatement cf = await statements.cashFlowStatement(
+        tx,
+        organizationId,
+        filter,
+      );
       return ReportTable(
         title: title(reportId),
         headers: <String>[strings.description, strings.amount],
@@ -173,7 +230,14 @@ Future<ReportTable> buildReportTable({
       );
       return ReportTable(
         title: title(reportId),
-        headers: <String>[strings.date, strings.reference, strings.description, strings.debit, strings.credit, strings.balance],
+        headers: <String>[
+          strings.date,
+          strings.reference,
+          strings.description,
+          strings.debit,
+          strings.credit,
+          strings.balance,
+        ],
         rows: lines
             .map(
               (LedgerLine l) => <String>[
@@ -189,7 +253,11 @@ Future<ReportTable> buildReportTable({
       );
 
     case 'financial_ratios':
-      final FinancialRatios r = await statements.ratios(tx, organizationId, filter);
+      final FinancialRatios r = await statements.ratios(
+        tx,
+        organizationId,
+        filter,
+      );
       return ReportTable(
         title: title(reportId),
         headers: <String>[strings.name, strings.amount],
@@ -207,7 +275,11 @@ Future<ReportTable> buildReportTable({
       final bool isAr = reportId == 'ar_aging';
       final String subType = isAr ? 'receivable' : 'payable';
       final DateTime now = DateTime.now();
-      final List<PostedLine> lines = await statements.postedLines(tx, filter, organizationId);
+      final List<PostedLine> lines = await statements.postedLines(
+        tx,
+        filter,
+        organizationId,
+      );
       final Map<String, Money> byAge = <String, Money>{
         '0-30': zero,
         '31-60': zero,
@@ -221,10 +293,10 @@ Future<ReportTable> buildReportTable({
         final String bucket = days <= 30
             ? '0-30'
             : days <= 60
-                ? '31-60'
-                : days <= 90
-                    ? '61-90'
-                    : '90+';
+            ? '31-60'
+            : days <= 90
+            ? '61-90'
+            : '90+';
         final Money delta = line.debit - line.credit;
         byAge[bucket] = byAge[bucket]! + (isAr ? delta : delta.negate());
       }
@@ -239,7 +311,11 @@ Future<ReportTable> buildReportTable({
     case 'revenue_by_account':
     case 'expenses_by_account':
     case 'cost_of_sales':
-      final IncomeStatement inc = await statements.incomeStatement(tx, organizationId, filter);
+      final IncomeStatement inc = await statements.incomeStatement(
+        tx,
+        organizationId,
+        filter,
+      );
       final List<TrialBalanceRow> rows = switch (reportId) {
         'revenue_by_account' => inc.revenue,
         'expenses_by_account' => inc.expenses,
@@ -247,7 +323,13 @@ Future<ReportTable> buildReportTable({
       };
       return ReportTable(
         title: title(reportId),
-        headers: <String>[strings.code, strings.name, strings.debit, strings.credit, strings.balance],
+        headers: <String>[
+          strings.code,
+          strings.name,
+          strings.debit,
+          strings.credit,
+          strings.balance,
+        ],
         rows: rows
             .map(
               (TrialBalanceRow r) => <String>[
@@ -262,7 +344,11 @@ Future<ReportTable> buildReportTable({
       );
 
     case 'cash_bank_summary':
-      final TrialBalance tb = await statements.trialBalance(tx, organizationId, filter);
+      final TrialBalance tb = await statements.trialBalance(
+        tx,
+        organizationId,
+        filter,
+      );
       final List<TrialBalanceRow> cashRows = tb.rows
           .where(
             (TrialBalanceRow r) =>
@@ -273,12 +359,23 @@ Future<ReportTable> buildReportTable({
         title: title(reportId),
         headers: <String>[strings.code, strings.name, strings.balance],
         rows: cashRows
-            .map((TrialBalanceRow r) => <String>[r.account.code, r.account.name, f(r.net)])
+            .map(
+              (TrialBalanceRow r) => <String>[
+                r.account.code,
+                r.account.name,
+                f(r.net),
+              ],
+            )
             .toList(),
         totals: <String>[
           '',
           strings.total,
-          f(cashRows.fold<Money>(zero, (Money sum, TrialBalanceRow r) => sum + r.net)),
+          f(
+            cashRows.fold<Money>(
+              zero,
+              (Money sum, TrialBalanceRow r) => sum + r.net,
+            ),
+          ),
         ],
       );
 
@@ -287,18 +384,30 @@ Future<ReportTable> buildReportTable({
     case 'tax_summary':
     case 'equity_movement':
       final bool Function(Account a) predicate = switch (reportId) {
-        'fixed_assets_ledger' => (Account a) =>
-            a.subType == 'fixed_asset' || a.subType == 'contra_asset',
+        'fixed_assets_ledger' => (
+          Account a,
+        ) => a.subType == 'fixed_asset' || a.subType == 'contra_asset',
         'payroll_expense' => (Account a) => a.subType == 'payroll',
         'tax_summary' => (Account a) => a.subType == 'tax',
         _ => (Account a) => a.type == AccountType.equity,
       };
-      final TrialBalance tb = await statements.trialBalance(tx, organizationId, filter);
-      final List<TrialBalanceRow> matches =
-          tb.rows.where((TrialBalanceRow r) => predicate(r.account)).toList();
+      final TrialBalance tb = await statements.trialBalance(
+        tx,
+        organizationId,
+        filter,
+      );
+      final List<TrialBalanceRow> matches = tb.rows
+          .where((TrialBalanceRow r) => predicate(r.account))
+          .toList();
       return ReportTable(
         title: title(reportId),
-        headers: <String>[strings.code, strings.name, strings.debit, strings.credit, strings.balance],
+        headers: <String>[
+          strings.code,
+          strings.name,
+          strings.debit,
+          strings.credit,
+          strings.balance,
+        ],
         rows: matches
             .map(
               (TrialBalanceRow r) => <String>[
@@ -313,10 +422,21 @@ Future<ReportTable> buildReportTable({
       );
 
     case 'journal_listing':
-      final List<PostedLine> lines = await statements.postedLines(tx, organizationId, filter);
+      final List<PostedLine> lines = await statements.postedLines(
+        tx,
+        organizationId,
+        filter,
+      );
       return ReportTable(
         title: title(reportId),
-        headers: <String>[strings.date, strings.reference, strings.description, strings.account, strings.debit, strings.credit],
+        headers: <String>[
+          strings.date,
+          strings.reference,
+          strings.description,
+          strings.account,
+          strings.debit,
+          strings.credit,
+        ],
         rows: lines
             .map(
               (PostedLine l) => <String>[
@@ -332,10 +452,19 @@ Future<ReportTable> buildReportTable({
       );
 
     case 'balance_sheet_detail':
-      final TrialBalance tb = await statements.trialBalance(tx, organizationId, filter);
+      final TrialBalance tb = await statements.trialBalance(
+        tx,
+        organizationId,
+        filter,
+      );
       return ReportTable(
         title: title(reportId),
-        headers: <String>[strings.code, strings.name, strings.accountType, strings.balance],
+        headers: <String>[
+          strings.code,
+          strings.name,
+          strings.accountType,
+          strings.balance,
+        ],
         rows: tb.rows
             .map(
               (TrialBalanceRow r) => <String>[
@@ -349,13 +478,18 @@ Future<ReportTable> buildReportTable({
       );
 
     case 'monthly_revenue':
-      final List<PostedLine> lines = await statements.postedLines(tx, filter, organizationId);
+      final List<PostedLine> lines = await statements.postedLines(
+        tx,
+        filter,
+        organizationId,
+      );
       final DateTime now = DateTime.now();
       final Map<String, Money> byMonth = <String, Money>{};
       for (final PostedLine l in lines) {
         final Account? a = accountById[l.accountId];
         if (a == null || a.type != AccountType.revenue) continue;
-        final String key = '${l.date.year}-${l.date.month.toString().padLeft(2, '0')}';
+        final String key =
+            '${l.date.year}-${l.date.month.toString().padLeft(2, '0')}';
         byMonth[key] = (byMonth[key] ?? zero) + (l.credit - l.debit);
       }
       final List<List<String>> rows = <List<String>>[];
@@ -371,7 +505,11 @@ Future<ReportTable> buildReportTable({
       );
 
     case 'trial_balance_by_type':
-      final TrialBalance tb = await statements.trialBalance(tx, organizationId, filter);
+      final TrialBalance tb = await statements.trialBalance(
+        tx,
+        organizationId,
+        filter,
+      );
       final Map<AccountType, Money> byType = <AccountType, Money>{
         for (final AccountType t in AccountType.values) t: zero,
       };
@@ -382,7 +520,12 @@ Future<ReportTable> buildReportTable({
         title: title(reportId),
         headers: <String>[strings.accountType, strings.balance],
         rows: byType.entries
-            .map((MapEntry<AccountType, Money> e) => <String>[e.key.name, f(e.value)])
+            .map(
+              (MapEntry<AccountType, Money> e) => <String>[
+                e.key.name,
+                f(e.value),
+              ],
+            )
             .toList(),
       );
 

@@ -17,7 +17,11 @@ class _NavItem {
 const List<_NavItem> _mobileNav = <_NavItem>[
   _NavItem(AppRoutes.dashboard, Icons.dashboard_outlined, (s) => s.dashboard),
   _NavItem(AppRoutes.sales, Icons.receipt_long_outlined, (s) => s.sales),
-  _NavItem(AppRoutes.purchases, Icons.shopping_cart_outlined, (s) => s.purchases),
+  _NavItem(
+    AppRoutes.purchases,
+    Icons.shopping_cart_outlined,
+    (s) => s.purchases,
+  ),
   _NavItem(AppRoutes.inventory, Icons.inventory_2_outlined, (s) => s.inventory),
   _NavItem(AppRoutes.reports, Icons.bar_chart_outlined, (s) => s.reports),
 ];
@@ -26,7 +30,11 @@ const List<_NavItem> _secondaryNav = <_NavItem>[
   _NavItem(AppRoutes.accounts, Icons.account_tree_outlined, (s) => s.accounts),
   _NavItem(AppRoutes.journal, Icons.book_outlined, (s) => s.journal),
   _NavItem(AppRoutes.contacts, Icons.people_outline, (s) => s.contacts),
-  _NavItem(AppRoutes.cash, Icons.account_balance_wallet_outlined, (s) => s.cash),
+  _NavItem(
+    AppRoutes.cash,
+    Icons.account_balance_wallet_outlined,
+    (s) => s.cash,
+  ),
   _NavItem(AppRoutes.payroll, Icons.badge_outlined, (s) => s.payroll),
   _NavItem(AppRoutes.assets, Icons.business_outlined, (s) => s.assets),
   _NavItem(AppRoutes.settings, Icons.settings_outlined, (s) => s.settings),
@@ -53,15 +61,23 @@ class AppShell extends ConsumerWidget {
       ..._mobileNav,
       ..._secondaryNav,
     ].where((_NavItem item) => _allowed(item, user)).toList();
-    final List<_NavItem> mobileItems = _mobileNav.where((_NavItem item) => _allowed(item, user)).toList();
-    final List<_NavItem> moreItems = _secondaryNav.where((_NavItem item) => _allowed(item, user)).toList();
+    final List<_NavItem> mobileItems = _mobileNav
+        .where((_NavItem item) => _allowed(item, user))
+        .toList();
+    final List<_NavItem> moreItems = _secondaryNav
+        .where((_NavItem item) => _allowed(item, user))
+        .toList();
     final _NavItem current = railItems.firstWhere(
       (_NavItem item) => item.path == location,
       orElse: () => railItems.first,
     );
     final bool isWide = MediaQuery.sizeOf(context).width >= 900;
-    final int railIndex = railItems.indexWhere((_NavItem item) => item.path == current.path);
-    final int mobileIndex = mobileItems.indexWhere((_NavItem item) => item.path == current.path);
+    final int railIndex = railItems.indexWhere(
+      (_NavItem item) => item.path == current.path,
+    );
+    final int mobileIndex = mobileItems.indexWhere(
+      (_NavItem item) => item.path == current.path,
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -106,7 +122,11 @@ class AppShell extends ConsumerWidget {
             ),
           IconButton(
             tooltip: s.language,
-            icon: Icon(AppLocalizations.isArabic(locale) ? Icons.language : Icons.translate),
+            icon: Icon(
+              AppLocalizations.isArabic(locale)
+                  ? Icons.language
+                  : Icons.translate,
+            ),
             onPressed: () {
               final Locale next = AppLocalizations.isArabic(locale)
                   ? AppLocalizations.english
@@ -116,10 +136,13 @@ class AppShell extends ConsumerWidget {
           ),
           IconButton(
             tooltip: s.darkMode,
-            icon: Icon(themeMode == ThemeMode.dark ? Icons.light_mode : Icons.dark_mode),
+            icon: Icon(
+              themeMode == ThemeMode.dark ? Icons.light_mode : Icons.dark_mode,
+            ),
             onPressed: () {
-              final ThemeMode next =
-                  themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+              final ThemeMode next = themeMode == ThemeMode.dark
+                  ? ThemeMode.light
+                  : ThemeMode.dark;
               ref.read(themeModeProvider.notifier).setThemeMode(next);
             },
           ),
@@ -130,13 +153,17 @@ class AppShell extends ConsumerWidget {
               children: <Widget>[
                 NavigationRail(
                   selectedIndex: railIndex,
-                  onDestinationSelected: (int index) => context.go(railItems[index].path),
+                  onDestinationSelected: (int index) =>
+                      context.go(railItems[index].path),
                   labelType: NavigationRailLabelType.all,
                   destinations: railItems
                       .map(
                         (_NavItem item) => NavigationRailDestination(
                           icon: Icon(item.icon),
-                          selectedIcon: Icon(item.icon, color: AppColors.tealLight),
+                          selectedIcon: Icon(
+                            item.icon,
+                            color: AppColors.tealLight,
+                          ),
                           label: Text(item.label(s)),
                         ),
                       )
@@ -151,7 +178,8 @@ class AppShell extends ConsumerWidget {
                 Expanded(child: child),
                 NavigationBar(
                   selectedIndex: mobileIndex == -1 ? 0 : mobileIndex,
-                  onDestinationSelected: (int index) => context.go(mobileItems[index].path),
+                  onDestinationSelected: (int index) =>
+                      context.go(mobileItems[index].path),
                   destinations: mobileItems
                       .map(
                         (_NavItem item) => NavigationDestination(

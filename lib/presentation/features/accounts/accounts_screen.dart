@@ -14,11 +14,14 @@ final _accountsProvider = FutureProvider<List<TrialBalanceRow>>((ref) async {
   final Storage storage = await ref.watch(storageProvider.future);
   final Organization? org = await ref.watch(activeOrganizationProvider.future);
   if (org == null) return const <TrialBalanceRow>[];
-  return ref.watch(statementsProvider).trialBalance(
+  return ref
+      .watch(statementsProvider)
+      .trialBalance(
         storage,
         org.id,
         ReportFilter(currency: org.functionalCurrency),
-      ).rows;
+      )
+      .rows;
 });
 
 class AccountsScreen extends ConsumerStatefulWidget {
@@ -40,7 +43,10 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
   @override
   Widget build(BuildContext context) {
     final AppStrings s = AppLocalizations.of(context);
-    final String locale = AppLocalizations.isArabic(Localizations.localeOf(context)) ? 'ar' : 'en';
+    final String locale =
+        AppLocalizations.isArabic(Localizations.localeOf(context))
+        ? 'ar'
+        : 'en';
     final AsyncValue<List<TrialBalanceRow>> rows = ref.watch(_accountsProvider);
     return AsyncView<List<TrialBalanceRow>>(
       value: rows,
@@ -85,17 +91,54 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                 child: Column(
                   children: <Widget>[
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
                       child: Row(
                         children: <Widget>[
-                          SizedBox(width: 56, child: Text(s.code, style: const TextStyle(fontWeight: FontWeight.w700))),
-                          Expanded(child: Text(s.name, style: const TextStyle(fontWeight: FontWeight.w700))),
-                          SizedBox(width: 110, child: Text(s.debit, textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w700))),
-                          SizedBox(width: 110, child: Text(s.credit, textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w700))),
+                          SizedBox(
+                            width: 56,
+                            child: Text(
+                              s.code,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Text(
+                              s.name,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: 110,
+                            child: Text(
+                              s.debit,
+                              textAlign: TextAlign.end,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: 110,
+                            child: Text(
+                              s.credit,
+                              textAlign: TextAlign.end,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
                           IconButton(
                             icon: const Icon(Icons.history, size: 20),
                             tooltip: s.generalLedger,
-                            onPressed: () => _showLedger(context, filtered.first.account.id),
+                            onPressed: () =>
+                                _showLedger(context, filtered.first.account.id),
                           ),
                         ],
                       ),
@@ -105,14 +148,26 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                       (TrialBalanceRow r) => ListTile(
                         dense: true,
                         onTap: () => _showLedger(context, r.account.id),
-                        leading: SizedBox(width: 40, child: Text(r.account.code)),
+                        leading: SizedBox(
+                          width: 40,
+                          child: Text(r.account.code),
+                        ),
                         title: Text(r.account.name),
                         subtitle: Text(r.account.type.name),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
-                            SizedBox(width: 100, child: MoneyText(amount: r.debit, locale: locale)),
-                            SizedBox(width: 100, child: MoneyText(amount: r.credit, locale: locale)),
+                            SizedBox(
+                              width: 100,
+                              child: MoneyText(amount: r.debit, locale: locale),
+                            ),
+                            SizedBox(
+                              width: 100,
+                              child: MoneyText(
+                                amount: r.credit,
+                                locale: locale,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -133,47 +188,77 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
     final TextEditingController code = TextEditingController();
     final TextEditingController name = TextEditingController();
     AccountType type = AccountType.expense;
-    final bool ok = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext ctx) => StatefulBuilder(
-        builder: (BuildContext ctx, StateSetter setDialogState) => AlertDialog(
-          title: Text(s.accounts),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              TextField(controller: code, decoration: InputDecoration(labelText: s.code), autofocus: true),
-              const SizedBox(height: 10),
-              TextField(controller: name, decoration: InputDecoration(labelText: s.name)),
-              const SizedBox(height: 10),
-              DropdownButtonFormField<AccountType>(
-                initialValue: type,
-                decoration: InputDecoration(labelText: s.type),
-                items: AccountType.values
-                    .map((AccountType t) => DropdownMenuItem<AccountType>(value: t, child: Text(t.name)))
-                    .toList(),
-                onChanged: (AccountType? v) => setDialogState(() => type = v ?? AccountType.expense),
-              ),
-            ],
+    final bool ok =
+        await showDialog<bool>(
+          context: context,
+          builder: (BuildContext ctx) => StatefulBuilder(
+            builder: (BuildContext ctx, StateSetter setDialogState) =>
+                AlertDialog(
+                  title: Text(s.accounts),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      TextField(
+                        controller: code,
+                        decoration: InputDecoration(labelText: s.code),
+                        autofocus: true,
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: name,
+                        decoration: InputDecoration(labelText: s.name),
+                      ),
+                      const SizedBox(height: 10),
+                      DropdownButtonFormField<AccountType>(
+                        initialValue: type,
+                        decoration: InputDecoration(labelText: s.type),
+                        items: AccountType.values
+                            .map(
+                              (AccountType t) => DropdownMenuItem<AccountType>(
+                                value: t,
+                                child: Text(t.name),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (AccountType? v) => setDialogState(
+                          () => type = v ?? AccountType.expense,
+                        ),
+                      ),
+                    ],
+                  ),
+                  actions: <Widget>[
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: Text(s.cancel),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: Text(s.save),
+                    ),
+                  ],
+                ),
           ),
-          actions: <Widget>[
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(s.save)),
-          ],
-        ),
-      ),
-    ) ?? false;
-    if (!ok || !context.mounted || code.text.trim().isEmpty || name.text.trim().isEmpty) return;
+        ) ??
+        false;
+    if (!ok ||
+        !context.mounted ||
+        code.text.trim().isEmpty ||
+        name.text.trim().isEmpty)
+      return;
     try {
       final Storage storage = await ref.read(storageProvider.future);
       await storage.transaction((StorageExecutor tx) async {
-        await tx.insert('accounts', Account(
-          id: const IdGenerator().newId(),
-          organizationId: org.id,
-          code: code.text.trim(),
-          name: name.text.trim(),
-          type: type,
-          currency: org.functionalCurrency,
-        ).toMap());
+        await tx.insert(
+          'accounts',
+          Account(
+            id: const IdGenerator().newId(),
+            organizationId: org.id,
+            code: code.text.trim(),
+            name: name.text.trim(),
+            type: type,
+            currency: org.functionalCurrency,
+          ).toMap(),
+        );
       });
       if (context.mounted) ref.invalidate(_accountsProvider);
     } on Exception catch (error) {
@@ -186,13 +271,18 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
     final Organization? org = await ref.read(activeOrganizationProvider.future);
     if (org == null || !context.mounted) return;
     final Storage storage = await ref.read(storageProvider.future);
-    final List<LedgerLine> lines = await ref.read(statementsProvider).accountLedger(
+    final List<LedgerLine> lines = await ref
+        .read(statementsProvider)
+        .accountLedger(
           storage,
           org.id,
           accountId,
           ReportFilter(currency: org.functionalCurrency),
         );
-    final String locale = AppLocalizations.isArabic(Localizations.localeOf(context)) ? 'ar' : 'en';
+    final String locale =
+        AppLocalizations.isArabic(Localizations.localeOf(context))
+        ? 'ar'
+        : 'en';
     if (!context.mounted) return;
     await showDialog<void>(
       context: context,
@@ -208,14 +298,34 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                         .map(
                           (LedgerLine l) => ListTile(
                             dense: true,
-                            title: Text('${l.journalNumber} · ${l.description}'),
+                            title: Text(
+                              '${l.journalNumber} · ${l.description}',
+                            ),
                             subtitle: Text(formatDate(l.date, locale)),
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
-                                SizedBox(width: 90, child: MoneyText(amount: l.debit, locale: locale)),
-                                SizedBox(width: 90, child: MoneyText(amount: l.credit, locale: locale)),
-                                SizedBox(width: 90, child: MoneyText(amount: l.runningBalance, locale: locale)),
+                                SizedBox(
+                                  width: 90,
+                                  child: MoneyText(
+                                    amount: l.debit,
+                                    locale: locale,
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: 90,
+                                  child: MoneyText(
+                                    amount: l.credit,
+                                    locale: locale,
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: 90,
+                                  child: MoneyText(
+                                    amount: l.runningBalance,
+                                    locale: locale,
+                                  ),
+                                ),
                               ],
                             ),
                           ),

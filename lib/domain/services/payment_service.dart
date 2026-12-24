@@ -57,7 +57,8 @@ class PaymentService {
       whereArgs: <Object?>[cashAccountId, organizationId],
       limit: 1,
     );
-    if (cashRows.isEmpty) throw const NotFoundFailure('Cash or bank account not found');
+    if (cashRows.isEmpty)
+      throw const NotFoundFailure('Cash or bank account not found');
     final String cashGlAccount = cashRows.first['account_id'] as String;
     final List<Map<String, Object?>> contactRows = await tx.query(
       'contacts',
@@ -79,13 +80,19 @@ class PaymentService {
       if (docs.isEmpty) throw const NotFoundFailure('Document not found');
       document = BusinessDocument.fromMap(docs.first);
       if (document.contactId != contactId) {
-        throw const ValidationFailure('Payment document belongs to a different contact');
+        throw const ValidationFailure(
+          'Payment document belongs to a different contact',
+        );
       }
       if (document.currency != currency) {
-        throw const ValidationFailure('Payment currency must match the document currency');
+        throw const ValidationFailure(
+          'Payment currency must match the document currency',
+        );
       }
       if (amount > document.outstanding) {
-        throw ValidationFailure('Payment exceeds document outstanding balance ${document.outstanding}');
+        throw ValidationFailure(
+          'Payment exceeds document outstanding balance ${document.outstanding}',
+        );
       }
     }
 
@@ -120,7 +127,9 @@ class PaymentService {
       ),
       tx,
       actorId: createdBy,
-      idempotencyKey: idempotencyKey.isNotEmpty ? 'payment:$idempotencyKey' : '',
+      idempotencyKey: idempotencyKey.isNotEmpty
+          ? 'payment:$idempotencyKey'
+          : '',
     );
 
     final String paymentId = _ids.newId();
@@ -147,7 +156,9 @@ class PaymentService {
         'documents',
         <String, Object?>{
           'amount_paid': newPaid.toString(),
-          'status': newPaid >= document.total! ? DocumentStatus.paid.name : document.status.name,
+          'status': newPaid >= document.total!
+              ? DocumentStatus.paid.name
+              : document.status.name,
         },
         where: 'id = ?',
         whereArgs: <Object?>[document.id],
@@ -163,7 +174,9 @@ class PaymentService {
       tx,
       entityType: 'payments',
       entityId: paymentId,
-      idempotencyKey: idempotencyKey.isNotEmpty ? idempotencyKey : 'payment:$paymentId',
+      idempotencyKey: idempotencyKey.isNotEmpty
+          ? idempotencyKey
+          : 'payment:$paymentId',
       operation: 'upsert',
       payload: payment.toMap(),
     );

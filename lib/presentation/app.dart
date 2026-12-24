@@ -37,9 +37,9 @@ class MussApp extends ConsumerWidget {
         builder: (BuildContext context, Widget? child) {
           final double scale = MediaQuery.textScalerOf(context).scale(1);
           return MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: TextScaler.linear(scale.clamp(0.85, 1.3)),
-            ),
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(scale.clamp(0.85, 1.3))),
             child: child ?? const SizedBox.shrink(),
           );
         },

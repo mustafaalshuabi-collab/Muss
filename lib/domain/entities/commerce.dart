@@ -39,40 +39,48 @@ class Contact {
   final bool isActive;
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'id': id,
-        'organization_id': organizationId,
-        'kind': kind.name,
-        'name': name,
-        'code': code,
-        'email': email,
-        'phone': phone,
-        'address': address,
-        'tax_number': taxNumber,
-        'currency': currency,
-        'opening_balance': openingBalance?.toString(),
-        'credit_limit': creditLimit?.toString(),
-        'payment_terms_days': paymentTermsDays,
-        'notes': notes,
-        'is_active': isActive ? 1 : 0,
-      };
+    'id': id,
+    'organization_id': organizationId,
+    'kind': kind.name,
+    'name': name,
+    'code': code,
+    'email': email,
+    'phone': phone,
+    'address': address,
+    'tax_number': taxNumber,
+    'currency': currency,
+    'opening_balance': openingBalance?.toString(),
+    'credit_limit': creditLimit?.toString(),
+    'payment_terms_days': paymentTermsDays,
+    'notes': notes,
+    'is_active': isActive ? 1 : 0,
+  };
 
   factory Contact.fromMap(Map<String, Object?> map) => Contact(
-        id: map['id'] as String,
-        organizationId: map['organization_id'] as String,
-        kind: map['kind'] == 'supplier' ? ContactKind.supplier : ContactKind.customer,
-        name: map['name'] as String,
-        code: (map['code'] as String?) ?? '',
-        email: (map['email'] as String?) ?? '',
-        phone: (map['phone'] as String?) ?? '',
-        address: (map['address'] as String?) ?? '',
-        taxNumber: (map['tax_number'] as String?) ?? '',
-        currency: (map['currency'] as String?) ?? 'SAR',
-        openingBalance: Money.tryParse(map['opening_balance'] as String?, (map['currency'] as String?) ?? 'SAR'),
-        creditLimit: Money.tryParse(map['credit_limit'] as String?, (map['currency'] as String?) ?? 'SAR'),
-        paymentTermsDays: (map['payment_terms_days'] as int?) ?? 0,
-        notes: (map['notes'] as String?) ?? '',
-        isActive: (map['is_active'] as int?) != 0,
-      );
+    id: map['id'] as String,
+    organizationId: map['organization_id'] as String,
+    kind: map['kind'] == 'supplier'
+        ? ContactKind.supplier
+        : ContactKind.customer,
+    name: map['name'] as String,
+    code: (map['code'] as String?) ?? '',
+    email: (map['email'] as String?) ?? '',
+    phone: (map['phone'] as String?) ?? '',
+    address: (map['address'] as String?) ?? '',
+    taxNumber: (map['tax_number'] as String?) ?? '',
+    currency: (map['currency'] as String?) ?? 'SAR',
+    openingBalance: Money.tryParse(
+      map['opening_balance'] as String?,
+      (map['currency'] as String?) ?? 'SAR',
+    ),
+    creditLimit: Money.tryParse(
+      map['credit_limit'] as String?,
+      (map['currency'] as String?) ?? 'SAR',
+    ),
+    paymentTermsDays: (map['payment_terms_days'] as int?) ?? 0,
+    notes: (map['notes'] as String?) ?? '',
+    isActive: (map['is_active'] as int?) != 0,
+  );
 }
 
 class TaxRate {
@@ -95,24 +103,24 @@ class TaxRate {
   final String jurisdiction;
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'id': id,
-        'organization_id': organizationId,
-        'name': name,
-        'rate': rate,
-        'is_inclusive': isInclusive ? 1 : 0,
-        'is_active': isActive ? 1 : 0,
-        'jurisdiction': jurisdiction,
-      };
+    'id': id,
+    'organization_id': organizationId,
+    'name': name,
+    'rate': rate,
+    'is_inclusive': isInclusive ? 1 : 0,
+    'is_active': isActive ? 1 : 0,
+    'jurisdiction': jurisdiction,
+  };
 
   factory TaxRate.fromMap(Map<String, Object?> map) => TaxRate(
-        id: map['id'] as String,
-        organizationId: map['organization_id'] as String,
-        name: map['name'] as String,
-        rate: (map['rate'] as String?) ?? '0',
-        isInclusive: (map['is_inclusive'] as int?) == 1,
-        isActive: (map['is_active'] as int?) != 0,
-        jurisdiction: (map['jurisdiction'] as String?) ?? '',
-      );
+    id: map['id'] as String,
+    organizationId: map['organization_id'] as String,
+    name: map['name'] as String,
+    rate: (map['rate'] as String?) ?? '0',
+    isInclusive: (map['is_inclusive'] as int?) == 1,
+    isActive: (map['is_active'] as int?) != 0,
+    jurisdiction: (map['jurisdiction'] as String?) ?? '',
+  );
 }
 
 enum ProductType { goods, service }
@@ -149,20 +157,20 @@ class Product {
   final bool isActive;
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'id': id,
-        'organization_id': organizationId,
-        'sku': sku,
-        'name': name,
-        'barcode': barcode,
-        'category_id': categoryId,
-        'unit': unit,
-        'type': type.name,
-        'sale_price': salePrice?.toString(),
-        'purchase_price': purchasePrice?.toString(),
-        'tax_rate_id': taxRateId,
-        'track_inventory': trackInventory ? 1 : 0,
-        'is_active': isActive ? 1 : 0,
-      };
+    'id': id,
+    'organization_id': organizationId,
+    'sku': sku,
+    'name': name,
+    'barcode': barcode,
+    'category_id': categoryId,
+    'unit': unit,
+    'type': type.name,
+    'sale_price': salePrice?.toString(),
+    'purchase_price': purchasePrice?.toString(),
+    'tax_rate_id': taxRateId,
+    'track_inventory': trackInventory ? 1 : 0,
+    'is_active': isActive ? 1 : 0,
+  };
 
   factory Product.fromMap(Map<String, Object?> map) {
     final String currency = (map['currency'] as String?) ?? 'SAR';
@@ -202,22 +210,22 @@ class Warehouse {
   final bool isActive;
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'id': id,
-        'organization_id': organizationId,
-        'name': name,
-        'code': code,
-        'branch_id': branchId,
-        'is_active': isActive ? 1 : 0,
-      };
+    'id': id,
+    'organization_id': organizationId,
+    'name': name,
+    'code': code,
+    'branch_id': branchId,
+    'is_active': isActive ? 1 : 0,
+  };
 
   factory Warehouse.fromMap(Map<String, Object?> map) => Warehouse(
-        id: map['id'] as String,
-        organizationId: map['organization_id'] as String,
-        name: map['name'] as String,
-        code: (map['code'] as String?) ?? '',
-        branchId: map['branch_id'] as String?,
-        isActive: (map['is_active'] as int?) != 0,
-      );
+    id: map['id'] as String,
+    organizationId: map['organization_id'] as String,
+    name: map['name'] as String,
+    code: (map['code'] as String?) ?? '',
+    branchId: map['branch_id'] as String?,
+    isActive: (map['is_active'] as int?) != 0,
+  );
 }
 
 enum StockMovementType {
@@ -231,17 +239,18 @@ enum StockMovementType {
   purchaseReturn;
 
   String get code => switch (this) {
-        StockMovementType.opening => 'opening',
-        StockMovementType.purchase => 'purchase',
-        StockMovementType.sale => 'sale',
-        StockMovementType.transferIn => 'transfer_in',
-        StockMovementType.transferOut => 'transfer_out',
-        StockMovementType.adjustment => 'adjustment',
-        StockMovementType.saleReturn => 'sale_return',
-        StockMovementType.purchaseReturn => 'purchase_return',
-      };
+    StockMovementType.opening => 'opening',
+    StockMovementType.purchase => 'purchase',
+    StockMovementType.sale => 'sale',
+    StockMovementType.transferIn => 'transfer_in',
+    StockMovementType.transferOut => 'transfer_out',
+    StockMovementType.adjustment => 'adjustment',
+    StockMovementType.saleReturn => 'sale_return',
+    StockMovementType.purchaseReturn => 'purchase_return',
+  };
 
-  static StockMovementType fromCode(String value) => StockMovementType.values.firstWhere(
+  static StockMovementType fromCode(String value) =>
+      StockMovementType.values.firstWhere(
         (StockMovementType t) => t.code == value,
         orElse: () => throw ArgumentError('Unknown stock movement: $value'),
       );
@@ -274,41 +283,42 @@ class StockMovement {
   final String? referenceId;
   final DateTime? createdAt;
 
-  bool get isInflow => type == StockMovementType.opening ||
+  bool get isInflow =>
+      type == StockMovementType.opening ||
       type == StockMovementType.purchase ||
       type == StockMovementType.transferIn ||
       type == StockMovementType.saleReturn;
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'id': id,
-        'organization_id': organizationId,
-        'warehouse_id': warehouseId,
-        'product_id': productId,
-        'movement_type': type.code,
-        'quantity': quantity,
-        'unit_cost': unitCost.toString(),
-        'total_cost': (unitCost * Decimal.parse(quantity)).toString(),
-        'reference_type': referenceType,
-        'reference_id': referenceId,
-        'date': date.toIso8601String().substring(0, 10),
-        'created_at': (createdAt ?? DateTime.now()).toIso8601String(),
-      };
+    'id': id,
+    'organization_id': organizationId,
+    'warehouse_id': warehouseId,
+    'product_id': productId,
+    'movement_type': type.code,
+    'quantity': quantity,
+    'unit_cost': unitCost.toString(),
+    'total_cost': (unitCost * Decimal.parse(quantity)).toString(),
+    'reference_type': referenceType,
+    'reference_id': referenceId,
+    'date': date.toIso8601String().substring(0, 10),
+    'created_at': (createdAt ?? DateTime.now()).toIso8601String(),
+  };
 
   factory StockMovement.fromMap(Map<String, Object?> map) => StockMovement(
-        id: map['id'] as String,
-        organizationId: map['organization_id'] as String,
-        warehouseId: map['warehouse_id'] as String,
-        productId: map['product_id'] as String,
-        type: StockMovementType.fromCode(map['movement_type'] as String),
-        quantity: (map['quantity'] as String?) ?? '0',
-        unitCost: moneyFromMap(map, 'unit_cost', 'SAR'),
-        date: DateTime.parse(map['date'] as String),
-        referenceType: (map['reference_type'] as String?) ?? '',
-        referenceId: map['reference_id'] as String?,
-        createdAt: map['created_at'] == null
-            ? null
-            : DateTime.parse(map['created_at'] as String),
-      );
+    id: map['id'] as String,
+    organizationId: map['organization_id'] as String,
+    warehouseId: map['warehouse_id'] as String,
+    productId: map['product_id'] as String,
+    type: StockMovementType.fromCode(map['movement_type'] as String),
+    quantity: (map['quantity'] as String?) ?? '0',
+    unitCost: moneyFromMap(map, 'unit_cost', 'SAR'),
+    date: DateTime.parse(map['date'] as String),
+    referenceType: (map['reference_type'] as String?) ?? '',
+    referenceId: map['reference_id'] as String?,
+    createdAt: map['created_at'] == null
+        ? null
+        : DateTime.parse(map['created_at'] as String),
+  );
 }
 
 enum DocumentKind {
@@ -321,33 +331,36 @@ enum DocumentKind {
   debitNote;
 
   String get code => switch (this) {
-        DocumentKind.salesInvoice => 'sales_invoice',
-        DocumentKind.quotation => 'quotation',
-        DocumentKind.salesOrder => 'sales_order',
-        DocumentKind.creditNote => 'credit_note',
-        DocumentKind.purchaseBill => 'purchase_bill',
-        DocumentKind.purchaseOrder => 'purchase_order',
-        DocumentKind.debitNote => 'debit_note',
-      };
+    DocumentKind.salesInvoice => 'sales_invoice',
+    DocumentKind.quotation => 'quotation',
+    DocumentKind.salesOrder => 'sales_order',
+    DocumentKind.creditNote => 'credit_note',
+    DocumentKind.purchaseBill => 'purchase_bill',
+    DocumentKind.purchaseOrder => 'purchase_order',
+    DocumentKind.debitNote => 'debit_note',
+  };
 
-  bool get isSales => this == DocumentKind.salesInvoice ||
+  bool get isSales =>
+      this == DocumentKind.salesInvoice ||
       this == DocumentKind.salesOrder ||
       this == DocumentKind.creditNote;
 
-  bool get isPurchase => this == DocumentKind.purchaseBill ||
+  bool get isPurchase =>
+      this == DocumentKind.purchaseBill ||
       this == DocumentKind.purchaseOrder ||
       this == DocumentKind.debitNote;
 
   /// Draft/order documents do not post financial journals until confirmed.
-  bool get affectsLedger => this == DocumentKind.salesInvoice ||
+  bool get affectsLedger =>
+      this == DocumentKind.salesInvoice ||
       this == DocumentKind.creditNote ||
       this == DocumentKind.purchaseBill ||
       this == DocumentKind.debitNote;
 
   static DocumentKind fromCode(String value) => DocumentKind.values.firstWhere(
-        (DocumentKind k) => k.code == value,
-        orElse: () => throw ArgumentError('Unknown document kind: $value'),
-      );
+    (DocumentKind k) => k.code == value,
+    orElse: () => throw ArgumentError('Unknown document kind: $value'),
+  );
 }
 
 enum DocumentStatus { draft, confirmed, paid, cancelled }
@@ -382,34 +395,34 @@ class DocumentLine {
   final String? accountId;
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'id': id,
-        'document_id': documentId,
-        'line_no': lineNo,
-        'product_id': productId,
-        'description': description,
-        'quantity': quantity,
-        'unit_price': unitPrice.toString(),
-        'discount_percent': discountPercent,
-        'tax_rate_id': taxRateId,
-        'tax_amount': taxAmount?.toString(),
-        'line_total': lineTotal?.toString(),
-        'account_id': accountId,
-      };
+    'id': id,
+    'document_id': documentId,
+    'line_no': lineNo,
+    'product_id': productId,
+    'description': description,
+    'quantity': quantity,
+    'unit_price': unitPrice.toString(),
+    'discount_percent': discountPercent,
+    'tax_rate_id': taxRateId,
+    'tax_amount': taxAmount?.toString(),
+    'line_total': lineTotal?.toString(),
+    'account_id': accountId,
+  };
 
   factory DocumentLine.fromMap(Map<String, Object?> map) => DocumentLine(
-        id: map['id'] as String,
-        documentId: map['document_id'] as String,
-        lineNo: (map['line_no'] as int?) ?? 1,
-        productId: map['product_id'] as String?,
-        description: (map['description'] as String?) ?? '',
-        quantity: (map['quantity'] as String?) ?? '0',
-        unitPrice: moneyFromMap(map, 'unit_price', 'SAR'),
-        discountPercent: (map['discount_percent'] as String?) ?? '0',
-        taxRateId: map['tax_rate_id'] as String?,
-        taxAmount: Money.tryParse(map['tax_amount'] as String?, 'SAR'),
-        lineTotal: Money.tryParse(map['line_total'] as String?, 'SAR'),
-        accountId: map['account_id'] as String?,
-      );
+    id: map['id'] as String,
+    documentId: map['document_id'] as String,
+    lineNo: (map['line_no'] as int?) ?? 1,
+    productId: map['product_id'] as String?,
+    description: (map['description'] as String?) ?? '',
+    quantity: (map['quantity'] as String?) ?? '0',
+    unitPrice: moneyFromMap(map, 'unit_price', 'SAR'),
+    discountPercent: (map['discount_percent'] as String?) ?? '0',
+    taxRateId: map['tax_rate_id'] as String?,
+    taxAmount: Money.tryParse(map['tax_amount'] as String?, 'SAR'),
+    lineTotal: Money.tryParse(map['line_total'] as String?, 'SAR'),
+    accountId: map['account_id'] as String?,
+  );
 }
 
 class BusinessDocument {
@@ -467,29 +480,29 @@ class BusinessDocument {
       (total ?? Money.zero(currency)) - (amountPaid ?? Money.zero(currency));
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'id': id,
-        'organization_id': organizationId,
-        'kind': kind.code,
-        'number': number,
-        'contact_id': contactId,
-        'date': date.toIso8601String().substring(0, 10),
-        'due_date': dueDate?.toIso8601String().substring(0, 10),
-        'status': status.name,
-        'branch_id': branchId,
-        'warehouse_id': warehouseId,
-        'currency': currency,
-        'subtotal': subtotal?.toString(),
-        'discount_amount': discountAmount?.toString(),
-        'tax_amount': taxAmount?.toString(),
-        'total': total?.toString(),
-        'amount_paid': amountPaid?.toString(),
-        'exchange_rate': exchangeRate,
-        'journal_entry_id': journalEntryId,
-        'notes': notes,
-        'idempotency_key': idempotencyKey,
-        'created_by': createdBy,
-        'created_at': (createdAt ?? DateTime.now()).toIso8601String(),
-      };
+    'id': id,
+    'organization_id': organizationId,
+    'kind': kind.code,
+    'number': number,
+    'contact_id': contactId,
+    'date': date.toIso8601String().substring(0, 10),
+    'due_date': dueDate?.toIso8601String().substring(0, 10),
+    'status': status.name,
+    'branch_id': branchId,
+    'warehouse_id': warehouseId,
+    'currency': currency,
+    'subtotal': subtotal?.toString(),
+    'discount_amount': discountAmount?.toString(),
+    'tax_amount': taxAmount?.toString(),
+    'total': total?.toString(),
+    'amount_paid': amountPaid?.toString(),
+    'exchange_rate': exchangeRate,
+    'journal_entry_id': journalEntryId,
+    'notes': notes,
+    'idempotency_key': idempotencyKey,
+    'created_by': createdBy,
+    'created_at': (createdAt ?? DateTime.now()).toIso8601String(),
+  };
 
   factory BusinessDocument.fromMap(
     Map<String, Object?> map, {
@@ -514,7 +527,10 @@ class BusinessDocument {
       warehouseId: map['warehouse_id'] as String?,
       currency: currency,
       subtotal: Money.tryParse(map['subtotal'] as String?, currency),
-      discountAmount: Money.tryParse(map['discount_amount'] as String?, currency),
+      discountAmount: Money.tryParse(
+        map['discount_amount'] as String?,
+        currency,
+      ),
       taxAmount: Money.tryParse(map['tax_amount'] as String?, currency),
       total: Money.tryParse(map['total'] as String?, currency),
       amountPaid: Money.tryParse(map['amount_paid'] as String?, currency),
@@ -567,28 +583,30 @@ class Payment {
   final DateTime? createdAt;
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'id': id,
-        'organization_id': organizationId,
-        'kind': kind.name,
-        'contact_id': contactId,
-        'date': date.toIso8601String().substring(0, 10),
-        'amount': amount.toString(),
-        'currency': currency,
-        'cash_account_id': cashAccountId,
-        'document_id': documentId,
-        'journal_entry_id': journalEntryId,
-        'reference': reference,
-        'notes': notes,
-        'idempotency_key': idempotencyKey,
-        'created_at': (createdAt ?? DateTime.now()).toIso8601String(),
-      };
+    'id': id,
+    'organization_id': organizationId,
+    'kind': kind.name,
+    'contact_id': contactId,
+    'date': date.toIso8601String().substring(0, 10),
+    'amount': amount.toString(),
+    'currency': currency,
+    'cash_account_id': cashAccountId,
+    'document_id': documentId,
+    'journal_entry_id': journalEntryId,
+    'reference': reference,
+    'notes': notes,
+    'idempotency_key': idempotencyKey,
+    'created_at': (createdAt ?? DateTime.now()).toIso8601String(),
+  };
 
   factory Payment.fromMap(Map<String, Object?> map) {
     final String currency = (map['currency'] as String?) ?? 'SAR';
     return Payment(
       id: map['id'] as String,
       organizationId: map['organization_id'] as String,
-      kind: map['kind'] == 'payment' ? PaymentKind.payment : PaymentKind.receipt,
+      kind: map['kind'] == 'payment'
+          ? PaymentKind.payment
+          : PaymentKind.receipt,
       contactId: map['contact_id'] as String,
       date: DateTime.parse(map['date'] as String),
       amount: moneyFromMap(map, 'amount', currency),
@@ -630,27 +648,27 @@ class CashAccount {
   final bool isActive;
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'id': id,
-        'organization_id': organizationId,
-        'name': name,
-        'account_id': accountId,
-        'kind': kind.name,
-        'currency': currency,
-        'account_number': accountNumber,
-        'is_active': isActive ? 1 : 0,
-      };
+    'id': id,
+    'organization_id': organizationId,
+    'name': name,
+    'account_id': accountId,
+    'kind': kind.name,
+    'currency': currency,
+    'account_number': accountNumber,
+    'is_active': isActive ? 1 : 0,
+  };
 
   factory CashAccount.fromMap(Map<String, Object?> map) => CashAccount(
-        id: map['id'] as String,
-        organizationId: map['organization_id'] as String,
-        name: map['name'] as String,
-        accountId: map['account_id'] as String,
-        kind: CashAccountKind.values.firstWhere(
-          (CashAccountKind k) => k.name == map['kind'],
-          orElse: () => CashAccountKind.cash,
-        ),
-        currency: (map['currency'] as String?) ?? 'SAR',
-        accountNumber: (map['account_number'] as String?) ?? '',
-        isActive: (map['is_active'] as int?) != 0,
-      );
+    id: map['id'] as String,
+    organizationId: map['organization_id'] as String,
+    name: map['name'] as String,
+    accountId: map['account_id'] as String,
+    kind: CashAccountKind.values.firstWhere(
+      (CashAccountKind k) => k.name == map['kind'],
+      orElse: () => CashAccountKind.cash,
+    ),
+    currency: (map['currency'] as String?) ?? 'SAR',
+    accountNumber: (map['account_number'] as String?) ?? '',
+    isActive: (map['is_active'] as int?) != 0,
+  );
 }

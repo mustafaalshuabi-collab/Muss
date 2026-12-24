@@ -78,7 +78,9 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
             ),
             const SizedBox(height: 16),
             if (filtered.isEmpty)
-              Card(child: EmptyState(title: s.noDataYet, message: s.noDataHint))
+              Card(
+                child: EmptyState(title: s.noDataYet, message: s.noDataHint),
+              )
             else
               Card(
                 child: Column(
@@ -118,46 +120,71 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
     final TextEditingController code = TextEditingController();
     final TextEditingController phone = TextEditingController();
     final TextEditingController email = TextEditingController();
-    final bool ok = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext ctx) => StatefulBuilder(
-        builder: (BuildContext ctx, StateSetter setDialogState) => AlertDialog(
-          title: Text(s.contacts),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                SegmentedButton<ContactKind>(
-                  segments: <ButtonSegment<ContactKind>>[
-                    ButtonSegment<ContactKind>(value: ContactKind.customer, label: Text(s.customer)),
-                    ButtonSegment<ContactKind>(value: ContactKind.supplier, label: Text(s.supplier)),
+    final bool ok =
+        await showDialog<bool>(
+          context: context,
+          builder: (BuildContext ctx) => StatefulBuilder(
+            builder: (BuildContext ctx, StateSetter setDialogState) =>
+                AlertDialog(
+                  title: Text(s.contacts),
+                  content: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        SegmentedButton<ContactKind>(
+                          segments: <ButtonSegment<ContactKind>>[
+                            ButtonSegment<ContactKind>(
+                              value: ContactKind.customer,
+                              label: Text(s.customer),
+                            ),
+                            ButtonSegment<ContactKind>(
+                              value: ContactKind.supplier,
+                              label: Text(s.supplier),
+                            ),
+                          ],
+                          selected: <ContactKind>{kind},
+                          onSelectionChanged: (Set<ContactKind> v) =>
+                              setDialogState(() => kind = v.first),
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: name,
+                          decoration: InputDecoration(labelText: s.name),
+                          autofocus: true,
+                        ),
+                        const SizedBox(height: 10),
+                        TextField(
+                          controller: code,
+                          decoration: InputDecoration(labelText: s.code),
+                        ),
+                        const SizedBox(height: 10),
+                        TextField(
+                          controller: phone,
+                          decoration: InputDecoration(labelText: s.phone),
+                        ),
+                        const SizedBox(height: 10),
+                        TextField(
+                          controller: email,
+                          decoration: InputDecoration(labelText: s.currentUser),
+                          keyboardType: TextInputType.emailAddress,
+                        ),
+                      ],
+                    ),
+                  ),
+                  actions: <Widget>[
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: Text(s.cancel),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: Text(s.save),
+                    ),
                   ],
-                  selected: <ContactKind>{kind},
-                  onSelectionChanged: (Set<ContactKind> v) =>
-                      setDialogState(() => kind = v.first),
                 ),
-                const SizedBox(height: 12),
-                TextField(controller: name, decoration: InputDecoration(labelText: s.name), autofocus: true),
-                const SizedBox(height: 10),
-                TextField(controller: code, decoration: InputDecoration(labelText: s.code)),
-                const SizedBox(height: 10),
-                TextField(controller: phone, decoration: InputDecoration(labelText: s.phone)),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: email,
-                  decoration: InputDecoration(labelText: s.currentUser),
-                  keyboardType: TextInputType.emailAddress,
-                ),
-              ],
-            ),
           ),
-          actions: <Widget>[
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(s.save)),
-          ],
-        ),
-      ),
-    ) ?? false;
+        ) ??
+        false;
     if (!ok || !context.mounted || name.text.trim().isEmpty) return;
     try {
       final Storage storage = await ref.read(storageProvider.future);

@@ -24,7 +24,9 @@ class AppStrings {
   bool get isArabic => languageCode == 'ar';
 
   String get appName => isArabic ? 'مُسّ' : 'MUSS';
-  String get tagline => isArabic ? 'نظام محاسبة وإدارة الأعمال' : 'Accounting & Business Management';
+  String get tagline => isArabic
+      ? 'نظام محاسبة وإدارة الأعمال'
+      : 'Accounting & Business Management';
   String get dashboard => isArabic ? 'لوحة التحكم' : 'Dashboard';
   String get accounts => isArabic ? 'دليل الحسابات' : 'Chart of Accounts';
   String get journal => isArabic ? 'القيود اليومية' : 'Journal Entries';
@@ -47,12 +49,14 @@ class AppStrings {
   String get totalExpenses => isArabic ? 'إجمالي المصروفات' : 'Total Expenses';
   String get netIncome => isArabic ? 'صافي الربح' : 'Net Income';
   String get totalAssets => isArabic ? 'إجمالي الأصول' : 'Total Assets';
-  String get cashBalance => isArabic ? 'رصيد النقدية والبنوك' : 'Cash & Bank Balance';
+  String get cashBalance =>
+      isArabic ? 'رصيد النقدية والبنوك' : 'Cash & Bank Balance';
   String get receivables => isArabic ? 'الذمم المدينة' : 'Accounts Receivable';
   String get payables => isArabic ? 'الذمم الدائنة' : 'Accounts Payable';
   String get inventoryValue => isArabic ? 'قيمة المخزون' : 'Inventory Value';
   String get postedJournals => isArabic ? 'القيود المرحّلة' : 'Posted Journals';
-  String get openDocuments => isArabic ? 'المستندات المفتوحة' : 'Open Documents';
+  String get openDocuments =>
+      isArabic ? 'المستندات المفتوحة' : 'Open Documents';
   String get noDataYet => isArabic ? 'لا توجد بيانات بعد' : 'No data yet';
   String get noDataHint => isArabic
       ? 'ابدأ بإنشاء قيد يومية أو فاتورة لعرض الأرقام هنا.'
@@ -93,8 +97,10 @@ class AppStrings {
   String get trialBalance => isArabic ? 'ميزان المراجعة' : 'Trial Balance';
   String get incomeStatement => isArabic ? 'قائمة الدخل' : 'Income Statement';
   String get balanceSheet => isArabic ? 'الميزانية العمومية' : 'Balance Sheet';
-  String get cashFlow => isArabic ? 'قائمة التدفقات النقدية' : 'Cash Flow Statement';
-  String get generalLedger => isArabic ? 'دفتر الأستاذ العام' : 'General Ledger';
+  String get cashFlow =>
+      isArabic ? 'قائمة التدفقات النقدية' : 'Cash Flow Statement';
+  String get generalLedger =>
+      isArabic ? 'دفتر الأستاذ العام' : 'General Ledger';
   String get financialRatios => isArabic ? 'النسب المالية' : 'Financial Ratios';
   String get exportCsv => isArabic ? 'تصدير CSV' : 'Export CSV';
   String get exportPdf => isArabic ? 'تصدير PDF' : 'Export PDF';
@@ -118,10 +124,12 @@ class AppStrings {
   String get syncQueue => isArabic ? 'قائمة المزامنة' : 'Sync Queue';
   String get syncNow => isArabic ? 'مزامنة الآن' : 'Sync Now';
   String get auditLog => isArabic ? 'سجل التدقيق' : 'Audit Log';
-  String get usersPermissions => isArabic ? 'المستخدمون والصلاحيات' : 'Users & Permissions';
+  String get usersPermissions =>
+      isArabic ? 'المستخدمون والصلاحيات' : 'Users & Permissions';
   String get periods => isArabic ? 'الفترات المالية' : 'Financial Periods';
   String get organization => isArabic ? 'المنشأة' : 'Organization';
-  String get createOrganization => isArabic ? 'إنشاء منشأة' : 'Create Organization';
+  String get createOrganization =>
+      isArabic ? 'إنشاء منشأة' : 'Create Organization';
   String get initialSetup => isArabic ? 'الإعداد الأولي' : 'Initial Setup';
   String get initialSetupHint => isArabic
       ? 'أنشئ منشأتك الأولى للبدء بالعمل دون اتصال بالإنترنت. يُنشأ دليل الحسابات القياسي والفترة المالية تلقائيًا.'
@@ -148,11 +156,14 @@ class AppStrings {
   String get journalLines => isArabic ? 'بنود القيد' : 'Journal Lines';
   String get newJournal => isArabic ? 'قيد جديد' : 'New Journal';
   String get viewDetails => isArabic ? 'عرض التفاصيل' : 'View Details';
-  String get noPermission => isArabic ? 'لا تملك صلاحية هذا القسم' : 'You do not have access to this section';
+  String get noPermission => isArabic
+      ? 'لا تملك صلاحية هذا القسم'
+      : 'You do not have access to this section';
   String get signOut => isArabic ? 'تسجيل الخروج' : 'Sign Out';
   String get currentUser => isArabic ? 'المستخدم الحالي' : 'Current User';
   String get role => isArabic ? 'الدور' : 'Role';
-  String get offlineReady => isArabic ? 'جاهز للعمل دون اتصال' : 'Offline-ready';
+  String get offlineReady =>
+      isArabic ? 'جاهز للعمل دون اتصال' : 'Offline-ready';
   String get cloudSync => isArabic ? 'مزامنة سحابية' : 'Cloud Sync';
   String get notConfigured => isArabic ? 'غير مُعدّ' : 'Not configured';
   String get connected => isArabic ? 'متصل' : 'Connected';
@@ -160,7 +171,8 @@ class AppStrings {
   String get failed => isArabic ? 'فشل' : 'Failed';
   String get pending => isArabic ? 'قيد الانتظار' : 'Pending';
   String get synced => isArabic ? 'تمت المزامنة' : 'Synced';
-  String get accountCodeExists => isArabic ? 'رمز الحساب مستخدم مسبقًا' : 'Account code already exists';
+  String get accountCodeExists =>
+      isArabic ? 'رمز الحساب مستخدم مسبقًا' : 'Account code already exists';
   String get selectAccount => isArabic ? 'اختر الحساب' : 'Select account';
   String get exchangeRate => isArabic ? 'سعر الصرف' : 'Exchange Rate';
   String get notes => isArabic ? 'ملاحظات' : 'Notes';
@@ -178,26 +190,37 @@ class AppStrings {
       ? 'سيتم احتساب الرواتب وترحيل القيود المحاسبية لجميع الموظفين النشطين. هل تريد المتابعة؟'
       : 'Payslips and balanced accounting journals will be posted for all active employees. Continue?';
   String get department => isArabic ? 'القسم' : 'Department';
-  String get acquisitionCost => isArabic ? 'تكلفة الاقتناء' : 'Acquisition Cost';
-  String get usefulLifeMonths => isArabic ? 'العمر الإنتاجي (أشهر)' : 'Useful Life (Months)';
+  String get acquisitionCost =>
+      isArabic ? 'تكلفة الاقتناء' : 'Acquisition Cost';
+  String get usefulLifeMonths =>
+      isArabic ? 'العمر الإنتاجي (أشهر)' : 'Useful Life (Months)';
   String get dispose => isArabic ? 'استبعاد الأصل' : 'Dispose Asset';
   String get reportList => isArabic ? 'قائمة التقارير' : 'Report Catalog';
   String get reportFilters => isArabic ? 'عوامل التصفية' : 'Report Filters';
   String get grossProfit => isArabic ? 'مجمل الربح' : 'Gross Profit';
   String get costOfSales => isArabic ? 'تكلفة المبيعات' : 'Cost of Sales';
-  String get operatingActivities => isArabic ? 'الأنشطة التشغيلية' : 'Operating Activities';
-  String get investingActivities => isArabic ? 'الأنشطة الاستثمارية' : 'Investing Activities';
-  String get financingActivities => isArabic ? 'الأنشطة التمويلية' : 'Financing Activities';
+  String get operatingActivities =>
+      isArabic ? 'الأنشطة التشغيلية' : 'Operating Activities';
+  String get investingActivities =>
+      isArabic ? 'الأنشطة الاستثمارية' : 'Investing Activities';
+  String get financingActivities =>
+      isArabic ? 'الأنشطة التمويلية' : 'Financing Activities';
   String get closingCash => isArabic ? 'رصيد النقدية الختامي' : 'Closing Cash';
-  String get totalLiabilities => isArabic ? 'إجمالي الخصوم' : 'Total Liabilities';
+  String get totalLiabilities =>
+      isArabic ? 'إجمالي الخصوم' : 'Total Liabilities';
   String get totalEquity => isArabic ? 'إجمالي حقوق الملكية' : 'Total Equity';
-  String get liabilitiesAndEquity => isArabic ? 'إجمالي الخصوم وحقوق الملكية' : 'Liabilities & Equity';
+  String get liabilitiesAndEquity =>
+      isArabic ? 'إجمالي الخصوم وحقوق الملكية' : 'Liabilities & Equity';
   String get currentRatio => isArabic ? 'نسبة التداول' : 'Current Ratio';
-  String get debtToEquity => isArabic ? 'نسبة الدين إلى حقوق الملكية' : 'Debt to Equity';
+  String get debtToEquity =>
+      isArabic ? 'نسبة الدين إلى حقوق الملكية' : 'Debt to Equity';
   String get grossMargin => isArabic ? 'هامش مجمل الربح' : 'Gross Margin';
   String get netMargin => isArabic ? 'هامش صافي الربح' : 'Net Margin';
-  String get returnOnAssets => isArabic ? 'العائد على الأصول' : 'Return on Assets';
-  String get noReportData => isArabic ? 'لا توجد قيود مرحّلة ضمن نطاق هذا التقرير' : 'No posted entries match this report filter';
+  String get returnOnAssets =>
+      isArabic ? 'العائد على الأصول' : 'Return on Assets';
+  String get noReportData => isArabic
+      ? 'لا توجد قيود مرحّلة ضمن نطاق هذا التقرير'
+      : 'No posted entries match this report filter';
   String get confirmRestore => isArabic
       ? 'ستُستبدل جميع البيانات المحلية بنسخة احتياطية تم التحقق من سلامتها. هل تريد المتابعة؟'
       : 'All local data will be replaced with the verified backup. Continue?';
@@ -206,12 +229,14 @@ class AppStrings {
   String get openPeriod => isArabic ? 'فتح الفترة' : 'Open Period';
   String get closePeriod => isArabic ? 'إغلاق الفترة' : 'Close Period';
   String get organizations => isArabic ? 'المنشآت' : 'Organizations';
-  String get switchOrganization => isArabic ? 'تبديل المنشأة' : 'Switch Organization';
+  String get switchOrganization =>
+      isArabic ? 'تبديل المنشأة' : 'Switch Organization';
   String get resolveConflict => isArabic ? 'مراجعة التعارض' : 'Review Conflict';
   String get noConflicts => isArabic ? 'لا توجد تعارضات' : 'No conflicts';
   String get lastError => isArabic ? 'آخر خطأ' : 'Last Error';
   String get exportBackup => isArabic ? 'تصدير نسخة احتياطية' : 'Export Backup';
-  String get importBackup => isArabic ? 'استيراد نسخة احتياطية' : 'Import Backup';
+  String get importBackup =>
+      isArabic ? 'استيراد نسخة احتياطية' : 'Import Backup';
   String get accountType => isArabic ? 'نوع الحساب' : 'Account Type';
   String get allAccounts => isArabic ? 'جميع الحسابات' : 'All Accounts';
   String get fromDate => isArabic ? 'من تاريخ' : 'From Date';

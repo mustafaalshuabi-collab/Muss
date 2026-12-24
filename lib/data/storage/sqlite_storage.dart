@@ -9,7 +9,10 @@ class SqliteStorage implements Storage {
 
   final Database _database;
 
-  static Future<SqliteStorage> open(String directory, {String name = 'muss.sqlite'}) async {
+  static Future<SqliteStorage> open(
+    String directory, {
+    String name = 'muss.sqlite',
+  }) async {
     final String path = p.join(directory, name);
     final Database database = await openDatabase(
       path,
@@ -35,20 +38,90 @@ class SqliteStorage implements Storage {
 
   static Future<void> _seedCurrencies(Database db) async {
     const List<Map<String, Object?>> rows = <Map<String, Object?>>[
-      <String, Object?>{'code': 'SAR', 'name': 'Saudi Riyal', 'symbol': 'SAR', 'exponent': 2, 'is_active': 1},
-      <String, Object?>{'code': 'USD', 'name': 'US Dollar', 'symbol': '\$', 'exponent': 2, 'is_active': 1},
-      <String, Object?>{'code': 'EUR', 'name': 'Euro', 'symbol': '€', 'exponent': 2, 'is_active': 1},
-      <String, Object?>{'code': 'GBP', 'name': 'Pound Sterling', 'symbol': '£', 'exponent': 2, 'is_active': 1},
-      <String, Object?>{'code': 'AED', 'name': 'UAE Dirham', 'symbol': 'AED', 'exponent': 2, 'is_active': 1},
-      <String, Object?>{'code': 'EGP', 'name': 'Egyptian Pound', 'symbol': 'E£', 'exponent': 2, 'is_active': 1},
-      <String, Object?>{'code': 'KWD', 'name': 'Kuwaiti Dinar', 'symbol': 'KD', 'exponent': 3, 'is_active': 1},
-      <String, Object?>{'code': 'BHD', 'name': 'Bahraini Dinar', 'symbol': 'BD', 'exponent': 3, 'is_active': 1},
-      <String, Object?>{'code': 'OMR', 'name': 'Omani Rial', 'symbol': 'RO', 'exponent': 3, 'is_active': 1},
-      <String, Object?>{'code': 'JOD', 'name': 'Jordanian Dinar', 'symbol': 'JD', 'exponent': 3, 'is_active': 1},
-      <String, Object?>{'code': 'IQD', 'name': 'Iraqi Dinar', 'symbol': 'IQD', 'exponent': 3, 'is_active': 1},
+      <String, Object?>{
+        'code': 'SAR',
+        'name': 'Saudi Riyal',
+        'symbol': 'SAR',
+        'exponent': 2,
+        'is_active': 1,
+      },
+      <String, Object?>{
+        'code': 'USD',
+        'name': 'US Dollar',
+        'symbol': '\$',
+        'exponent': 2,
+        'is_active': 1,
+      },
+      <String, Object?>{
+        'code': 'EUR',
+        'name': 'Euro',
+        'symbol': '€',
+        'exponent': 2,
+        'is_active': 1,
+      },
+      <String, Object?>{
+        'code': 'GBP',
+        'name': 'Pound Sterling',
+        'symbol': '£',
+        'exponent': 2,
+        'is_active': 1,
+      },
+      <String, Object?>{
+        'code': 'AED',
+        'name': 'UAE Dirham',
+        'symbol': 'AED',
+        'exponent': 2,
+        'is_active': 1,
+      },
+      <String, Object?>{
+        'code': 'EGP',
+        'name': 'Egyptian Pound',
+        'symbol': 'E£',
+        'exponent': 2,
+        'is_active': 1,
+      },
+      <String, Object?>{
+        'code': 'KWD',
+        'name': 'Kuwaiti Dinar',
+        'symbol': 'KD',
+        'exponent': 3,
+        'is_active': 1,
+      },
+      <String, Object?>{
+        'code': 'BHD',
+        'name': 'Bahraini Dinar',
+        'symbol': 'BD',
+        'exponent': 3,
+        'is_active': 1,
+      },
+      <String, Object?>{
+        'code': 'OMR',
+        'name': 'Omani Rial',
+        'symbol': 'RO',
+        'exponent': 3,
+        'is_active': 1,
+      },
+      <String, Object?>{
+        'code': 'JOD',
+        'name': 'Jordanian Dinar',
+        'symbol': 'JD',
+        'exponent': 3,
+        'is_active': 1,
+      },
+      <String, Object?>{
+        'code': 'IQD',
+        'name': 'Iraqi Dinar',
+        'symbol': 'IQD',
+        'exponent': 3,
+        'is_active': 1,
+      },
     ];
     for (final Map<String, Object?> row in rows) {
-      await db.insert('currencies', row, conflictAlgorithm: ConflictAlgorithm.ignore);
+      await db.insert(
+        'currencies',
+        row,
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
     }
   }
 
@@ -85,8 +158,7 @@ class SqliteStorage implements Storage {
   Future<List<Map<String, Object?>>> rawQuery(
     String sql, [
     List<Object?>? arguments,
-  ]) =>
-      _database.rawQuery(sql, arguments);
+  ]) => _database.rawQuery(sql, arguments);
 
   @override
   Future<int> insert(String table, Map<String, Object?> values) =>
@@ -98,16 +170,14 @@ class SqliteStorage implements Storage {
     Map<String, Object?> values, {
     required String where,
     required List<Object?> whereArgs,
-  }) =>
-      _database.update(table, values, where: where, whereArgs: whereArgs);
+  }) => _database.update(table, values, where: where, whereArgs: whereArgs);
 
   @override
   Future<int> delete(
     String table, {
     required String where,
     required List<Object?> whereArgs,
-  }) =>
-      _database.delete(table, where: where, whereArgs: whereArgs);
+  }) => _database.delete(table, where: where, whereArgs: whereArgs);
 
   @override
   Future<T> transaction<T>(Future<T> Function(StorageExecutor tx) block) async {
@@ -132,21 +202,19 @@ class _SqliteTx implements StorageExecutor {
     List<Object?>? whereArgs,
     String? orderBy,
     int? limit,
-  }) =>
-      _tx.query(
-        table,
-        where: where,
-        whereArgs: whereArgs,
-        orderBy: orderBy,
-        limit: limit,
-      );
+  }) => _tx.query(
+    table,
+    where: where,
+    whereArgs: whereArgs,
+    orderBy: orderBy,
+    limit: limit,
+  );
 
   @override
   Future<List<Map<String, Object?>>> rawQuery(
     String sql, [
     List<Object?>? arguments,
-  ]) =>
-      _tx.rawQuery(sql, arguments);
+  ]) => _tx.rawQuery(sql, arguments);
 
   @override
   Future<int> insert(String table, Map<String, Object?> values) =>
@@ -158,14 +226,12 @@ class _SqliteTx implements StorageExecutor {
     Map<String, Object?> values, {
     required String where,
     required List<Object?> whereArgs,
-  }) =>
-      _tx.update(table, values, where: where, whereArgs: whereArgs);
+  }) => _tx.update(table, values, where: where, whereArgs: whereArgs);
 
   @override
   Future<int> delete(
     String table, {
     required String where,
     required List<Object?> whereArgs,
-  }) =>
-      _tx.delete(table, where: where, whereArgs: whereArgs);
+  }) => _tx.delete(table, where: where, whereArgs: whereArgs);
 }

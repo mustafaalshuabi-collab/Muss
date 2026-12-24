@@ -36,7 +36,10 @@ class SetupService {
 
     await tx.transaction((StorageExecutor inner) async {
       await inner.insert('organizations', organization.toMap());
-      for (final Account account in StandardChartOfAccounts.forOrganization(orgId, baseCurrency)) {
+      for (final Account account in StandardChartOfAccounts.forOrganization(
+        orgId,
+        baseCurrency,
+      )) {
         await inner.insert('accounts', account.toMap());
       }
       await inner.insert('financial_periods', <String, Object?>{
@@ -65,7 +68,10 @@ class SetupService {
         'id': _ids.newId(),
         'organization_id': orgId,
         'name': 'Cash on Hand',
-        'account_id': StandardChartOfAccounts.idFor(orgId, StandardChartOfAccounts.cash),
+        'account_id': StandardChartOfAccounts.idFor(
+          orgId,
+          StandardChartOfAccounts.cash,
+        ),
         'kind': 'cash',
         'currency': baseCurrency,
         'is_active': 1,
@@ -74,7 +80,10 @@ class SetupService {
         'id': _ids.newId(),
         'organization_id': orgId,
         'name': 'Main Bank Account',
-        'account_id': StandardChartOfAccounts.idFor(orgId, StandardChartOfAccounts.bank),
+        'account_id': StandardChartOfAccounts.idFor(
+          orgId,
+          StandardChartOfAccounts.bank,
+        ),
         'kind': 'bank',
         'currency': baseCurrency,
         'is_active': 1,
@@ -108,7 +117,10 @@ class SetupService {
   }
 
   Future<List<Organization>> organizations(StorageExecutor tx) async {
-    final List<Map<String, Object?>> rows = await tx.query('organizations', orderBy: 'name ASC');
+    final List<Map<String, Object?>> rows = await tx.query(
+      'organizations',
+      orderBy: 'name ASC',
+    );
     return rows.map(Organization.fromMap).toList(growable: false);
   }
 

@@ -39,7 +39,8 @@ class FixedAssetService {
       whereArgs: <Object?>[paidFromCashAccountId, organizationId],
       limit: 1,
     );
-    if (cashRows.isEmpty) throw const NotFoundFailure('Cash or bank account not found');
+    if (cashRows.isEmpty)
+      throw const NotFoundFailure('Cash or bank account not found');
     final String creditAccount = cashRows.first['account_id'] as String;
     final String assetAccount = StandardChartOfAccounts.idFor(
       organizationId,
@@ -107,7 +108,8 @@ class FixedAssetService {
     );
     if (rows.isEmpty) throw const NotFoundFailure('Fixed asset not found');
     final FixedAsset asset = FixedAsset.fromMap(rows.first);
-    if (asset.status != 'active') throw const ConflictFailure('Asset is disposed');
+    if (asset.status != 'active')
+      throw const ConflictFailure('Asset is disposed');
     final String scheduleKey = '$assetId:${_dateText(periodDate)}';
     final List<Map<String, Object?>> existing = await tx.query(
       'depreciation_schedules',
@@ -116,7 +118,11 @@ class FixedAssetService {
       limit: 1,
     );
     if (existing.isNotEmpty) {
-      return moneyFromMap(existing.first, 'amount', asset.acquisitionCost.currency);
+      return moneyFromMap(
+        existing.first,
+        'amount',
+        asset.acquisitionCost.currency,
+      );
     }
     final Money amount = asset.monthlyDepreciation(periodNumber);
     if (!amount.isPositive) return Money.zero(asset.acquisitionCost.currency);
@@ -128,7 +134,10 @@ class FixedAssetService {
         description: 'Depreciation ${asset.code} - period $periodNumber',
         lines: <JournalLine>[
           JournalDraftBuilder.debit(asset.depreciationExpenseAccountId, amount),
-          JournalDraftBuilder.credit(asset.accumulatedDepreciationAccountId, amount),
+          JournalDraftBuilder.credit(
+            asset.accumulatedDepreciationAccountId,
+            amount,
+          ),
         ],
         referenceType: 'depreciation',
         referenceId: scheduleKey,
@@ -146,7 +155,8 @@ class FixedAssetService {
       'journal_entry_id': journal.id,
       'posted': 1,
     });
-    final Money accumulated = (asset.accumulatedDepreciation ?? Money.zero(amount.currency)) + amount;
+    final Money accumulated =
+        (asset.accumulatedDepreciation ?? Money.zero(amount.currency)) + amount;
     await tx.update(
       'fixed_assets',
       <String, Object?>{'accumulated_depreciation': accumulated.toString()},
@@ -173,7 +183,8 @@ class FixedAssetService {
     );
     if (rows.isEmpty) throw const NotFoundFailure('Fixed asset not found');
     final FixedAsset asset = FixedAsset.fromMap(rows.first);
-    if (asset.status != 'active') throw const ConflictFailure('Asset is already disposed');
+    if (asset.status != 'active')
+      throw const ConflictFailure('Asset is already disposed');
     if (proceeds.currency != asset.acquisitionCost.currency) {
       throw const ValidationFailure('Disposal proceeds currency mismatch');
     }
@@ -201,7 +212,10 @@ class FixedAssetService {
     final List<JournalLine> lines = <JournalLine>[
       if (proceeds.isPositive) JournalDraftBuilder.debit(cashGl, proceeds),
       if (accumulated.isPositive)
-        JournalDraftBuilder.debit(asset.accumulatedDepreciationAccountId, accumulated),
+        JournalDraftBuilder.debit(
+          asset.accumulatedDepreciationAccountId,
+          accumulated,
+        ),
       JournalDraftBuilder.credit(asset.assetAccountId, asset.acquisitionCost),
     ];
     if (gain.isPositive) {
@@ -236,5 +250,6 @@ class FixedAssetService {
     return gain;
   }
 
-  static String _dateText(DateTime date) => date.toIso8601String().substring(0, 10);
+  static String _dateText(DateTime date) =>
+      date.toIso8601String().substring(0, 10);
 }

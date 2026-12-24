@@ -29,18 +29,18 @@ class Employee {
   final bool isActive;
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'id': id,
-        'organization_id': organizationId,
-        'code': code,
-        'name': name,
-        'email': email,
-        'phone': phone,
-        'department': department,
-        'basic_salary': basicSalary?.toString(),
-        'currency': currency,
-        'hire_date': hireDate?.toIso8601String().substring(0, 10),
-        'is_active': isActive ? 1 : 0,
-      };
+    'id': id,
+    'organization_id': organizationId,
+    'code': code,
+    'name': name,
+    'email': email,
+    'phone': phone,
+    'department': department,
+    'basic_salary': basicSalary?.toString(),
+    'currency': currency,
+    'hire_date': hireDate?.toIso8601String().substring(0, 10),
+    'is_active': isActive ? 1 : 0,
+  };
 
   factory Employee.fromMap(Map<String, Object?> map) {
     final String currency = (map['currency'] as String?) ?? 'SAR';
@@ -84,15 +84,15 @@ class PayrollRun {
   final DateTime createdAt;
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'id': id,
-        'organization_id': organizationId,
-        'period_name': periodName,
-        'start_date': startDate.toIso8601String().substring(0, 10),
-        'end_date': endDate.toIso8601String().substring(0, 10),
-        'status': status,
-        'journal_entry_id': journalEntryId,
-        'created_at': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'organization_id': organizationId,
+    'period_name': periodName,
+    'start_date': startDate.toIso8601String().substring(0, 10),
+    'end_date': endDate.toIso8601String().substring(0, 10),
+    'status': status,
+    'journal_entry_id': journalEntryId,
+    'created_at': createdAt.toIso8601String(),
+  };
 }
 
 class Payslip {
@@ -119,16 +119,16 @@ class Payslip {
   final String componentsJson;
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'id': id,
-        'organization_id': organizationId,
-        'payroll_run_id': payrollRunId,
-        'employee_id': employeeId,
-        'gross': gross.toString(),
-        'allowances': allowances.toString(),
-        'deductions': deductions.toString(),
-        'net': net.toString(),
-        'components_json': componentsJson,
-      };
+    'id': id,
+    'organization_id': organizationId,
+    'payroll_run_id': payrollRunId,
+    'employee_id': employeeId,
+    'gross': gross.toString(),
+    'allowances': allowances.toString(),
+    'deductions': deductions.toString(),
+    'net': net.toString(),
+    'components_json': componentsJson,
+  };
 }
 
 enum DepreciationMethod { straightLine, decliningBalance }
@@ -173,25 +173,32 @@ class FixedAsset {
   final Money? disposalProceeds;
 
   Money get bookValue =>
-      acquisitionCost - (accumulatedDepreciation ?? Money.zero(acquisitionCost.currency));
+      acquisitionCost -
+      (accumulatedDepreciation ?? Money.zero(acquisitionCost.currency));
 
   /// Monthly depreciation for the requested period number (1-based).
   /// Straight-line uses the depreciable base over useful life; declining balance
   /// applies the rate to the opening book value, never below residual value.
   Money monthlyDepreciation(int periodNumber) {
-    final Money residual = residualValue ?? Money.zero(acquisitionCost.currency);
+    final Money residual =
+        residualValue ?? Money.zero(acquisitionCost.currency);
     final Money depreciable = acquisitionCost - residual;
-    if (depreciable.isNegative || periodNumber > usefulLifeMonths || periodNumber < 1) {
+    if (depreciable.isNegative ||
+        periodNumber > usefulLifeMonths ||
+        periodNumber < 1) {
       return Money.zero(acquisitionCost.currency);
     }
-    final Money accumulated = accumulatedDepreciation ?? Money.zero(acquisitionCost.currency);
+    final Money accumulated =
+        accumulatedDepreciation ?? Money.zero(acquisitionCost.currency);
     final Money remaining = acquisitionCost - accumulated - residual;
     if (remaining.isNegative || remaining.isZero) {
       return Money.zero(acquisitionCost.currency);
     }
     switch (method) {
       case DepreciationMethod.straightLine:
-        final Money monthly = depreciable.dividedBy(Decimal.fromInt(usefulLifeMonths));
+        final Money monthly = depreciable.dividedBy(
+          Decimal.fromInt(usefulLifeMonths),
+        );
         return monthly > remaining ? remaining : monthly;
       case DepreciationMethod.decliningBalance:
         final Decimal rate = divideDecimal(
@@ -206,24 +213,26 @@ class FixedAsset {
   }
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'id': id,
-        'organization_id': organizationId,
-        'code': code,
-        'name': name,
-        'category': category,
-        'acquisition_date': acquisitionDate.toIso8601String().substring(0, 10),
-        'acquisition_cost': acquisitionCost.toString(),
-        'asset_account_id': assetAccountId,
-        'accumulated_depreciation_account_id': accumulatedDepreciationAccountId,
-        'depreciation_expense_account_id': depreciationExpenseAccountId,
-        'method': method.name,
-        'useful_life_months': usefulLifeMonths,
-        'residual_value': residualValue?.toString(),
-        'accumulated_depreciation': (accumulatedDepreciation ?? Money.zero(acquisitionCost.currency)).toString(),
-        'status': status,
-        'disposal_date': disposalDate?.toIso8601String().substring(0, 10),
-        'disposal_proceeds': disposalProceeds?.toString(),
-      };
+    'id': id,
+    'organization_id': organizationId,
+    'code': code,
+    'name': name,
+    'category': category,
+    'acquisition_date': acquisitionDate.toIso8601String().substring(0, 10),
+    'acquisition_cost': acquisitionCost.toString(),
+    'asset_account_id': assetAccountId,
+    'accumulated_depreciation_account_id': accumulatedDepreciationAccountId,
+    'depreciation_expense_account_id': depreciationExpenseAccountId,
+    'method': method.name,
+    'useful_life_months': usefulLifeMonths,
+    'residual_value': residualValue?.toString(),
+    'accumulated_depreciation':
+        (accumulatedDepreciation ?? Money.zero(acquisitionCost.currency))
+            .toString(),
+    'status': status,
+    'disposal_date': disposalDate?.toIso8601String().substring(0, 10),
+    'disposal_proceeds': disposalProceeds?.toString(),
+  };
 
   factory FixedAsset.fromMap(Map<String, Object?> map) {
     final String currency = 'SAR';
@@ -236,19 +245,27 @@ class FixedAsset {
       acquisitionDate: DateTime.parse(map['acquisition_date'] as String),
       acquisitionCost: moneyFromMap(map, 'acquisition_cost', currency),
       assetAccountId: map['asset_account_id'] as String,
-      accumulatedDepreciationAccountId: map['accumulated_depreciation_account_id'] as String,
-      depreciationExpenseAccountId: map['depreciation_expense_account_id'] as String,
+      accumulatedDepreciationAccountId:
+          map['accumulated_depreciation_account_id'] as String,
+      depreciationExpenseAccountId:
+          map['depreciation_expense_account_id'] as String,
       method: map['method'] == 'declining_balance'
           ? DepreciationMethod.decliningBalance
           : DepreciationMethod.straightLine,
       usefulLifeMonths: (map['useful_life_months'] as int?) ?? 60,
       residualValue: Money.tryParse(map['residual_value'] as String?, currency),
-      accumulatedDepreciation: Money.tryParse(map['accumulated_depreciation'] as String?, currency),
+      accumulatedDepreciation: Money.tryParse(
+        map['accumulated_depreciation'] as String?,
+        currency,
+      ),
       status: (map['status'] as String?) ?? 'active',
       disposalDate: map['disposal_date'] == null
           ? null
           : DateTime.parse(map['disposal_date'] as String),
-      disposalProceeds: Money.tryParse(map['disposal_proceeds'] as String?, currency),
+      disposalProceeds: Money.tryParse(
+        map['disposal_proceeds'] as String?,
+        currency,
+      ),
     );
   }
 }

@@ -40,7 +40,9 @@ class SettingsOverview {
 
 final _settingsProvider = FutureProvider<SettingsOverview>((ref) async {
   final Storage storage = await ref.watch(storageProvider.future);
-  final Organization? active = await ref.watch(activeOrganizationProvider.future);
+  final Organization? active = await ref.watch(
+    activeOrganizationProvider.future,
+  );
   final SetupService setup = ref.watch(setupServiceProvider);
   final OutboxService outbox = ref.watch(outboxProvider);
   final List<Organization> orgs = await setup.organizations(storage);
@@ -117,8 +119,14 @@ class SettingsScreen extends ConsumerWidget {
             title: s.language,
             child: SegmentedButton<Locale>(
               segments: <ButtonSegment<Locale>>[
-                ButtonSegment<Locale>(value: AppLocalizations.arabic, label: Text(s.arabic)),
-                ButtonSegment<Locale>(value: AppLocalizations.english, label: Text(s.english)),
+                ButtonSegment<Locale>(
+                  value: AppLocalizations.arabic,
+                  label: Text(s.arabic),
+                ),
+                ButtonSegment<Locale>(
+                  value: AppLocalizations.english,
+                  label: Text(s.english),
+                ),
               ],
               selected: <Locale>{locale},
               onSelectionChanged: (Set<Locale> v) =>
@@ -130,9 +138,18 @@ class SettingsScreen extends ConsumerWidget {
             title: s.darkMode,
             child: SegmentedButton<ThemeMode>(
               segments: <ButtonSegment<ThemeMode>>[
-                ButtonSegment<ThemeMode>(value: ThemeMode.system, label: Text(s.system)),
-                ButtonSegment<ThemeMode>(value: ThemeMode.light, label: Text(s.lightMode)),
-                ButtonSegment<ThemeMode>(value: ThemeMode.dark, label: Text(s.darkMode)),
+                ButtonSegment<ThemeMode>(
+                  value: ThemeMode.system,
+                  label: Text(s.system),
+                ),
+                ButtonSegment<ThemeMode>(
+                  value: ThemeMode.light,
+                  label: Text(s.lightMode),
+                ),
+                ButtonSegment<ThemeMode>(
+                  value: ThemeMode.dark,
+                  label: Text(s.darkMode),
+                ),
               ],
               selected: <ThemeMode>{themeMode},
               onSelectionChanged: (Set<ThemeMode> v) =>
@@ -151,7 +168,9 @@ class SettingsScreen extends ConsumerWidget {
                   DropdownButtonFormField<String>(
                     initialValue: data.activeOrganization?.id,
                     isExpanded: true,
-                    decoration: InputDecoration(labelText: s.switchOrganization),
+                    decoration: InputDecoration(
+                      labelText: s.switchOrganization,
+                    ),
                     items: data.organizations
                         .map(
                           (Organization o) => DropdownMenuItem<String>(
@@ -163,8 +182,12 @@ class SettingsScreen extends ConsumerWidget {
                     onChanged: (String? v) async {
                       if (v == null) return;
                       try {
-                        final Storage storage = await ref.read(storageProvider.future);
-                        await ref.read(setupServiceProvider).setActiveOrganization(storage, v);
+                        final Storage storage = await ref.read(
+                          storageProvider.future,
+                        );
+                        await ref
+                            .read(setupServiceProvider)
+                            .setActiveOrganization(storage, v);
                         ref.invalidate(activeOrganizationProvider);
                         ref.invalidate(_settingsProvider);
                       } catch (error) {
@@ -186,14 +209,21 @@ class SettingsScreen extends ConsumerWidget {
                           (Map<String, Object?> p) => ListTile(
                             dense: true,
                             title: Text(p['name'] as String),
-                            subtitle: Text('${p['start_date']} — ${p['end_date']}'),
+                            subtitle: Text(
+                              '${p['start_date']} — ${p['end_date']}',
+                            ),
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
                                 Text(p['status'] as String),
                                 IconButton(
-                                  icon: const Icon(Icons.lock_open_outlined, size: 20),
-                                  tooltip: p['status'] == 'open' ? s.closePeriod : s.openPeriod,
+                                  icon: const Icon(
+                                    Icons.lock_open_outlined,
+                                    size: 20,
+                                  ),
+                                  tooltip: p['status'] == 'open'
+                                      ? s.closePeriod
+                                      : s.openPeriod,
                                   onPressed: () => _togglePeriod(
                                     context,
                                     ref,
@@ -224,7 +254,11 @@ class SettingsScreen extends ConsumerWidget {
                           (Map<String, Object?> t) => ListTile(
                             dense: true,
                             title: Text('${t['name']} · ${t['rate']}%'),
-                            subtitle: Text((t['is_inclusive'] as int?) == 1 ? s.inclusive : s.exclusive),
+                            subtitle: Text(
+                              (t['is_inclusive'] as int?) == 1
+                                  ? s.inclusive
+                                  : s.exclusive,
+                            ),
                           ),
                         )
                         .toList(),
@@ -278,9 +312,18 @@ class SettingsScreen extends ConsumerWidget {
                         .map(
                           (OutboxEvent e) => ListTile(
                             dense: true,
-                            title: Text('${e.entityType} · ${e.eventId.substring(0, 8)}'),
-                            subtitle: Text('${e.status.name} · ${s.reference}: ${e.idempotencyKey}'),
-                            trailing: e.lastError.isEmpty ? null : Icon(Icons.error_outline, color: AppColors.danger),
+                            title: Text(
+                              '${e.entityType} · ${e.eventId.substring(0, 8)}',
+                            ),
+                            subtitle: Text(
+                              '${e.status.name} · ${s.reference}: ${e.idempotencyKey}',
+                            ),
+                            trailing: e.lastError.isEmpty
+                                ? null
+                                : Icon(
+                                    Icons.error_outline,
+                                    color: AppColors.danger,
+                                  ),
                           ),
                         )
                         .toList(),
@@ -358,7 +401,8 @@ class SettingsScreen extends ConsumerWidget {
       context,
       title: isOpen ? s.closePeriod : s.openPeriod,
       message: '${period['name']}',
-    )) return;
+    ))
+      return;
     try {
       final Storage storage = await ref.read(storageProvider.future);
       final SetupService setup = ref.read(setupServiceProvider);
@@ -390,35 +434,48 @@ class SettingsScreen extends ConsumerWidget {
     final TextEditingController name = TextEditingController();
     final TextEditingController rate = TextEditingController(text: '0');
     bool inclusive = false;
-    final bool ok = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext ctx) => StatefulBuilder(
-        builder: (BuildContext ctx, StateSetter setDialogState) => AlertDialog(
-          title: Text(s.taxRates),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              TextField(controller: name, decoration: InputDecoration(labelText: s.name)),
-              const SizedBox(height: 10),
-              TextField(
-                controller: rate,
-                decoration: InputDecoration(labelText: s.taxRate),
-                keyboardType: TextInputType.number,
-              ),
-              CheckboxListTile(
-                value: inclusive,
-                title: Text(s.amount),
-                onChanged: (bool? v) => setDialogState(() => inclusive = v ?? false),
-              ),
-            ],
+    final bool ok =
+        await showDialog<bool>(
+          context: context,
+          builder: (BuildContext ctx) => StatefulBuilder(
+            builder: (BuildContext ctx, StateSetter setDialogState) =>
+                AlertDialog(
+                  title: Text(s.taxRates),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      TextField(
+                        controller: name,
+                        decoration: InputDecoration(labelText: s.name),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: rate,
+                        decoration: InputDecoration(labelText: s.taxRate),
+                        keyboardType: TextInputType.number,
+                      ),
+                      CheckboxListTile(
+                        value: inclusive,
+                        title: Text(s.amount),
+                        onChanged: (bool? v) =>
+                            setDialogState(() => inclusive = v ?? false),
+                      ),
+                    ],
+                  ),
+                  actions: <Widget>[
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: Text(s.cancel),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: Text(s.save),
+                    ),
+                  ],
+                ),
           ),
-          actions: <Widget>[
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(s.save)),
-          ],
-        ),
-      ),
-    ) ?? false;
+        ) ??
+        false;
     if (!ok || !context.mounted || name.text.trim().isEmpty) return;
     try {
       final Storage storage = await ref.read(storageProvider.future);
@@ -439,45 +496,65 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
-  static Future<void> _configureBackend(BuildContext context, WidgetRef ref) async {
+  static Future<void> _configureBackend(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
     final AppStrings s = AppLocalizations.of(context);
     final FlutterSecureStorage storage = ref.read(secureStorageProvider);
     final BackendConfig? current = await ref.read(backendConfigProvider.future);
-    final TextEditingController url = TextEditingController(text: current?.baseUrl ?? '');
-    final TextEditingController key = TextEditingController(text: current?.anonKey ?? '');
-    final bool ok = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext ctx) => AlertDialog(
-        title: Text(s.cloudSync),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            TextField(
-              controller: url,
-              decoration: InputDecoration(labelText: 'HTTPS URL'),
-              keyboardType: TextInputType.url,
+    final TextEditingController url = TextEditingController(
+      text: current?.baseUrl ?? '',
+    );
+    final TextEditingController key = TextEditingController(
+      text: current?.anonKey ?? '',
+    );
+    final bool ok =
+        await showDialog<bool>(
+          context: context,
+          builder: (BuildContext ctx) => AlertDialog(
+            title: Text(s.cloudSync),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                TextField(
+                  controller: url,
+                  decoration: InputDecoration(labelText: 'HTTPS URL'),
+                  keyboardType: TextInputType.url,
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: key,
+                  decoration: InputDecoration(
+                    labelText: 'Publishable / anon key',
+                  ),
+                  obscureText: true,
+                ),
+              ],
             ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: key,
-              decoration: InputDecoration(labelText: 'Publishable / anon key'),
-              obscureText: true,
-            ),
-          ],
-        ),
-        actions: <Widget>[
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(s.save)),
-        ],
-      ),
-    ) ?? false;
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(s.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(s.save),
+              ),
+            ],
+          ),
+        ) ??
+        false;
     if (!ok || !context.mounted) return;
     try {
       if (url.text.trim().isEmpty || key.text.trim().isEmpty) {
         await storage.delete(key: 'muss_backend_url');
         await storage.delete(key: 'muss_anon_key');
       } else {
-        BackendClient(baseUrl: url.text.trim(), anonKey: key.text.trim()).close();
+        BackendClient(
+          baseUrl: url.text.trim(),
+          anonKey: key.text.trim(),
+        ).close();
         await storage.write(key: 'muss_backend_url', value: url.text.trim());
         await storage.write(key: 'muss_anon_key', value: key.text.trim());
       }
@@ -498,9 +575,8 @@ class SettingsScreen extends ConsumerWidget {
       final int count = await ref.read(outboxProvider).sync(storage, client);
       client.close();
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${s.synced}: $count')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('${s.synced}: $count')));
       }
       if (context.mounted) ref.invalidate(_settingsProvider);
     } catch (error) {
@@ -522,12 +598,16 @@ class SettingsScreen extends ConsumerWidget {
     final AppStrings s = AppLocalizations.of(context);
     try {
       final Storage storage = await ref.read(storageProvider.future);
-      final BackupSnapshot snapshot = await ref.read(backupServiceProvider).export(
+      final BackupSnapshot snapshot = await ref
+          .read(backupServiceProvider)
+          .export(
             storage,
             checkpoint: storage is SqliteStorage ? storage.checkpoint : null,
           );
       final Directory dir = await getApplicationDocumentsDirectory();
-      final File file = File('${dir.path}/muss-backup-${DateTime.now().millisecondsSinceEpoch}.json');
+      final File file = File(
+        '${dir.path}/muss-backup-${DateTime.now().millisecondsSinceEpoch}.json',
+      );
       await file.writeAsString(snapshot.toJson());
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -546,14 +626,16 @@ class SettingsScreen extends ConsumerWidget {
       title: s.restore,
       message: s.importBackupWarning,
       destructive: true,
-    )) return;
+    ))
+      return;
     try {
       final FilePickerResult? picked = await FilePicker.platform.pickFiles(
         type: FileType.custom,
         allowedExtensions: <String>['json'],
       );
       if (picked == null || picked.files.single.path == null) return;
-      final String content = await File(picked.files.single.path!).readAsString();
+      final String content = await File(picked.files.single.path!)
+          .readAsString();
       final Storage storage = await ref.read(storageProvider.future);
       await ref.read(backupServiceProvider).restore(storage, content);
       if (context.mounted) ref.invalidate(_settingsProvider);

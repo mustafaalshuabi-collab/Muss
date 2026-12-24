@@ -37,16 +37,19 @@ abstract final class AppTheme {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
-      scaffoldBackgroundColor: isDark ? AppColors.canvasDark : AppColors.canvasLight,
+      scaffoldBackgroundColor: isDark
+          ? AppColors.canvasDark
+          : AppColors.canvasLight,
       appBarTheme: AppBarTheme(
         backgroundColor: isDark ? AppColors.surfaceDark : AppColors.navy,
         foregroundColor: isDark ? AppColors.tealLight : Colors.white,
         elevation: 0,
         centerTitle: false,
-        titleTextStyle: (base.titleLarge ?? const TextStyle(fontSize: 20)).copyWith(
-          fontWeight: FontWeight.w700,
-          color: isDark ? AppColors.tealLight : Colors.white,
-        ),
+        titleTextStyle: (base.titleLarge ?? const TextStyle(fontSize: 20))
+            .copyWith(
+              fontWeight: FontWeight.w700,
+              color: isDark ? AppColors.tealLight : Colors.white,
+            ),
       ),
       cardTheme: CardThemeData(
         color: scheme.surface,
@@ -55,7 +58,9 @@ abstract final class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(
-            color: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.06),
+            color: isDark
+                ? Colors.white12
+                : Colors.black.withValues(alpha: 0.06),
           ),
         ),
       ),
@@ -78,12 +83,17 @@ abstract final class AppTheme {
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         filled: true,
         fillColor: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       ),
       textTheme: text,

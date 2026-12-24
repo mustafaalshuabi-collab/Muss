@@ -30,16 +30,18 @@ class ReportQuery {
     DateTime? toDate,
     String? accountId,
     bool clearAccount = false,
-  }) =>
-      ReportQuery(
-        reportId: reportId ?? this.reportId,
-        fromDate: fromDate ?? this.fromDate,
-        toDate: toDate ?? this.toDate,
-        accountId: clearAccount ? null : (accountId ?? this.accountId),
-      );
+  }) => ReportQuery(
+    reportId: reportId ?? this.reportId,
+    fromDate: fromDate ?? this.fromDate,
+    toDate: toDate ?? this.toDate,
+    accountId: clearAccount ? null : (accountId ?? this.accountId),
+  );
 }
 
-final _reportProvider = FutureProvider.family<ReportTable, ReportQuery>((ref, query) async {
+final _reportProvider = FutureProvider.family<ReportTable, ReportQuery>((
+  ref,
+  query,
+) async {
   final Storage storage = await ref.watch(storageProvider.future);
   final Organization? org = await ref.watch(activeOrganizationProvider.future);
   final AppStrings strings = AppStrings(
@@ -47,7 +49,11 @@ final _reportProvider = FutureProvider.family<ReportTable, ReportQuery>((ref, qu
   );
   final String locale = strings.languageCode;
   if (org == null) {
-    return ReportTable(title: strings.noDataYet, headers: <String>[], rows: const <List<String>>[]);
+    return ReportTable(
+      title: strings.noDataYet,
+      headers: <String>[],
+      rows: const <List<String>>[],
+    );
   }
   return buildReportTable(
     reportId: query.reportId,
@@ -89,7 +95,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final bool rtl = AppLocalizations.isArabic(Localizations.localeOf(context));
     final String locale = rtl ? 'ar' : 'en';
     final AsyncValue<ReportTable> table = ref.watch(_reportProvider(_query));
-    final AsyncValue<List<Account>> accounts = ref.watch(_reportAccountsProvider);
+    final AsyncValue<List<Account>> accounts = ref.watch(
+      _reportAccountsProvider,
+    );
 
     return AsyncView<ReportTable>(
       value: table,
@@ -116,8 +124,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                         ),
                       )
                       .toList(),
-                  onChanged: (String? v) =>
-                      setState(() => _query = _query.copyWith(reportId: v ?? _query.reportId)),
+                  onChanged: (String? v) => setState(
+                    () => _query = _query.copyWith(
+                      reportId: v ?? _query.reportId,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Row(
@@ -152,25 +163,31 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   AsyncView<List<Account>>(
                     value: accounts,
                     onRetry: () => ref.invalidate(_reportAccountsProvider),
-                    builder: (BuildContext context, List<Account> list) => DropdownButtonFormField<String?>(
-                      initialValue: _query.accountId,
-                      isExpanded: true,
-                      decoration: InputDecoration(labelText: s.account),
-                      items: <DropdownMenuItem<String?>>[
-                        DropdownMenuItem<String?>(value: null, child: Text(s.allAccounts)),
-                        ...list.where((Account a) => a.isPostable).map(
-                              (Account a) => DropdownMenuItem<String?>(
-                                value: a.id,
-                                child: Text('${a.code} · ${a.name}'),
-                              ),
+                    builder: (BuildContext context, List<Account> list) =>
+                        DropdownButtonFormField<String?>(
+                          initialValue: _query.accountId,
+                          isExpanded: true,
+                          decoration: InputDecoration(labelText: s.account),
+                          items: <DropdownMenuItem<String?>>[
+                            DropdownMenuItem<String?>(
+                              value: null,
+                              child: Text(s.allAccounts),
                             ),
-                      ],
-                      onChanged: (String? v) => setState(
-                        () => _query = v == null
-                            ? _query.copyWith(clearAccount: true)
-                            : _query.copyWith(accountId: v),
-                      ),
-                    ),
+                            ...list
+                                .where((Account a) => a.isPostable)
+                                .map(
+                                  (Account a) => DropdownMenuItem<String?>(
+                                    value: a.id,
+                                    child: Text('${a.code} · ${a.name}'),
+                                  ),
+                                ),
+                          ],
+                          onChanged: (String? v) => setState(
+                            () => _query = v == null
+                                ? _query.copyWith(clearAccount: true)
+                                : _query.copyWith(accountId: v),
+                          ),
+                        ),
                   ),
               ],
             ),
@@ -258,7 +275,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     }
     try {
       final Directory directory = await getApplicationDocumentsDirectory();
-      final String name = '${_query.reportId}_${DateTime.now().millisecondsSinceEpoch}';
+      final String name =
+          '${_query.reportId}_${DateTime.now().millisecondsSinceEpoch}';
       final String path = format == 'csv'
           ? (await _exporter.writeCsv(data, directory, name)).path
           : (await _exporter.writeXlsx(data, directory, name)).path;

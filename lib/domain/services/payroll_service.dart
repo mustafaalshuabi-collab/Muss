@@ -40,7 +40,8 @@ class PayrollService {
     bool payNetImmediately = true,
     String actorId = '',
   }) async {
-    if (slips.isEmpty) throw const ValidationFailure('Payroll requires at least one employee');
+    if (slips.isEmpty)
+      throw const ValidationFailure('Payroll requires at least one employee');
     final List<Map<String, Object?>> cashRows = await tx.query(
       'cash_accounts',
       where: 'id = ? AND organization_id = ?',
@@ -74,7 +75,9 @@ class PayrollService {
     final String currency = employeesById.values.first.currency;
     for (final Employee employee in employeesById.values) {
       if (employee.currency != currency) {
-        throw const ValidationFailure('All payslips in a run must share one currency');
+        throw const ValidationFailure(
+          'All payslips in a run must share one currency',
+        );
       }
     }
     Money totalGross = Money.zero(currency);
@@ -92,7 +95,9 @@ class PayrollService {
       final Money gross = basic + input.allowances;
       final Money net = gross - input.deductions;
       if (net.isNegative) {
-        throw ValidationFailure('Deductions exceed gross pay for ${employee.name}');
+        throw ValidationFailure(
+          'Deductions exceed gross pay for ${employee.name}',
+        );
       }
       totalGross += gross;
       totalDeductions += input.deductions;
@@ -111,10 +116,22 @@ class PayrollService {
         ),
       );
       expenseLines.add(
-        JournalLine(accountId: salaryExpense, debit: gross, credit: Money.zero(currency), memo: employee.name, lineNo: index),
+        JournalLine(
+          accountId: salaryExpense,
+          debit: gross,
+          credit: Money.zero(currency),
+          memo: employee.name,
+          lineNo: index,
+        ),
       );
       creditLines.add(
-        JournalLine(accountId: salariesPayable, debit: Money.zero(currency), credit: net, memo: employee.name, lineNo: index),
+        JournalLine(
+          accountId: salariesPayable,
+          debit: Money.zero(currency),
+          credit: net,
+          memo: employee.name,
+          lineNo: index,
+        ),
       );
     }
 

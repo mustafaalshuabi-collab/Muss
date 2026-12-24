@@ -17,16 +17,14 @@ Future<Organization> createTestOrganization(
   String name = 'Test Co',
   String currency = 'SAR',
   int fiscalYear = 2026,
-}) =>
-    const SetupService(testIds).createOrganization(
-      storage,
-      name: name,
-      baseCurrency: currency,
-      fiscalYear: fiscalYear,
-    );
+}) => const SetupService(testIds).createOrganization(
+  storage,
+  name: name,
+  baseCurrency: currency,
+  fiscalYear: fiscalYear,
+);
 
-String acc(String orgId, String code) =>
-    '${orgId}_acc_$code';
+String acc(String orgId, String code) => '${orgId}_acc_$code';
 
 Future<Contact> addContact(
   Storage storage, {
@@ -83,7 +81,12 @@ Future<TaxRate> addTaxRate(
   return tax;
 }
 
-Future<String> firstId(StorageExecutor tx, String table, {String? where, List<Object?>? whereArgs}) async {
+Future<String> firstId(
+  StorageExecutor tx,
+  String table, {
+  String? where,
+  List<Object?>? whereArgs,
+}) async {
   final List<Map<String, Object?>> rows = await tx.query(
     table,
     where: where,

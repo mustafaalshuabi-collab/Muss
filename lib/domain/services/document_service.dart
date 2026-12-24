@@ -96,7 +96,11 @@ class DocumentService {
     }
     final Organization? org = await _organization(tx, input.organizationId);
     if (org == null) throw const NotFoundFailure('Organization not found');
-    final Contact? contact = await _contact(tx, input.organizationId, input.contactId);
+    final Contact? contact = await _contact(
+      tx,
+      input.organizationId,
+      input.contactId,
+    );
     if (contact == null) throw const NotFoundFailure('Contact not found');
     final bool isSales = input.kind.isSales;
     if (isSales && contact.kind != ContactKind.customer) {
@@ -112,29 +116,40 @@ class DocumentService {
         whereArgs: <Object?>[input.warehouseId, input.organizationId],
         limit: 1,
       );
-      if (warehouses.isEmpty) throw const NotFoundFailure('Warehouse not found');
+      if (warehouses.isEmpty)
+        throw const NotFoundFailure('Warehouse not found');
     }
 
     final String docId = _ids.newId();
-    final String number = await _nextNumber(tx, input.organizationId, input.kind);
+    final String number = await _nextNumber(
+      tx,
+      input.organizationId,
+      input.kind,
+    );
     final List<_ComputedLine> computed = <_ComputedLine>[];
     int lineNo = 0;
     for (final DocumentLineInput line in input.lines) {
       lineNo++;
-      final Decimal qty = Decimal.tryParse(line.quantity.trim()) ?? Decimal.zero;
+      final Decimal qty =
+          Decimal.tryParse(line.quantity.trim()) ?? Decimal.zero;
       if (qty <= Decimal.zero) {
         throw ValidationFailure('Line $lineNo quantity must be positive');
       }
       if (line.unitPrice.isNegative) {
         throw ValidationFailure('Line $lineNo unit price cannot be negative');
       }
-      final Decimal discount = Decimal.tryParse(line.discountPercent.trim()) ?? Decimal.zero;
+      final Decimal discount =
+          Decimal.tryParse(line.discountPercent.trim()) ?? Decimal.zero;
       if (discount < Decimal.zero || discount > Decimal.fromInt(100)) {
-        throw ValidationFailure('Line $lineNo discount must be between 0 and 100');
+        throw ValidationFailure(
+          'Line $lineNo discount must be between 0 and 100',
+        );
       }
       final Money gross = line.unitPrice * qty;
       final Money net = Money.fromDecimal(
-        gross.amount * (Decimal.one - divideDecimal(discount, Decimal.fromInt(100), scale: 8)),
+        gross.amount *
+            (Decimal.one -
+                divideDecimal(discount, Decimal.fromInt(100), scale: 8)),
         input.currency,
       );
       final TaxRate? taxRate = line.taxRateId == null
@@ -206,10 +221,13 @@ class DocumentService {
     if (input.kind.affectsLedger && input.warehouseId != null) {
       for (final _ComputedLine line in computed) {
         final Product? product = line.product;
-        if (product == null || !product.trackInventory || product.type == ProductType.service) {
+        if (product == null ||
+            !product.trackInventory ||
+            product.type == ProductType.service) {
           continue;
         }
-        final bool inflow = input.kind == DocumentKind.purchaseBill ||
+        final bool inflow =
+            input.kind == DocumentKind.purchaseBill ||
             input.kind == DocumentKind.creditNote;
         final Money unitCost = inflow
             ? (line.net.dividedBy(line.quantity))
@@ -239,21 +257,32 @@ class DocumentService {
           referenceType: 'document',
           referenceId: docId,
         );
-        inventoryCostByLine['${line.lineNo}'] = inflow ? (unitCost * line.quantity) : stock.costOfGoodsSold;
+        inventoryCostByLine['${line.lineNo}'] = inflow
+            ? (unitCost * line.quantity)
+            : stock.costOfGoodsSold;
       }
     }
 
     String? journalId;
     if (input.kind.affectsLedger) {
-      final String ar = _acc(org.id, StandardChartOfAccounts.accountsReceivable);
+      final String ar = _acc(
+        org.id,
+        StandardChartOfAccounts.accountsReceivable,
+      );
       final String ap = _acc(org.id, StandardChartOfAccounts.accountsPayable);
       final String outputTax = _acc(org.id, StandardChartOfAccounts.outputTax);
       final String inputTax = _acc(org.id, StandardChartOfAccounts.inputTax);
       final String revenue = _acc(org.id, StandardChartOfAccounts.salesRevenue);
-      final String salesReturns = _acc(org.id, StandardChartOfAccounts.salesReturns);
+      final String salesReturns = _acc(
+        org.id,
+        StandardChartOfAccounts.salesReturns,
+      );
       final String inventory = _acc(org.id, StandardChartOfAccounts.inventory);
       final String cogs = _acc(org.id, StandardChartOfAccounts.cogs);
-      final String expense = _acc(org.id, StandardChartOfAccounts.generalExpense);
+      final String expense = _acc(
+        org.id,
+        StandardChartOfAccounts.generalExpense,
+      );
 
       final List<JournalLine> journalLines = <JournalLine>[];
       switch (input.kind) {
@@ -268,11 +297,29 @@ class DocumentService {
               input.currency,
             );
           }
-          _addIfPositive(journalLines, outputTax, taxAmount, false, input.currency);
+          _addIfPositive(
+            journalLines,
+            outputTax,
+            taxAmount,
+            false,
+            input.currency,
+          );
           break;
         case DocumentKind.creditNote:
-          _addIfPositive(journalLines, salesReturns, subtotal, true, input.currency);
-          _addIfPositive(journalLines, outputTax, taxAmount, true, input.currency);
+          _addIfPositive(
+            journalLines,
+            salesReturns,
+            subtotal,
+            true,
+            input.currency,
+          );
+          _addIfPositive(
+            journalLines,
+            outputTax,
+            taxAmount,
+            true,
+            input.currency,
+          );
           _addIfPositive(journalLines, ar, total, false, input.currency);
           break;
         case DocumentKind.purchaseBill:
@@ -285,14 +332,27 @@ class DocumentService {
               input.currency,
             );
           }
-          _addIfPositive(journalLines, inputTax, taxAmount, true, input.currency);
+          _addIfPositive(
+            journalLines,
+            inputTax,
+            taxAmount,
+            true,
+            input.currency,
+          );
           _addIfPositive(journalLines, ap, total, false, input.currency);
           break;
         case DocumentKind.debitNote:
           _addIfPositive(journalLines, ap, total, true, input.currency);
-          _addIfPositive(journalLines, inputTax, taxAmount, false, input.currency);
+          _addIfPositive(
+            journalLines,
+            inputTax,
+            taxAmount,
+            false,
+            input.currency,
+          );
           for (final _ComputedLine line in computed) {
-            final Money cost = inventoryCostByLine['${line.lineNo}'] ?? line.net;
+            final Money cost =
+                inventoryCostByLine['${line.lineNo}'] ?? line.net;
             _addIfPositive(
               journalLines,
               _purchaseAccount(line, inventory, expense),
@@ -333,7 +393,8 @@ class DocumentService {
       journalId = journal.id;
 
       // COGS / inventory-return journal for sales documents with stock.
-      if (input.kind == DocumentKind.salesInvoice || input.kind == DocumentKind.creditNote) {
+      if (input.kind == DocumentKind.salesInvoice ||
+          input.kind == DocumentKind.creditNote) {
         Money totalCost = Money.zero(input.currency);
         for (final Money cost in inventoryCostByLine.values) {
           totalCost += cost;
@@ -344,7 +405,8 @@ class DocumentService {
             JournalDraft(
               organizationId: org.id,
               date: input.date,
-              description: '${isSale ? 'COGS' : 'Sales return inventory'} ${number}',
+              description:
+                  '${isSale ? 'COGS' : 'Sales return inventory'} ${number}',
               lines: <JournalLine>[
                 if (isSale)
                   JournalDraftBuilder.debit(cogs, totalCost)
@@ -369,7 +431,10 @@ class DocumentService {
       }
     }
 
-    await tx.insert('documents', <String, Object?>{...document.toMap(), 'journal_entry_id': journalId});
+    await tx.insert('documents', <String, Object?>{
+      ...document.toMap(),
+      'journal_entry_id': journalId,
+    });
     for (final _ComputedLine line in computed) {
       await tx.insert('document_lines', <String, Object?>{
         'id': _ids.newId(),
@@ -390,7 +455,9 @@ class DocumentService {
       tx,
       entityType: 'documents',
       entityId: docId,
-      idempotencyKey: input.idempotencyKey.isNotEmpty ? input.idempotencyKey : 'document:$docId',
+      idempotencyKey: input.idempotencyKey.isNotEmpty
+          ? input.idempotencyKey
+          : 'document:$docId',
       operation: 'upsert',
       payload: {...document.toMap(), 'journal_entry_id': journalId},
     );
@@ -452,9 +519,15 @@ class DocumentService {
     return result;
   }
 
-  String _purchaseAccount(_ComputedLine line, String inventory, String expense) {
+  String _purchaseAccount(
+    _ComputedLine line,
+    String inventory,
+    String expense,
+  ) {
     final Product? product = line.product;
-    if (product != null && product.trackInventory && product.type == ProductType.goods) {
+    if (product != null &&
+        product.trackInventory &&
+        product.type == ProductType.goods) {
       return inventory;
     }
     return line.input.accountId ?? expense;
@@ -476,18 +549,23 @@ class DocumentService {
   }
 
   static String _label(DocumentKind kind) => switch (kind) {
-        DocumentKind.salesInvoice => 'Sales Invoice',
-        DocumentKind.quotation => 'Quotation',
-        DocumentKind.salesOrder => 'Sales Order',
-        DocumentKind.creditNote => 'Credit Note',
-        DocumentKind.purchaseBill => 'Purchase Bill',
-        DocumentKind.purchaseOrder => 'Purchase Order',
-        DocumentKind.debitNote => 'Debit Note',
-      };
+    DocumentKind.salesInvoice => 'Sales Invoice',
+    DocumentKind.quotation => 'Quotation',
+    DocumentKind.salesOrder => 'Sales Order',
+    DocumentKind.creditNote => 'Credit Note',
+    DocumentKind.purchaseBill => 'Purchase Bill',
+    DocumentKind.purchaseOrder => 'Purchase Order',
+    DocumentKind.debitNote => 'Debit Note',
+  };
 
-  static String _acc(String orgId, String code) => StandardChartOfAccounts.idFor(orgId, code);
+  static String _acc(String orgId, String code) =>
+      StandardChartOfAccounts.idFor(orgId, code);
 
-  Future<String> _nextNumber(StorageExecutor tx, String orgId, DocumentKind kind) async {
+  Future<String> _nextNumber(
+    StorageExecutor tx,
+    String orgId,
+    DocumentKind kind,
+  ) async {
     final List<Map<String, Object?>> rows = await tx.query(
       'documents',
       where: 'organization_id = ? AND kind = ?',
@@ -507,7 +585,9 @@ class DocumentService {
     int next = 1;
     if (rows.isNotEmpty) {
       final String last = rows.first['number'] as String;
-      final int? parsed = int.tryParse(last.replaceFirst(RegExp(r'^[A-Z]+-'), ''));
+      final int? parsed = int.tryParse(
+        last.replaceFirst(RegExp(r'^[A-Z]+-'), ''),
+      );
       if (parsed != null) next = parsed + 1;
     }
     return '$prefix-${next.toString().padLeft(6, '0')}';

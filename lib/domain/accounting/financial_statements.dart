@@ -39,14 +39,14 @@ class TrialBalance {
   final String currency;
 
   Money get totalDebit => rows.fold<Money>(
-        Money.zero(currency),
-        (Money sum, TrialBalanceRow r) => sum + r.debit,
-      );
+    Money.zero(currency),
+    (Money sum, TrialBalanceRow r) => sum + r.debit,
+  );
 
   Money get totalCredit => rows.fold<Money>(
-        Money.zero(currency),
-        (Money sum, TrialBalanceRow r) => sum + r.credit,
-      );
+    Money.zero(currency),
+    (Money sum, TrialBalanceRow r) => sum + r.credit,
+  );
 
   bool get isBalanced => totalDebit == totalCredit;
 }
@@ -65,9 +65,9 @@ class IncomeStatement {
   final String currency;
 
   Money total(List<TrialBalanceRow> rows) => rows.fold<Money>(
-        Money.zero(currency),
-        (Money sum, TrialBalanceRow r) => sum + r.net,
-      );
+    Money.zero(currency),
+    (Money sum, TrialBalanceRow r) => sum + r.net,
+  );
 
   Money get totalRevenue => total(revenue);
   Money get totalCostOfSales => total(costOfSales);
@@ -92,9 +92,9 @@ class BalanceSheet {
   final String currency;
 
   Money total(List<TrialBalanceRow> rows) => rows.fold<Money>(
-        Money.zero(currency),
-        (Money sum, TrialBalanceRow r) => sum + r.net,
-      );
+    Money.zero(currency),
+    (Money sum, TrialBalanceRow r) => sum + r.net,
+  );
 
   Money get totalAssets => total(assets);
   Money get totalLiabilities => total(liabilities);
@@ -165,7 +165,10 @@ class FinancialRatios {
 class FinancialStatementService {
   const FinancialStatementService();
 
-  Future<List<Account>> accounts(StorageExecutor tx, String organizationId) async {
+  Future<List<Account>> accounts(
+    StorageExecutor tx,
+    String organizationId,
+  ) async {
     final List<Map<String, Object?>> rows = await tx.query(
       'accounts',
       where: 'organization_id = ?',
@@ -203,7 +206,8 @@ class FinancialStatementService {
       clauses.add('l.account_id = ?');
       args.add(filter.accountId);
     }
-    final String query = '''
+    final String query =
+        '''
       SELECT j.id AS journal_id, j.number AS journal_number, j.date AS journal_date,
              j.description AS journal_description, j.branch_id AS journal_branch_id,
              l.account_id AS line_account_id, l.debit_base AS line_debit_base,
@@ -213,18 +217,20 @@ class FinancialStatementService {
       ORDER BY j.date ASC, j.number ASC, l.line_no ASC
     ''';
     final List<Map<String, Object?>> rows = await tx.rawQuery(query, args);
-    return rows.map((Map<String, Object?> r) {
-      return PostedLine(
-        journalId: r['journal_id'] as String,
-        journalNumber: r['journal_number'] as String,
-        date: DateTime.parse(r['journal_date'] as String),
-        description: (r['journal_description'] as String?) ?? '',
-        branchId: r['journal_branch_id'] as String?,
-        accountId: r['line_account_id'] as String,
-        debit: moneyFromMap(r, 'line_debit_base', filter.currency),
-        credit: moneyFromMap(r, 'line_credit_base', filter.currency),
-      );
-    }).toList(growable: false);
+    return rows
+        .map((Map<String, Object?> r) {
+          return PostedLine(
+            journalId: r['journal_id'] as String,
+            journalNumber: r['journal_number'] as String,
+            date: DateTime.parse(r['journal_date'] as String),
+            description: (r['journal_description'] as String?) ?? '',
+            branchId: r['journal_branch_id'] as String?,
+            accountId: r['line_account_id'] as String,
+            debit: moneyFromMap(r, 'line_debit_base', filter.currency),
+            credit: moneyFromMap(r, 'line_credit_base', filter.currency),
+          );
+        })
+        .toList(growable: false);
   }
 
   Future<TrialBalance> trialBalance(
@@ -236,7 +242,11 @@ class FinancialStatementService {
     final Map<String, Account> byId = <String, Account>{
       for (final Account a in allAccounts) a.id: a,
     };
-    final List<PostedLine> lines = await postedLines(tx, filter, organizationId);
+    final List<PostedLine> lines = await postedLines(
+      tx,
+      filter,
+      organizationId,
+    );
     final Map<String, Money> debit = <String, Money>{};
     final Map<String, Money> credit = <String, Money>{};
     Money zero() => Money.zero(filter.currency);
@@ -249,11 +259,19 @@ class FinancialStatementService {
             ? opening
             : Money.fromDecimal(opening.amount, filter.currency);
         if (a.type.isDebitNormal) {
-          debit[a.id] = converted >= Money.zero(filter.currency) ? converted : zero();
-          credit[a.id] = converted < Money.zero(filter.currency) ? -converted : zero();
+          debit[a.id] = converted >= Money.zero(filter.currency)
+              ? converted
+              : zero();
+          credit[a.id] = converted < Money.zero(filter.currency)
+              ? -converted
+              : zero();
         } else {
-          credit[a.id] = converted >= Money.zero(filter.currency) ? converted : zero();
-          debit[a.id] = converted < Money.zero(filter.currency) ? -converted : zero();
+          credit[a.id] = converted >= Money.zero(filter.currency)
+              ? converted
+              : zero();
+          debit[a.id] = converted < Money.zero(filter.currency)
+              ? -converted
+              : zero();
         }
       }
     }
@@ -309,11 +327,21 @@ class FinancialStatementService {
       currency: asOf.currency,
     );
     final TrialBalance tb = await trialBalance(tx, organizationId, cumulative);
-    final IncomeStatement income = await incomeStatement(tx, organizationId, cumulative);
+    final IncomeStatement income = await incomeStatement(
+      tx,
+      organizationId,
+      cumulative,
+    );
     return BalanceSheet(
-      assets: tb.rows.where((TrialBalanceRow r) => r.account.type == AccountType.asset).toList(),
-      liabilities: tb.rows.where((TrialBalanceRow r) => r.account.type == AccountType.liability).toList(),
-      equity: tb.rows.where((TrialBalanceRow r) => r.account.type == AccountType.equity).toList(),
+      assets: tb.rows
+          .where((TrialBalanceRow r) => r.account.type == AccountType.asset)
+          .toList(),
+      liabilities: tb.rows
+          .where((TrialBalanceRow r) => r.account.type == AccountType.liability)
+          .toList(),
+      equity: tb.rows
+          .where((TrialBalanceRow r) => r.account.type == AccountType.equity)
+          .toList(),
       currentPeriodNetIncome: income.netIncome,
       currency: asOf.currency,
     );
@@ -329,20 +357,26 @@ class FinancialStatementService {
       where: 'organization_id = ?',
       whereArgs: <Object?>[organizationId],
     );
-    final Set<String> cashAccountIds =
-        cashRows.map((Map<String, Object?> r) => r['account_id'] as String).toSet();
+    final Set<String> cashAccountIds = cashRows
+        .map((Map<String, Object?> r) => r['account_id'] as String)
+        .toSet();
     final List<Account> allAccounts = await accounts(tx, organizationId);
     final Map<String, Account> byId = <String, Account>{
       for (final Account a in allAccounts) a.id: a,
     };
-    final List<PostedLine> lines = await postedLines(tx, filter, organizationId);
+    final List<PostedLine> lines = await postedLines(
+      tx,
+      filter,
+      organizationId,
+    );
     final Map<String, Money> totals = <String, Money>{
       'operating': Money.zero(filter.currency),
       'investing': Money.zero(filter.currency),
       'financing': Money.zero(filter.currency),
     };
     // Group lines by journal so each cash line is classified by its counter-line.
-    final Map<String, List<PostedLine>> byJournal = <String, List<PostedLine>>{};
+    final Map<String, List<PostedLine>> byJournal =
+        <String, List<PostedLine>>{};
     for (final PostedLine line in lines) {
       byJournal.putIfAbsent(line.journalId, () => <PostedLine>[]).add(line);
     }
@@ -379,7 +413,11 @@ class FinancialStatementService {
       final List<PostedLine> prior = await postedLines(
         tx,
         organizationId,
-        ReportFilter(toDate: filter.fromDate!.subtract(const Duration(days: 1)), branchId: filter.branchId, currency: filter.currency),
+        ReportFilter(
+          toDate: filter.fromDate!.subtract(const Duration(days: 1)),
+          branchId: filter.branchId,
+          currency: filter.currency,
+        ),
       );
       for (final PostedLine line in prior) {
         if (cashAccountIds.contains(line.accountId)) {
@@ -455,14 +493,22 @@ class FinancialStatementService {
     final Map<String, Money> byMonth = <String, Money>{};
     for (final PostedLine line in lines) {
       if (!ids.contains(line.accountId)) continue;
-      final String key = '${line.date.year}-${line.date.month.toString().padLeft(2, '0')}';
-      byMonth[key] = (byMonth[key] ?? Money.zero(currency)) + (line.credit - line.debit);
+      final String key =
+          '${line.date.year}-${line.date.month.toString().padLeft(2, '0')}';
+      byMonth[key] =
+          (byMonth[key] ?? Money.zero(currency)) + (line.credit - line.debit);
     }
     final List<MonthlyAmount> result = <MonthlyAmount>[];
     for (int offset = months - 1; offset >= 0; offset--) {
       final DateTime month = DateTime(ending.year, ending.month - offset, 1);
-      final String key = '${month.year}-${month.month.toString().padLeft(2, '0')}';
-      result.add(MonthlyAmount(month: month, amount: byMonth[key] ?? Money.zero(currency)));
+      final String key =
+          '${month.year}-${month.month.toString().padLeft(2, '0')}';
+      result.add(
+        MonthlyAmount(
+          month: month,
+          amount: byMonth[key] ?? Money.zero(currency),
+        ),
+      );
     }
     return result;
   }
@@ -473,7 +519,11 @@ class FinancialStatementService {
     ReportFilter filter,
   ) async {
     final BalanceSheet bs = await balanceSheet(tx, organizationId, filter);
-    final IncomeStatement income = await incomeStatement(tx, organizationId, filter);
+    final IncomeStatement income = await incomeStatement(
+      tx,
+      organizationId,
+      filter,
+    );
     final Money currentAssets = bs.assets.fold<Money>(
       Money.zero(filter.currency),
       (Money sum, TrialBalanceRow r) =>
@@ -506,20 +556,29 @@ class FinancialStatementService {
 
   String _percent(Money numerator, Money denominator) {
     if (denominator.isZero) return '—';
-    return ((numerator.amount / denominator.amount) * Decimal.fromInt(100)).toStringAsFixed(2);
+    return ((numerator.amount / denominator.amount) * Decimal.fromInt(100))
+        .toStringAsFixed(2);
   }
 
   String _classify(Account counter) {
     if (counter.type.isIncomeStatement) return 'operating';
     return switch (counter.subType) {
-      'receivable' || 'payable' || 'tax' || 'inventory' || 'current' => 'operating',
+      'receivable' ||
+      'payable' ||
+      'tax' ||
+      'inventory' ||
+      'current' => 'operating',
       'fixed_asset' || 'contra_asset' => 'investing',
       'capital' || 'retained' || 'payroll' => 'financing',
       _ => counter.type == AccountType.asset ? 'investing' : 'financing',
     };
   }
 
-  Future<Account?> _account(StorageExecutor tx, String organizationId, String id) async {
+  Future<Account?> _account(
+    StorageExecutor tx,
+    String organizationId,
+    String id,
+  ) async {
     final List<Map<String, Object?>> rows = await tx.query(
       'accounts',
       where: 'organization_id = ? AND id = ?',
@@ -529,7 +588,8 @@ class FinancialStatementService {
     return rows.isEmpty ? null : Account.fromMap(rows.first);
   }
 
-  static String _dateText(DateTime date) => date.toIso8601String().substring(0, 10);
+  static String _dateText(DateTime date) =>
+      date.toIso8601String().substring(0, 10);
 }
 
 class MonthlyAmount {

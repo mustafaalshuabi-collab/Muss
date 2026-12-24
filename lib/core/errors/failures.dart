@@ -57,14 +57,14 @@ sealed class Result<T> {
   bool get isErr => this is Err<T>;
 
   T get value => switch (this) {
-        Ok<T>(:final T value) => value,
-        Err<T>() => throw StateError('Tried to read value of an Err result'),
-      };
+    Ok<T>(:final T value) => value,
+    Err<T>() => throw StateError('Tried to read value of an Err result'),
+  };
 
   Failure get failure => switch (this) {
-        Ok<T>() => throw StateError('Tried to read failure of an Ok result'),
-        Err<T>(:final Failure failure) => failure,
-      };
+    Ok<T>() => throw StateError('Tried to read failure of an Ok result'),
+    Err<T>(:final Failure failure) => failure,
+  };
 
   R fold<R>(R Function(T value) onOk, R Function(Failure failure) onErr) =>
       switch (this) {

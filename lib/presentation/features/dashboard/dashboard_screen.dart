@@ -69,17 +69,27 @@ final dashboardDataProvider = FutureProvider<DashboardData>((ref) async {
   final String currency = org.functionalCurrency;
   final Money zero = Money.zero(currency);
   final ReportFilter filter = ReportFilter(currency: currency);
-  final TrialBalance tb = await statements.trialBalance(storage, org.id, filter);
-  final IncomeStatement income = await statements.incomeStatement(storage, org.id, filter);
-  final BalanceSheet balance = await statements.balanceSheet(storage, org.id, filter);
+  final TrialBalance tb = await statements.trialBalance(
+    storage,
+    org.id,
+    filter,
+  );
+  final IncomeStatement income = await statements.incomeStatement(
+    storage,
+    org.id,
+    filter,
+  );
+  final BalanceSheet balance = await statements.balanceSheet(
+    storage,
+    org.id,
+    filter,
+  );
 
   Money sumByAccount(String code, {bool debitNormal = true}) {
     final String id = StandardChartOfAccounts.idFor(org.id, code);
     for (final TrialBalanceRow row in tb.rows) {
       if (row.account.id == id) {
-        return debitNormal
-            ? row.debit - row.credit
-            : row.credit - row.debit;
+        return debitNormal ? row.debit - row.credit : row.credit - row.debit;
       }
     }
     return zero;
@@ -102,7 +112,8 @@ final dashboardDataProvider = FutureProvider<DashboardData>((ref) async {
   );
   Money inventoryValue = zero;
   for (final Map<String, Object?> stock in stockRows) {
-    final Decimal qty = Decimal.tryParse((stock['quantity'] as String?) ?? '0') ?? Decimal.zero;
+    final Decimal qty =
+        Decimal.tryParse((stock['quantity'] as String?) ?? '0') ?? Decimal.zero;
     inventoryValue += moneyFromMap(stock, 'average_cost', currency) * qty;
   }
 
@@ -114,7 +125,11 @@ final dashboardDataProvider = FutureProvider<DashboardData>((ref) async {
   final List<Map<String, Object?>> docRows = await storage.query(
     'documents',
     where: 'organization_id = ? AND status IN (?, ?)',
-    whereArgs: <Object?>[org.id, DocumentStatus.draft.name, DocumentStatus.confirmed.name],
+    whereArgs: <Object?>[
+      org.id,
+      DocumentStatus.draft.name,
+      DocumentStatus.confirmed.name,
+    ],
   );
 
   // Monthly revenue from posted journal lines belonging to revenue accounts.
@@ -122,19 +137,18 @@ final dashboardDataProvider = FutureProvider<DashboardData>((ref) async {
       .where((TrialBalanceRow r) => r.account.type == AccountType.revenue)
       .map((TrialBalanceRow r) => r.account.id)
       .toList();
-  final List<Money> monthly = <Money>[
-    for (int i = 0; i < 6; i++) zero,
-  ];
+  final List<Money> monthly = <Money>[for (int i = 0; i < 6; i++) zero];
   if (revenueIds.isNotEmpty) {
     final DateTime now = DateTime.now();
-    final List<_MonthlyAmount> projected = await statements.monthlyRevenueByAccount(
-      storage,
-      org.id,
-      revenueIds,
-      currency,
-      months: 6,
-      ending: DateTime(now.year, now.month + 1, 0),
-    );
+    final List<_MonthlyAmount> projected = await statements
+        .monthlyRevenueByAccount(
+          storage,
+          org.id,
+          revenueIds,
+          currency,
+          months: 6,
+          ending: DateTime(now.year, now.month + 1, 0),
+        );
     for (int i = 0; i < projected.length && i < monthly.length; i++) {
       monthly[i] = projected[i].amount;
     }
@@ -148,7 +162,10 @@ final dashboardDataProvider = FutureProvider<DashboardData>((ref) async {
     totalAssets: balance.totalAssets,
     cashBalance: cashBalance,
     receivables: sumByAccount(StandardChartOfAccounts.accountsReceivable),
-    payables: sumByAccount(StandardChartOfAccounts.accountsPayable, debitNormal: false),
+    payables: sumByAccount(
+      StandardChartOfAccounts.accountsPayable,
+      debitNormal: false,
+    ),
     inventoryValue: inventoryValue,
     postedJournals: journalRows.length,
     openDocuments: docRows.length,
@@ -163,7 +180,10 @@ class DashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings s = AppLocalizations.of(context);
-    final String locale = AppLocalizations.isArabic(Localizations.localeOf(context)) ? 'ar' : 'en';
+    final String locale =
+        AppLocalizations.isArabic(Localizations.localeOf(context))
+        ? 'ar'
+        : 'en';
     final AsyncValue<DashboardData> data = ref.watch(dashboardDataProvider);
     return AsyncView<DashboardData>(
       value: data,
@@ -203,10 +223,20 @@ class DashboardScreen extends ConsumerWidget {
               spacing: 12,
               runSpacing: 12,
               children: <Widget>[
-                _chip(Icons.storefront_outlined, d.organization!.name, s.organization),
-                _chip(Icons.payments_outlined, d.organization!.functionalCurrency, s.currency),
                 _chip(
-                  d.balanced ? Icons.check_circle_outline : Icons.warning_amber_outlined,
+                  Icons.storefront_outlined,
+                  d.organization!.name,
+                  s.organization,
+                ),
+                _chip(
+                  Icons.payments_outlined,
+                  d.organization!.functionalCurrency,
+                  s.currency,
+                ),
+                _chip(
+                  d.balanced
+                      ? Icons.check_circle_outline
+                      : Icons.warning_amber_outlined,
                   d.balanced ? s.balanced : s.unbalanced,
                   s.trialBalance,
                   color: d.balanced ? AppColors.success : AppColors.danger,
@@ -228,7 +258,9 @@ class DashboardScreen extends ConsumerWidget {
                   label: s.netIncome,
                   value: d.netIncome.format(locale: locale),
                   icon: Icons.account_balance_outlined,
-                  color: d.netIncome.isNegative ? AppColors.danger : AppColors.success,
+                  color: d.netIncome.isNegative
+                      ? AppColors.danger
+                      : AppColors.success,
                 ),
                 MetricCard(
                   label: s.cashBalance,
@@ -284,8 +316,16 @@ class DashboardScreen extends ConsumerWidget {
                 title: s.incomeStatement,
                 child: Column(
                   children: <Widget>[
-                    _SummaryRow(label: s.totalRevenue, amount: d.revenue, locale: locale),
-                    _SummaryRow(label: s.totalExpenses, amount: d.expenses, locale: locale),
+                    _SummaryRow(
+                      label: s.totalRevenue,
+                      amount: d.revenue,
+                      locale: locale,
+                    ),
+                    _SummaryRow(
+                      label: s.totalExpenses,
+                      amount: d.expenses,
+                      locale: locale,
+                    ),
                     const Divider(),
                     _SummaryRow(
                       label: s.netIncome,
@@ -303,11 +343,18 @@ class DashboardScreen extends ConsumerWidget {
     );
   }
 
-  static Widget _chip(IconData icon, String label, String caption, {Color? color}) {
+  static Widget _chip(
+    IconData icon,
+    String label,
+    String caption, {
+    Color? color,
+  }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: color == null ? Colors.white.withValues(alpha: 0.9) : color.withValues(alpha: 0.12),
+        color: color == null
+            ? Colors.white.withValues(alpha: 0.9)
+            : color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -315,55 +362,71 @@ class DashboardScreen extends ConsumerWidget {
         children: <Widget>[
           Icon(icon, size: 17, color: color ?? AppColors.navyLight),
           const SizedBox(width: 7),
-          Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+          Text(
+            label,
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+          ),
           const SizedBox(width: 6),
-          Text(caption, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+          Text(
+            caption,
+            style: const TextStyle(fontSize: 11, color: Colors.grey),
+          ),
         ],
       ),
     );
   }
 
-  static Future<void> _showCreateOrganization(BuildContext context, WidgetRef ref) async {
+  static Future<void> _showCreateOrganization(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
     final AppStrings s = AppLocalizations.of(context);
     final TextEditingController nameController = TextEditingController();
-    final TextEditingController emailController = TextEditingController(text: 'admin@muss.local');
+    final TextEditingController emailController = TextEditingController(
+      text: 'admin@muss.local',
+    );
     final int year = DateTime.now().year;
-    final bool created = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(s.createOrganization),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            TextField(
-              controller: nameController,
-              decoration: InputDecoration(labelText: s.name),
-              autofocus: true,
+    final bool created =
+        await showDialog<bool>(
+          context: context,
+          builder: (BuildContext dialogContext) => AlertDialog(
+            title: Text(s.createOrganization),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                TextField(
+                  controller: nameController,
+                  decoration: InputDecoration(labelText: s.name),
+                  autofocus: true,
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: emailController,
+                  decoration: InputDecoration(labelText: s.currentUser),
+                  keyboardType: TextInputType.emailAddress,
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: emailController,
-              decoration: InputDecoration(labelText: s.currentUser),
-              keyboardType: TextInputType.emailAddress,
-            ),
-          ],
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(s.cancel),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(s.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: Text(s.create),
+              ),
+            ],
           ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(s.create),
-          ),
-        ],
-      ),
-    ) ?? false;
-    if (!created || !context.mounted || nameController.text.trim().isEmpty) return;
+        ) ??
+        false;
+    if (!created || !context.mounted || nameController.text.trim().isEmpty)
+      return;
     try {
       final Storage storage = await ref.read(storageProvider.future);
-      await ref.read(setupServiceProvider).createOrganization(
+      await ref
+          .read(setupServiceProvider)
+          .createOrganization(
             storage,
             name: nameController.text.trim(),
             baseCurrency: 'SAR',
@@ -394,7 +457,8 @@ class _SummaryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextStyle? style = bold
-        ? Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)
+        ? Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.w700)
         : Theme.of(context).textTheme.bodyMedium;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -417,7 +481,8 @@ class _RevenueChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final double maxY = values.fold<double>(
       1,
-      (double prev, Money m) => prev < m.amount.toDouble() ? m.amount.toDouble() : prev,
+      (double prev, Money m) =>
+          prev < m.amount.toDouble() ? m.amount.toDouble() : prev,
     );
     final Color color = Theme.of(context).colorScheme.primary;
     return BarChart(
@@ -426,9 +491,15 @@ class _RevenueChart extends StatelessWidget {
         borderData: FlBorderData(show: false),
         gridData: FlGridData(show: true, drawVerticalLine: false),
         titlesData: FlTitlesData(
-          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          topTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          rightTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          leftTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
         ),
         barGroups: <BarChartGroupData>[
           for (int i = 0; i < values.length; i++)
@@ -439,7 +510,9 @@ class _RevenueChart extends StatelessWidget {
                   toY: values[i].amount.toDouble(),
                   color: color,
                   width: 22,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(6),
+                  ),
                 ),
               ],
             ),

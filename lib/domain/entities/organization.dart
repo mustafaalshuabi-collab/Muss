@@ -26,34 +26,34 @@ class Organization {
   final DateTime? createdAt;
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'id': id,
-        'name': name,
-        'base_currency': baseCurrency,
-        'functional_currency': functionalCurrency,
-        'tax_id': taxId,
-        'default_inventory_valuation': defaultValuation.name,
-        'allow_negative_stock': allowNegativeStock ? 1 : 0,
-        'rounding_mode': roundingMode.name,
-        'created_at': (createdAt ?? DateTime.now()).toIso8601String(),
-      };
+    'id': id,
+    'name': name,
+    'base_currency': baseCurrency,
+    'functional_currency': functionalCurrency,
+    'tax_id': taxId,
+    'default_inventory_valuation': defaultValuation.name,
+    'allow_negative_stock': allowNegativeStock ? 1 : 0,
+    'rounding_mode': roundingMode.name,
+    'created_at': (createdAt ?? DateTime.now()).toIso8601String(),
+  };
 
   factory Organization.fromMap(Map<String, Object?> map) => Organization(
-        id: map['id'] as String,
-        name: map['name'] as String,
-        baseCurrency: (map['base_currency'] as String?) ?? 'SAR',
-        functionalCurrency: (map['functional_currency'] as String?) ?? 'SAR',
-        taxId: (map['tax_id'] as String?) ?? '',
-        defaultValuation: map['default_inventory_valuation'] == 'fifo'
-            ? InventoryValuationMethod.fifo
-            : InventoryValuationMethod.weightedAverage,
-        allowNegativeStock: (map['allow_negative_stock'] as int?) == 1,
-        roundingMode: map['rounding_mode'] == 'halfEven'
-            ? RoundingMode.halfEven
-            : RoundingMode.halfUp,
-        createdAt: map['created_at'] == null
-            ? null
-            : DateTime.parse(map['created_at'] as String),
-      );
+    id: map['id'] as String,
+    name: map['name'] as String,
+    baseCurrency: (map['base_currency'] as String?) ?? 'SAR',
+    functionalCurrency: (map['functional_currency'] as String?) ?? 'SAR',
+    taxId: (map['tax_id'] as String?) ?? '',
+    defaultValuation: map['default_inventory_valuation'] == 'fifo'
+        ? InventoryValuationMethod.fifo
+        : InventoryValuationMethod.weightedAverage,
+    allowNegativeStock: (map['allow_negative_stock'] as int?) == 1,
+    roundingMode: map['rounding_mode'] == 'halfEven'
+        ? RoundingMode.halfEven
+        : RoundingMode.halfUp,
+    createdAt: map['created_at'] == null
+        ? null
+        : DateTime.parse(map['created_at'] as String),
+  );
 }
 
 class Branch {
@@ -72,20 +72,20 @@ class Branch {
   final bool isActive;
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'id': id,
-        'organization_id': organizationId,
-        'name': name,
-        'code': code,
-        'is_active': isActive ? 1 : 0,
-      };
+    'id': id,
+    'organization_id': organizationId,
+    'name': name,
+    'code': code,
+    'is_active': isActive ? 1 : 0,
+  };
 
   factory Branch.fromMap(Map<String, Object?> map) => Branch(
-        id: map['id'] as String,
-        organizationId: map['organization_id'] as String,
-        name: map['name'] as String,
-        code: (map['code'] as String?) ?? '',
-        isActive: (map['is_active'] as int?) != 0,
-      );
+    id: map['id'] as String,
+    organizationId: map['organization_id'] as String,
+    name: map['name'] as String,
+    code: (map['code'] as String?) ?? '',
+    isActive: (map['is_active'] as int?) != 0,
+  );
 }
 
 /// Granular permission identifiers. Format: `<resource>.<action>`.
@@ -224,14 +224,14 @@ enum AppRole {
   custom;
 
   Set<String> get defaultPermissions => switch (this) {
-        AppRole.admin => Permissions.admin,
-        AppRole.accountant => Permissions.accountant,
-        AppRole.cashier => Permissions.cashier,
-        AppRole.salesperson => Permissions.salesperson,
-        AppRole.inventoryManager => Permissions.inventoryManager,
-        AppRole.auditor => Permissions.auditor,
-        AppRole.custom => const <String>{},
-      };
+    AppRole.admin => Permissions.admin,
+    AppRole.accountant => Permissions.accountant,
+    AppRole.cashier => Permissions.cashier,
+    AppRole.salesperson => Permissions.salesperson,
+    AppRole.inventoryManager => Permissions.inventoryManager,
+    AppRole.auditor => Permissions.auditor,
+    AppRole.custom => const <String>{},
+  };
 }
 
 class AppUser {
@@ -253,36 +253,36 @@ class AppUser {
   final Set<String> customPermissions;
   final bool isActive;
 
-  Set<String> get permissions => role == AppRole.custom
-      ? customPermissions
-      : role.defaultPermissions;
+  Set<String> get permissions =>
+      role == AppRole.custom ? customPermissions : role.defaultPermissions;
 
   bool has(String permission) => isActive && permissions.contains(permission);
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'id': id,
-        'organization_id': organizationId,
-        'email': email,
-        'display_name': displayName,
-        'role': role.name,
-        'permissions_json': customPermissions.toList(),
-        'is_active': isActive ? 1 : 0,
-      };
+    'id': id,
+    'organization_id': organizationId,
+    'email': email,
+    'display_name': displayName,
+    'role': role.name,
+    'permissions_json': customPermissions.toList(),
+    'is_active': isActive ? 1 : 0,
+  };
 
   factory AppUser.fromMap(Map<String, Object?> map) => AppUser(
-        id: map['id'] as String,
-        organizationId: map['organization_id'] as String,
-        email: (map['email'] as String?) ?? '',
-        displayName: (map['display_name'] as String?) ?? '',
-        role: AppRole.values.firstWhere(
-          (AppRole r) => r.name == map['role'],
-          orElse: () => AppRole.custom,
-        ),
-        customPermissions: ((map['permissions_json'] as List<Object?>?) ?? const <Object?>[])
+    id: map['id'] as String,
+    organizationId: map['organization_id'] as String,
+    email: (map['email'] as String?) ?? '',
+    displayName: (map['display_name'] as String?) ?? '',
+    role: AppRole.values.firstWhere(
+      (AppRole r) => r.name == map['role'],
+      orElse: () => AppRole.custom,
+    ),
+    customPermissions:
+        ((map['permissions_json'] as List<Object?>?) ?? const <Object?>[])
             .map((Object? e) => e as String)
             .toSet(),
-        isActive: (map['is_active'] as int?) != 0,
-      );
+    isActive: (map['is_active'] as int?) != 0,
+  );
 }
 
 class AuditEvent {
@@ -309,16 +309,16 @@ class AuditEvent {
   final DateTime createdAt;
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'id': id,
-        'organization_id': organizationId,
-        'actor_user_id': actorUserId,
-        'action': action,
-        'entity_type': entityType,
-        'entity_id': entityId,
-        'before_json': beforeJson,
-        'after_json': afterJson,
-        'created_at': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'organization_id': organizationId,
+    'actor_user_id': actorUserId,
+    'action': action,
+    'entity_type': entityType,
+    'entity_id': entityId,
+    'before_json': beforeJson,
+    'after_json': afterJson,
+    'created_at': createdAt.toIso8601String(),
+  };
 }
 
 enum OutboxStatus { pending, syncing, synced, conflict, failed }
@@ -351,35 +351,35 @@ class OutboxEvent {
   final DateTime updatedAt;
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'event_id': eventId,
-        'idempotency_key': idempotencyKey,
-        'entity_type': entityType,
-        'entity_id': entityId,
-        'operation': operation,
-        'payload_json': payloadJson,
-        'status': status.name,
-        'attempts': attempts,
-        'last_error': lastError,
-        'created_at': createdAt.toIso8601String(),
-        'updated_at': updatedAt.toIso8601String(),
-      };
+    'event_id': eventId,
+    'idempotency_key': idempotencyKey,
+    'entity_type': entityType,
+    'entity_id': entityId,
+    'operation': operation,
+    'payload_json': payloadJson,
+    'status': status.name,
+    'attempts': attempts,
+    'last_error': lastError,
+    'created_at': createdAt.toIso8601String(),
+    'updated_at': updatedAt.toIso8601String(),
+  };
 
   factory OutboxEvent.fromMap(Map<String, Object?> map) => OutboxEvent(
-        eventId: map['event_id'] as String,
-        idempotencyKey: map['idempotency_key'] as String,
-        entityType: map['entity_type'] as String,
-        entityId: map['entity_id'] as String,
-        operation: map['operation'] as String,
-        payloadJson: (map['payload_json'] as String?) ?? '{}',
-        status: OutboxStatus.values.firstWhere(
-          (OutboxStatus s) => s.name == map['status'],
-          orElse: () => OutboxStatus.pending,
-        ),
-        attempts: (map['attempts'] as int?) ?? 0,
-        lastError: (map['last_error'] as String?) ?? '',
-        createdAt: DateTime.parse(map['created_at'] as String),
-        updatedAt: DateTime.parse(map['updated_at'] as String),
-      );
+    eventId: map['event_id'] as String,
+    idempotencyKey: map['idempotency_key'] as String,
+    entityType: map['entity_type'] as String,
+    entityId: map['entity_id'] as String,
+    operation: map['operation'] as String,
+    payloadJson: (map['payload_json'] as String?) ?? '{}',
+    status: OutboxStatus.values.firstWhere(
+      (OutboxStatus s) => s.name == map['status'],
+      orElse: () => OutboxStatus.pending,
+    ),
+    attempts: (map['attempts'] as int?) ?? 0,
+    lastError: (map['last_error'] as String?) ?? '',
+    createdAt: DateTime.parse(map['created_at'] as String),
+    updatedAt: DateTime.parse(map['updated_at'] as String),
+  );
 }
 
 class ExchangeRate {

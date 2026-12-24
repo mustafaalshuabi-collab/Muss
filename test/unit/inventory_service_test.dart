@@ -23,35 +23,49 @@ void main() {
     inventory = InventoryService(testIds);
   });
 
-  Future<StockResult> move(Decimal qty, Money unitCost, StockMovementType type, {DateTime? date}) =>
-      inventory.recordMovement(
-        storage,
-        organization: org,
-        warehouseId: warehouseId,
-        productId: productId,
-        quantity: qty,
-        unitCost: unitCost,
-        type: type,
-        date: date ?? DateTime(2026, 3, 10),
-      );
+  Future<StockResult> move(
+    Decimal qty,
+    Money unitCost,
+    StockMovementType type, {
+    DateTime? date,
+  }) => inventory.recordMovement(
+    storage,
+    organization: org,
+    warehouseId: warehouseId,
+    productId: productId,
+    quantity: qty,
+    unitCost: unitCost,
+    type: type,
+    date: date ?? DateTime(2026, 3, 10),
+  );
 
   group('InventoryService', () {
-    test('weighted average cost recalculates on inflows and computes COGS', () async {
-      await move(dec('10'), money('10.00'), StockMovementType.opening);
-      await move(dec('10'), money('20.00'), StockMovementType.purchase);
-      expect(await inventory.averageCost(
-        storage,
-        organizationId: org.id,
-        warehouseId: warehouseId,
-        productId: productId,
-        currency: 'SAR',
-      ), money('15.00'));
+    test(
+      'weighted average cost recalculates on inflows and computes COGS',
+      () async {
+        await move(dec('10'), money('10.00'), StockMovementType.opening);
+        await move(dec('10'), money('20.00'), StockMovementType.purchase);
+        expect(
+          await inventory.averageCost(
+            storage,
+            organizationId: org.id,
+            warehouseId: warehouseId,
+            productId: productId,
+            currency: 'SAR',
+          ),
+          money('15.00'),
+        );
 
-      final StockResult sale = await move(dec('4'), Money.zero('SAR'), StockMovementType.sale);
-      expect(sale.costOfGoodsSold, money('60.00'));
-      expect(sale.quantityOnHand, dec('16'));
-      expect(sale.valuation, money('240.00'));
-    });
+        final StockResult sale = await move(
+          dec('4'),
+          Money.zero('SAR'),
+          StockMovementType.sale,
+        );
+        expect(sale.costOfGoodsSold, money('60.00'));
+        expect(sale.quantityOnHand, dec('16'));
+        expect(sale.valuation, money('240.00'));
+      },
+    );
 
     test('FIFO consumes oldest lots first', () async {
       final Organization fifoOrg = Organization(

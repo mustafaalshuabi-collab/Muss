@@ -29,10 +29,10 @@ class AuthService {
     required String anonKey,
     http.Client? httpClient,
     FlutterSecureStorage? secureStorage,
-  })  : _baseUrl = baseUrl.replaceAll(RegExp(r'/+$'), ''),
-        _anonKey = anonKey,
-        _client = httpClient ?? http.Client(),
-        _storage = secureStorage ?? const FlutterSecureStorage();
+  }) : _baseUrl = baseUrl.replaceAll(RegExp(r'/+$'), ''),
+       _anonKey = anonKey,
+       _client = httpClient ?? http.Client(),
+       _storage = secureStorage ?? const FlutterSecureStorage();
 
   final String _baseUrl;
   final String _anonKey;
@@ -55,13 +55,21 @@ class AuthService {
         'Content-Type': 'application/json',
         'apikey': _anonKey,
       },
-      body: jsonEncode(<String, String>{'email': email.trim(), 'password': password}),
+      body: jsonEncode(<String, String>{
+        'email': email.trim(),
+        'password': password,
+      }),
     );
     if (response.statusCode != 200) {
-      throw BackendException('Sign-in failed (HTTP ${response.statusCode})', statusCode: response.statusCode);
+      throw BackendException(
+        'Sign-in failed (HTTP ${response.statusCode})',
+        statusCode: response.statusCode,
+      );
     }
-    final Map<String, Object?> body = jsonDecode(response.body) as Map<String, Object?>;
-    final Map<String, Object?> user = body['user'] as Map<String, Object?>? ?? <String, Object?>{};
+    final Map<String, Object?> body =
+        jsonDecode(response.body) as Map<String, Object?>;
+    final Map<String, Object?> user =
+        body['user'] as Map<String, Object?>? ?? <String, Object?>{};
     final AuthSession session = AuthSession(
       accessToken: body['access_token'] as String? ?? '',
       refreshToken: body['refresh_token'] as String? ?? '',

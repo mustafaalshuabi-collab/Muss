@@ -47,7 +47,10 @@ class AssetsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings s = AppLocalizations.of(context);
-    final String locale = AppLocalizations.isArabic(Localizations.localeOf(context)) ? 'ar' : 'en';
+    final String locale =
+        AppLocalizations.isArabic(Localizations.localeOf(context))
+        ? 'ar'
+        : 'en';
     final AsyncValue<AssetsOverview> overview = ref.watch(_assetsProvider);
     return AsyncView<AssetsOverview>(
       value: overview,
@@ -57,7 +60,12 @@ class AssetsScreen extends ConsumerWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Expanded(child: Text(s.assets, style: Theme.of(context).textTheme.titleLarge)),
+              Expanded(
+                child: Text(
+                  s.assets,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
               FilledButton.icon(
                 onPressed: data.cashAccounts.isEmpty
                     ? null
@@ -69,7 +77,9 @@ class AssetsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 14),
           if (data.assets.isEmpty)
-            Card(child: EmptyState(title: s.noDataYet, message: s.noDataHint))
+            Card(
+              child: EmptyState(title: s.noDataYet, message: s.noDataHint),
+            )
           else
             Card(
               child: Column(
@@ -84,17 +94,29 @@ class AssetsScreen extends ConsumerWidget {
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
-                            SizedBox(width: 100, child: MoneyText(amount: a.bookValue, locale: locale)),
+                            SizedBox(
+                              width: 100,
+                              child: MoneyText(
+                                amount: a.bookValue,
+                                locale: locale,
+                              ),
+                            ),
                             if (a.status == 'active') ...<Widget>[
                               IconButton(
                                 icon: const Icon(Icons.event_repeat, size: 20),
                                 tooltip: s.depreciation,
-                                onPressed: () => _postDepreciation(context, ref, a),
+                                onPressed: () =>
+                                    _postDepreciation(context, ref, a),
                               ),
                               IconButton(
                                 icon: const Icon(Icons.sell_outlined, size: 20),
                                 tooltip: s.dispose,
-                                onPressed: () => _dispose(context, ref, a, data.cashAccounts),
+                                onPressed: () => _dispose(
+                                  context,
+                                  ref,
+                                  a,
+                                  data.cashAccounts,
+                                ),
                               ),
                             ],
                           ],
@@ -122,63 +144,83 @@ class AssetsScreen extends ConsumerWidget {
     final TextEditingController name = TextEditingController();
     final TextEditingController cost = TextEditingController(text: '0.00');
     final TextEditingController life = TextEditingController(text: '60');
-    final bool ok = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext ctx) => AlertDialog(
-        title: Text(s.assets),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              TextField(controller: code, decoration: InputDecoration(labelText: s.code), autofocus: true),
-              const SizedBox(height: 10),
-              TextField(controller: name, decoration: InputDecoration(labelText: s.name)),
-              const SizedBox(height: 10),
-              TextField(
-                controller: cost,
-                decoration: InputDecoration(labelText: s.acquisitionCost),
-                keyboardType: TextInputType.number,
+    final bool ok =
+        await showDialog<bool>(
+          context: context,
+          builder: (BuildContext ctx) => AlertDialog(
+            title: Text(s.assets),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  TextField(
+                    controller: code,
+                    decoration: InputDecoration(labelText: s.code),
+                    autofocus: true,
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: name,
+                    decoration: InputDecoration(labelText: s.name),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: cost,
+                    decoration: InputDecoration(labelText: s.acquisitionCost),
+                    keyboardType: TextInputType.number,
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: life,
+                    decoration: InputDecoration(labelText: s.usefulLifeMonths),
+                    keyboardType: TextInputType.number,
+                  ),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    initialValue: cashId,
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: s.cash),
+                    items: cashAccounts
+                        .map(
+                          (Map<String, Object?> a) => DropdownMenuItem<String>(
+                            value: a['id'] as String,
+                            child: Text(a['name'] as String),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (String? v) => cashId = v,
+                  ),
+                ],
               ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: life,
-                decoration: InputDecoration(labelText: s.usefulLifeMonths),
-                keyboardType: TextInputType.number,
+            ),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(s.cancel),
               ),
-              const SizedBox(height: 10),
-              DropdownButtonFormField<String>(
-                initialValue: cashId,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: s.cash),
-                items: cashAccounts
-                    .map(
-                      (Map<String, Object?> a) => DropdownMenuItem<String>(
-                        value: a['id'] as String,
-                        child: Text(a['name'] as String),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (String? v) => cashId = v,
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(s.save),
               ),
             ],
           ),
-        ),
-        actions: <Widget>[
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(s.save)),
-        ],
-      ),
-    ) ?? false;
-    if (!ok || !context.mounted || cashId == null || code.text.trim().isEmpty) return;
+        ) ??
+        false;
+    if (!ok || !context.mounted || cashId == null || code.text.trim().isEmpty)
+      return;
     try {
       final AppUser? user = ref.read(currentUserProvider);
       final Storage storage = await ref.read(storageProvider.future);
       await storage.transaction((StorageExecutor tx) async {
-        await ref.read(fixedAssetServiceProvider).register(
+        await ref
+            .read(fixedAssetServiceProvider)
+            .register(
               tx,
               organizationId: org.id,
               code: code.text.trim(),
-              name: name.text.trim().isEmpty ? code.text.trim() : name.text.trim(),
+              name: name.text.trim().isEmpty
+                  ? code.text.trim()
+                  : name.text.trim(),
               category: s.assets,
               acquisitionDate: DateTime.now(),
               cost: Money.parse(cost.text.trim(), org.functionalCurrency),
@@ -193,11 +235,16 @@ class AssetsScreen extends ConsumerWidget {
     }
   }
 
-  static Future<void> _postDepreciation(BuildContext context, WidgetRef ref, FixedAsset asset) async {
+  static Future<void> _postDepreciation(
+    BuildContext context,
+    WidgetRef ref,
+    FixedAsset asset,
+  ) async {
     final AppStrings s = AppLocalizations.of(context);
     final Organization? org = await ref.read(activeOrganizationProvider.future);
     if (org == null || !context.mounted) return;
-    final int periodNumber = (DateTime.now().year - asset.acquisitionDate.year) * 12 +
+    final int periodNumber =
+        (DateTime.now().year - asset.acquisitionDate.year) * 12 +
         (DateTime.now().month - asset.acquisitionDate.month) +
         1;
     final bool ok = await confirmAction(
@@ -210,7 +257,9 @@ class AssetsScreen extends ConsumerWidget {
       final AppUser? user = ref.read(currentUserProvider);
       final Storage storage = await ref.read(storageProvider.future);
       await storage.transaction((StorageExecutor tx) async {
-        await ref.read(fixedAssetServiceProvider).postDepreciation(
+        await ref
+            .read(fixedAssetServiceProvider)
+            .postDepreciation(
               tx,
               organizationId: org.id,
               assetId: asset.id,
@@ -238,52 +287,65 @@ class AssetsScreen extends ConsumerWidget {
     final TextEditingController proceeds = TextEditingController(
       text: asset.bookValue.amount.toStringAsFixed(2),
     );
-    final bool ok = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext ctx) => AlertDialog(
-        title: Text(s.dispose),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            TextField(
-              controller: proceeds,
-              decoration: InputDecoration(labelText: s.amount),
-              keyboardType: TextInputType.number,
+    final bool ok =
+        await showDialog<bool>(
+          context: context,
+          builder: (BuildContext ctx) => AlertDialog(
+            title: Text(s.dispose),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                TextField(
+                  controller: proceeds,
+                  decoration: InputDecoration(labelText: s.amount),
+                  keyboardType: TextInputType.number,
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String>(
+                  initialValue: cashId,
+                  isExpanded: true,
+                  decoration: InputDecoration(labelText: s.cash),
+                  items: cashAccounts
+                      .map(
+                        (Map<String, Object?> a) => DropdownMenuItem<String>(
+                          value: a['id'] as String,
+                          child: Text(a['name'] as String),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (String? v) => cashId = v,
+                ),
+              ],
             ),
-            const SizedBox(height: 10),
-            DropdownButtonFormField<String>(
-              initialValue: cashId,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: s.cash),
-              items: cashAccounts
-                  .map(
-                    (Map<String, Object?> a) => DropdownMenuItem<String>(
-                      value: a['id'] as String,
-                      child: Text(a['name'] as String),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (String? v) => cashId = v,
-            ),
-          ],
-        ),
-        actions: <Widget>[
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(s.confirm)),
-        ],
-      ),
-    ) ?? false;
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(s.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(s.confirm),
+              ),
+            ],
+          ),
+        ) ??
+        false;
     if (!ok || !context.mounted || cashId == null) return;
     try {
       final AppUser? user = ref.read(currentUserProvider);
       final Storage storage = await ref.read(storageProvider.future);
       await storage.transaction((StorageExecutor tx) async {
-        await ref.read(fixedAssetServiceProvider).dispose(
+        await ref
+            .read(fixedAssetServiceProvider)
+            .dispose(
               tx,
               organizationId: org.id,
               assetId: asset.id,
               disposalDate: DateTime.now(),
-              proceeds: Money.parse(proceeds.text.trim(), asset.acquisitionCost.currency),
+              proceeds: Money.parse(
+                proceeds.text.trim(),
+                asset.acquisitionCost.currency,
+              ),
               proceedsCashAccountId: cashId!,
               actorId: user?.id ?? '',
             );

@@ -184,8 +184,8 @@ class InventoryService {
     final Money movementUnitCost = inflow
         ? unitCost
         : (signed.abs() == Decimal.zero
-            ? Money.zero(currency)
-            : consumedCost.dividedBy(signed.abs()));
+              ? Money.zero(currency)
+              : consumedCost.dividedBy(signed.abs()));
 
     await tx.insert('stock_movements', <String, Object?>{
       'id': _ids.newId(),
@@ -271,7 +271,9 @@ class InventoryService {
     Money total = Money.zero(currency);
     for (final Map<String, Object?> lot in lots) {
       if (remaining <= Decimal.zero) break;
-      final Decimal available = Decimal.parse(lot['quantity_remaining'] as String);
+      final Decimal available = Decimal.parse(
+        lot['quantity_remaining'] as String,
+      );
       final Decimal taken = available < remaining ? available : remaining;
       final Money cost = moneyFromMap(lot, 'unit_cost', currency) * taken;
       total += cost;
@@ -290,17 +292,16 @@ class InventoryService {
   }
 
   static bool _isInflow(StockMovementType type) => switch (type) {
-        StockMovementType.opening ||
-        StockMovementType.purchase ||
-        StockMovementType.transferIn ||
-        StockMovementType.saleReturn =>
-          true,
-        StockMovementType.sale ||
-        StockMovementType.transferOut ||
-        StockMovementType.adjustment ||
-        StockMovementType.purchaseReturn =>
-          false,
-      };
+    StockMovementType.opening ||
+    StockMovementType.purchase ||
+    StockMovementType.transferIn ||
+    StockMovementType.saleReturn => true,
+    StockMovementType.sale ||
+    StockMovementType.transferOut ||
+    StockMovementType.adjustment ||
+    StockMovementType.purchaseReturn => false,
+  };
 
-  static String _dateText(DateTime date) => date.toIso8601String().substring(0, 10);
+  static String _dateText(DateTime date) =>
+      date.toIso8601String().substring(0, 10);
 }

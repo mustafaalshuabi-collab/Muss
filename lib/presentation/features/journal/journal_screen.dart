@@ -31,7 +31,9 @@ final _journalProvider = FutureProvider<List<JournalEntry>>((ref) async {
     result.add(
       JournalEntry.fromMap(
         row,
-        lines.map((Map<String, Object?> l) => JournalLine.fromMap(l, currency)).toList(),
+        lines
+            .map((Map<String, Object?> l) => JournalLine.fromMap(l, currency))
+            .toList(),
       ),
     );
   }
@@ -44,7 +46,10 @@ class JournalScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings s = AppLocalizations.of(context);
-    final String locale = AppLocalizations.isArabic(Localizations.localeOf(context)) ? 'ar' : 'en';
+    final String locale =
+        AppLocalizations.isArabic(Localizations.localeOf(context))
+        ? 'ar'
+        : 'en';
     final AsyncValue<List<JournalEntry>> entries = ref.watch(_journalProvider);
     return AsyncView<List<JournalEntry>>(
       value: entries,
@@ -56,7 +61,11 @@ class JournalScreen extends ConsumerWidget {
           label: Text(s.newJournal),
         ),
         body: data.isEmpty
-            ? EmptyState(title: s.noDataYet, message: s.noDataHint, icon: Icons.book_outlined)
+            ? EmptyState(
+                title: s.noDataYet,
+                message: s.noDataHint,
+                icon: Icons.book_outlined,
+              )
             : ListView.separated(
                 padding: const EdgeInsets.fromLTRB(18, 18, 18, 96),
                 itemCount: data.length,
@@ -74,10 +83,14 @@ class JournalScreen extends ConsumerWidget {
                               Expanded(
                                 child: Text(
                                   '${entry.number} · ${entry.description}',
-                                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                                  style: Theme.of(context).textTheme.titleMedium
+                                      ?.copyWith(fontWeight: FontWeight.w700),
                                 ),
                               ),
-                              _StatusChip(status: entry.status.name, locale: locale),
+                              _StatusChip(
+                                status: entry.status.name,
+                                locale: locale,
+                              ),
                             ],
                           ),
                           const SizedBox(height: 6),
@@ -88,9 +101,23 @@ class JournalScreen extends ConsumerWidget {
                               padding: const EdgeInsets.symmetric(vertical: 3),
                               child: Row(
                                 children: <Widget>[
-                                  Expanded(child: Text(line.accountId.split('_').last)),
-                                  SizedBox(width: 100, child: MoneyText(amount: line.debit, locale: locale)),
-                                  SizedBox(width: 100, child: MoneyText(amount: line.credit, locale: locale)),
+                                  Expanded(
+                                    child: Text(line.accountId.split('_').last),
+                                  ),
+                                  SizedBox(
+                                    width: 100,
+                                    child: MoneyText(
+                                      amount: line.debit,
+                                      locale: locale,
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: 100,
+                                    child: MoneyText(
+                                      amount: line.credit,
+                                      locale: locale,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
@@ -101,12 +128,15 @@ class JournalScreen extends ConsumerWidget {
                               Expanded(
                                 child: Text(
                                   '${s.debit}: ${entry.totalDebitBase().format(locale: locale)}',
-                                  style: const TextStyle(fontWeight: FontWeight.w700),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
                               if (entry.status == JournalStatus.posted)
                                 TextButton.icon(
-                                  onPressed: () => _reverse(context, ref, entry),
+                                  onPressed: () =>
+                                      _reverse(context, ref, entry),
                                   icon: const Icon(Icons.undo),
                                   label: Text(s.reversal),
                                 ),
@@ -122,23 +152,32 @@ class JournalScreen extends ConsumerWidget {
     );
   }
 
-  static Future<void> _reverse(BuildContext context, WidgetRef ref, JournalEntry entry) async {
+  static Future<void> _reverse(
+    BuildContext context,
+    WidgetRef ref,
+    JournalEntry entry,
+  ) async {
     final AppStrings s = AppLocalizations.of(context);
     if (!await confirmAction(
       context,
       title: s.reversal,
       message: s.reversalConfirm,
-    )) return;
+    ))
+      return;
     try {
       final Storage storage = await ref.read(storageProvider.future);
       final AppUser? user = ref.read(currentUserProvider);
-      final Organization? org = await ref.read(activeOrganizationProvider.future);
+      final Organization? org = await ref.read(
+        activeOrganizationProvider.future,
+      );
       if (org == null) return;
       if (user != null && !user.has(Permissions.journalReversal)) {
         throw PermissionFailure(s.noPermission);
       }
       await storage.transaction((StorageExecutor tx) async {
-        await ref.read(journalEngineProvider).reverse(
+        await ref
+            .read(journalEngineProvider)
+            .reverse(
               entry.id,
               tx,
               actorId: user?.id ?? '',
@@ -151,7 +190,10 @@ class JournalScreen extends ConsumerWidget {
     }
   }
 
-  static Future<void> _showNewJournal(BuildContext context, WidgetRef ref) async {
+  static Future<void> _showNewJournal(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
     final AppStrings s = AppLocalizations.of(context);
     final Organization? org = await ref.read(activeOrganizationProvider.future);
     if (org == null || !context.mounted) return;
@@ -168,23 +210,24 @@ class JournalScreen extends ConsumerWidget {
       _DraftLineController(accountRows),
       _DraftLineController(accountRows),
     ];
-    final bool ok = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext ctx) => StatefulBuilder(
-        builder: (BuildContext ctx, StateSetter setState) => AlertDialog(
-          title: Text(s.newJournal),
-          content: SizedBox(
-            width: 720,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  TextField(
-                    controller: description,
-                    decoration: InputDecoration(labelText: s.description),
-                  ),
-                  const SizedBox(height: 12),
-                  ...lines.asMap().entries.map(
+    final bool ok =
+        await showDialog<bool>(
+          context: context,
+          builder: (BuildContext ctx) => StatefulBuilder(
+            builder: (BuildContext ctx, StateSetter setState) => AlertDialog(
+              title: Text(s.newJournal),
+              content: SizedBox(
+                width: 720,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      TextField(
+                        controller: description,
+                        decoration: InputDecoration(labelText: s.description),
+                      ),
+                      const SizedBox(height: 12),
+                      ...lines.asMap().entries.map(
                         (MapEntry<int, _DraftLineController> entry) => Padding(
                           padding: const EdgeInsets.only(bottom: 10),
                           child: Row(
@@ -194,16 +237,23 @@ class JournalScreen extends ConsumerWidget {
                                 child: DropdownButtonFormField<String>(
                                   initialValue: entry.value.accountId,
                                   isExpanded: true,
-                                  decoration: InputDecoration(labelText: '${s.account} ${entry.key + 1}'),
+                                  decoration: InputDecoration(
+                                    labelText: '${s.account} ${entry.key + 1}',
+                                  ),
                                   items: accountRows
                                       .map(
-                                        (Map<String, Object?> a) => DropdownMenuItem<String>(
-                                          value: a['id'] as String,
-                                          child: Text('${a['code']} · ${a['name']}'),
-                                        ),
+                                        (Map<String, Object?> a) =>
+                                            DropdownMenuItem<String>(
+                                              value: a['id'] as String,
+                                              child: Text(
+                                                '${a['code']} · ${a['name']}',
+                                              ),
+                                            ),
                                       )
                                       .toList(),
-                                  onChanged: (String? v) => setState(() => entry.value.accountId = v!),
+                                  onChanged: (String? v) => setState(
+                                    () => entry.value.accountId = v!,
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -211,7 +261,9 @@ class JournalScreen extends ConsumerWidget {
                                 width: 110,
                                 child: TextField(
                                   controller: entry.value.debit,
-                                  decoration: InputDecoration(labelText: s.debit),
+                                  decoration: InputDecoration(
+                                    labelText: s.debit,
+                                  ),
                                   keyboardType: TextInputType.number,
                                 ),
                               ),
@@ -220,7 +272,9 @@ class JournalScreen extends ConsumerWidget {
                                 width: 110,
                                 child: TextField(
                                   controller: entry.value.credit,
-                                  decoration: InputDecoration(labelText: s.credit),
+                                  decoration: InputDecoration(
+                                    labelText: s.credit,
+                                  ),
                                   keyboardType: TextInputType.number,
                                 ),
                               ),
@@ -228,28 +282,41 @@ class JournalScreen extends ConsumerWidget {
                           ),
                         ),
                       ),
-                  TextButton.icon(
-                    onPressed: () => setState(() => lines.add(_DraftLineController(accountRows))),
-                    icon: const Icon(Icons.add),
-                    label: Text(s.addLine),
+                      TextButton.icon(
+                        onPressed: () => setState(
+                          () => lines.add(_DraftLineController(accountRows)),
+                        ),
+                        icon: const Icon(Icons.add),
+                        label: Text(s.addLine),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
+              actions: <Widget>[
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(s.cancel),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text(s.save),
+                ),
+              ],
             ),
           ),
-          actions: <Widget>[
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(s.save)),
-          ],
-        ),
-      ),
-    ) ?? false;
+        ) ??
+        false;
     if (!ok || !context.mounted) return;
     final String currency = org.functionalCurrency;
     final List<JournalLine> journalLines = <JournalLine>[];
     for (final _DraftLineController line in lines) {
-      final Decimal d = Decimal.tryParse(line.debit.text.trim().replaceAll(',', '')) ?? Decimal.zero;
-      final Decimal c = Decimal.tryParse(line.credit.text.trim().replaceAll(',', '')) ?? Decimal.zero;
+      final Decimal d =
+          Decimal.tryParse(line.debit.text.trim().replaceAll(',', '')) ??
+          Decimal.zero;
+      final Decimal c =
+          Decimal.tryParse(line.credit.text.trim().replaceAll(',', '')) ??
+          Decimal.zero;
       if (d <= Decimal.zero && c <= Decimal.zero) continue;
       journalLines.add(
         JournalLine(
@@ -265,11 +332,15 @@ class JournalScreen extends ConsumerWidget {
         throw PermissionFailure(s.noPermission);
       }
       await storage.transaction((StorageExecutor tx) async {
-        await ref.read(journalEngineProvider).post(
+        await ref
+            .read(journalEngineProvider)
+            .post(
               JournalDraft(
                 organizationId: org.id,
                 date: DateTime.now(),
-                description: description.text.trim().isEmpty ? s.newJournal : description.text.trim(),
+                description: description.text.trim().isEmpty
+                    ? s.newJournal
+                    : description.text.trim(),
                 lines: journalLines,
                 currency: currency,
               ),
@@ -308,14 +379,21 @@ class _StatusChip extends StatelessWidget {
         color: color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12)),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontWeight: FontWeight.w700,
+          fontSize: 12,
+        ),
+      ),
     );
   }
 }
 
 class _DraftLineController {
   _DraftLineController(List<Map<String, Object?>> accounts)
-      : accountId = accounts.first['id'] as String;
+    : accountId = accounts.first['id'] as String;
 
   String accountId;
   final TextEditingController debit = TextEditingController();

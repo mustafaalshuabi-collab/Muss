@@ -10,7 +10,11 @@ class BackendException implements Exception {
 }
 
 class BackendConflictException extends BackendException {
-  const BackendConflictException(super.message, {super.statusCode, this.remotePayload});
+  const BackendConflictException(
+    super.message, {
+    super.statusCode,
+    this.remotePayload,
+  });
 
   final Map<String, Object?>? remotePayload;
 }
@@ -27,9 +31,9 @@ class BackendClient {
     required String baseUrl,
     required String anonKey,
     http.Client? httpClient,
-  })  : _baseUrl = _normalize(baseUrl),
-        _anonKey = anonKey,
-        _client = httpClient ?? http.Client();
+  }) : _baseUrl = _normalize(baseUrl),
+       _anonKey = anonKey,
+       _client = httpClient ?? http.Client();
 
   final String _baseUrl;
   final String _anonKey;
@@ -76,7 +80,9 @@ class BackendClient {
         Map<String, Object?>? remote;
         try {
           final Object? decoded = jsonDecode(response.body);
-          if (decoded is List<Object?> && decoded.isNotEmpty && decoded.first is Map<String, Object?>) {
+          if (decoded is List<Object?> &&
+              decoded.isNotEmpty &&
+              decoded.first is Map<String, Object?>) {
             remote = decoded.first as Map<String, Object?>;
           } else if (decoded is Map<String, Object?>) {
             remote = decoded;

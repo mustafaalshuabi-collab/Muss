@@ -62,7 +62,10 @@ class PayrollScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings s = AppLocalizations.of(context);
-    final String locale = AppLocalizations.isArabic(Localizations.localeOf(context)) ? 'ar' : 'en';
+    final String locale =
+        AppLocalizations.isArabic(Localizations.localeOf(context))
+        ? 'ar'
+        : 'en';
     final AsyncValue<PayrollOverview> overview = ref.watch(_payrollProvider);
     return AsyncView<PayrollOverview>(
       value: overview,
@@ -72,7 +75,12 @@ class PayrollScreen extends ConsumerWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Expanded(child: Text(s.payroll, style: Theme.of(context).textTheme.titleLarge)),
+              Expanded(
+                child: Text(
+                  s.payroll,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
               FilledButton.icon(
                 onPressed: data.employees.isEmpty || data.cashAccounts.isEmpty
                     ? null
@@ -100,7 +108,10 @@ class PayrollScreen extends ConsumerWidget {
                             dense: true,
                             title: Text('${e.code} · ${e.name}'),
                             subtitle: Text(e.department),
-                            trailing: MoneyText(amount: e.basicSalary ?? Money.zero(e.currency), locale: locale),
+                            trailing: MoneyText(
+                              amount: e.basicSalary ?? Money.zero(e.currency),
+                              locale: locale,
+                            ),
                           ),
                         )
                         .toList(),
@@ -117,7 +128,9 @@ class PayrollScreen extends ConsumerWidget {
                           (Map<String, Object?> r) => ListTile(
                             dense: true,
                             title: Text(r['period_name'] as String),
-                            subtitle: Text('${r['start_date']} — ${r['end_date']}'),
+                            subtitle: Text(
+                              '${r['start_date']} — ${r['end_date']}',
+                            ),
                             trailing: Text(r['status'] as String),
                           ),
                         )
@@ -137,33 +150,55 @@ class PayrollScreen extends ConsumerWidget {
     final TextEditingController name = TextEditingController();
     final TextEditingController salary = TextEditingController(text: '0.00');
     final TextEditingController department = TextEditingController();
-    final bool ok = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext ctx) => AlertDialog(
-        title: Text(s.employee),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            TextField(controller: code, decoration: InputDecoration(labelText: s.code), autofocus: true),
-            const SizedBox(height: 10),
-            TextField(controller: name, decoration: InputDecoration(labelText: s.name)),
-            const SizedBox(height: 10),
-            TextField(controller: department, decoration: InputDecoration(labelText: s.department)),
-            const SizedBox(height: 10),
-            TextField(
-              controller: salary,
-              decoration: InputDecoration(labelText: s.grossPay),
-              keyboardType: TextInputType.number,
+    final bool ok =
+        await showDialog<bool>(
+          context: context,
+          builder: (BuildContext ctx) => AlertDialog(
+            title: Text(s.employee),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                TextField(
+                  controller: code,
+                  decoration: InputDecoration(labelText: s.code),
+                  autofocus: true,
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: name,
+                  decoration: InputDecoration(labelText: s.name),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: department,
+                  decoration: InputDecoration(labelText: s.department),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: salary,
+                  decoration: InputDecoration(labelText: s.grossPay),
+                  keyboardType: TextInputType.number,
+                ),
+              ],
             ),
-          ],
-        ),
-        actions: <Widget>[
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(s.save)),
-        ],
-      ),
-    ) ?? false;
-    if (!ok || !context.mounted || code.text.trim().isEmpty || name.text.trim().isEmpty) return;
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(s.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(s.save),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+    if (!ok ||
+        !context.mounted ||
+        code.text.trim().isEmpty ||
+        name.text.trim().isEmpty)
+      return;
     try {
       final Storage storage = await ref.read(storageProvider.future);
       final Employee employee = Employee(
@@ -194,7 +229,8 @@ class PayrollScreen extends ConsumerWidget {
     if (org == null || !context.mounted) return;
     String? cashId = data.cashAccounts.first['id'] as String;
     final TextEditingController period = TextEditingController(
-      text: '${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2, '0')}',
+      text:
+          '${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2, '0')}',
     );
     final bool confirmed = await confirmAction(
       context,
@@ -202,44 +238,57 @@ class PayrollScreen extends ConsumerWidget {
       message: s.payrollConfirm,
     );
     if (!confirmed || !context.mounted) return;
-    final bool ok = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext ctx) => AlertDialog(
-        title: Text(s.runPayroll),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            TextField(controller: period, decoration: InputDecoration(labelText: s.period)),
-            const SizedBox(height: 10),
-            DropdownButtonFormField<String>(
-              initialValue: cashId,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: s.cash),
-              items: data.cashAccounts
-                  .map(
-                    (Map<String, Object?> a) => DropdownMenuItem<String>(
-                      value: a['id'] as String,
-                      child: Text(a['name'] as String),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (String? v) => cashId = v,
+    final bool ok =
+        await showDialog<bool>(
+          context: context,
+          builder: (BuildContext ctx) => AlertDialog(
+            title: Text(s.runPayroll),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                TextField(
+                  controller: period,
+                  decoration: InputDecoration(labelText: s.period),
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String>(
+                  initialValue: cashId,
+                  isExpanded: true,
+                  decoration: InputDecoration(labelText: s.cash),
+                  items: data.cashAccounts
+                      .map(
+                        (Map<String, Object?> a) => DropdownMenuItem<String>(
+                          value: a['id'] as String,
+                          child: Text(a['name'] as String),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (String? v) => cashId = v,
+                ),
+              ],
             ),
-          ],
-        ),
-        actions: <Widget>[
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(s.confirm)),
-        ],
-      ),
-    ) ?? false;
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(s.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(s.confirm),
+              ),
+            ],
+          ),
+        ) ??
+        false;
     if (!ok || !context.mounted || cashId == null) return;
     try {
       final AppUser? user = ref.read(currentUserProvider);
       final Storage storage = await ref.read(storageProvider.future);
       final DateTime now = DateTime.now();
       await storage.transaction((StorageExecutor tx) async {
-        await ref.read(payrollServiceProvider).run(
+        await ref
+            .read(payrollServiceProvider)
+            .run(
               tx,
               organizationId: org.id,
               periodName: period.text.trim(),

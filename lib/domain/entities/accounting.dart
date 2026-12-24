@@ -10,22 +10,22 @@ enum AccountType {
   cogs;
 
   String get code => switch (this) {
-        AccountType.asset => 'asset',
-        AccountType.liability => 'liability',
-        AccountType.equity => 'equity',
-        AccountType.revenue => 'revenue',
-        AccountType.expense => 'expense',
-        AccountType.cogs => 'cogs',
-      };
+    AccountType.asset => 'asset',
+    AccountType.liability => 'liability',
+    AccountType.equity => 'equity',
+    AccountType.revenue => 'revenue',
+    AccountType.expense => 'expense',
+    AccountType.cogs => 'cogs',
+  };
 
-  static AccountType fromCode(String value) =>
-      AccountType.values.firstWhere(
-        (AccountType t) => t.code == value,
-        orElse: () => throw ArgumentError('Unknown account type: $value'),
-      );
+  static AccountType fromCode(String value) => AccountType.values.firstWhere(
+    (AccountType t) => t.code == value,
+    orElse: () => throw ArgumentError('Unknown account type: $value'),
+  );
 
   /// True when increases are recorded on the debit side.
-  bool get isDebitNormal => this == AccountType.asset ||
+  bool get isDebitNormal =>
+      this == AccountType.asset ||
       this == AccountType.expense ||
       this == AccountType.cogs;
 
@@ -74,39 +74,39 @@ class Account {
   final String? costCenterId;
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'id': id,
-        'organization_id': organizationId,
-        'code': code,
-        'name': name,
-        'type': type.code,
-        'sub_type': subType,
-        'parent_id': parentId,
-        'currency': currency,
-        'opening_balance': openingBalance?.toString(),
-        'is_postable': isPostable ? 1 : 0,
-        'is_active': isActive ? 1 : 0,
-        'is_reconciled': isReconciled ? 1 : 0,
-        'cost_center_id': costCenterId,
-      };
+    'id': id,
+    'organization_id': organizationId,
+    'code': code,
+    'name': name,
+    'type': type.code,
+    'sub_type': subType,
+    'parent_id': parentId,
+    'currency': currency,
+    'opening_balance': openingBalance?.toString(),
+    'is_postable': isPostable ? 1 : 0,
+    'is_active': isActive ? 1 : 0,
+    'is_reconciled': isReconciled ? 1 : 0,
+    'cost_center_id': costCenterId,
+  };
 
   factory Account.fromMap(Map<String, Object?> map) => Account(
-        id: map['id'] as String,
-        organizationId: map['organization_id'] as String,
-        code: map['code'] as String,
-        name: map['name'] as String,
-        type: AccountType.fromCode(map['type'] as String),
-        subType: (map['sub_type'] as String?) ?? '',
-        parentId: map['parent_id'] as String?,
-        currency: (map['currency'] as String?) ?? 'SAR',
-        openingBalance: Money.tryParse(
-          map['opening_balance'] as String?,
-          (map['currency'] as String?) ?? 'SAR',
-        ),
-        isPostable: (map['is_postable'] as int?) == 1,
-        isActive: (map['is_active'] as int?) != 0,
-        isReconciled: (map['is_reconciled'] as int?) == 1,
-        costCenterId: map['cost_center_id'] as String?,
-      );
+    id: map['id'] as String,
+    organizationId: map['organization_id'] as String,
+    code: map['code'] as String,
+    name: map['name'] as String,
+    type: AccountType.fromCode(map['type'] as String),
+    subType: (map['sub_type'] as String?) ?? '',
+    parentId: map['parent_id'] as String?,
+    currency: (map['currency'] as String?) ?? 'SAR',
+    openingBalance: Money.tryParse(
+      map['opening_balance'] as String?,
+      (map['currency'] as String?) ?? 'SAR',
+    ),
+    isPostable: (map['is_postable'] as int?) == 1,
+    isActive: (map['is_active'] as int?) != 0,
+    isReconciled: (map['is_reconciled'] as int?) == 1,
+    costCenterId: map['cost_center_id'] as String?,
+  );
 }
 
 enum PeriodStatus { open, closed }
@@ -136,28 +136,28 @@ class FinancialPeriod {
       !date.isBefore(startDate) && !date.isAfter(endDate);
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'id': id,
-        'organization_id': organizationId,
-        'name': name,
-        'start_date': startDate.toIso8601String().substring(0, 10),
-        'end_date': endDate.toIso8601String().substring(0, 10),
-        'status': status.name,
-        'closed_at': closedAt?.toIso8601String(),
-        'closed_by': closedBy,
-      };
+    'id': id,
+    'organization_id': organizationId,
+    'name': name,
+    'start_date': startDate.toIso8601String().substring(0, 10),
+    'end_date': endDate.toIso8601String().substring(0, 10),
+    'status': status.name,
+    'closed_at': closedAt?.toIso8601String(),
+    'closed_by': closedBy,
+  };
 
   factory FinancialPeriod.fromMap(Map<String, Object?> map) => FinancialPeriod(
-        id: map['id'] as String,
-        organizationId: map['organization_id'] as String,
-        name: map['name'] as String,
-        startDate: DateTime.parse(map['start_date'] as String),
-        endDate: DateTime.parse(map['end_date'] as String),
-        status: map['status'] == 'closed' ? PeriodStatus.closed : PeriodStatus.open,
-        closedAt: map['closed_at'] == null
-            ? null
-            : DateTime.parse(map['closed_at'] as String),
-        closedBy: map['closed_by'] as String?,
-      );
+    id: map['id'] as String,
+    organizationId: map['organization_id'] as String,
+    name: map['name'] as String,
+    startDate: DateTime.parse(map['start_date'] as String),
+    endDate: DateTime.parse(map['end_date'] as String),
+    status: map['status'] == 'closed' ? PeriodStatus.closed : PeriodStatus.open,
+    closedAt: map['closed_at'] == null
+        ? null
+        : DateTime.parse(map['closed_at'] as String),
+    closedBy: map['closed_by'] as String?,
+  );
 }
 
 enum JournalStatus { draft, approved, posted, reversed }
@@ -186,14 +186,14 @@ class JournalLine {
       (credit.isPositive && debit.isZero);
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'account_id': accountId,
-        'debit': debit.toString(),
-        'credit': credit.toString(),
-        'debit_base': (debitBase ?? debit).toString(),
-        'credit_base': (creditBase ?? credit).toString(),
-        'memo': memo,
-        'line_no': lineNo,
-      };
+    'account_id': accountId,
+    'debit': debit.toString(),
+    'credit': credit.toString(),
+    'debit_base': (debitBase ?? debit).toString(),
+    'credit_base': (creditBase ?? credit).toString(),
+    'memo': memo,
+    'line_no': lineNo,
+  };
 
   factory JournalLine.fromMap(Map<String, Object?> map, String currency) =>
       JournalLine(
@@ -253,70 +253,69 @@ class JournalEntry {
   final DateTime? createdAt;
 
   Money totalDebitBase() => lines.fold<Money>(
-        Money.zero(currency),
-        (Money sum, JournalLine l) => sum + (l.debitBase ?? l.debit),
-      );
+    Money.zero(currency),
+    (Money sum, JournalLine l) => sum + (l.debitBase ?? l.debit),
+  );
 
   Money totalCreditBase() => lines.fold<Money>(
-        Money.zero(currency),
-        (Money sum, JournalLine l) => sum + (l.creditBase ?? l.credit),
-      );
+    Money.zero(currency),
+    (Money sum, JournalLine l) => sum + (l.creditBase ?? l.credit),
+  );
 
   Map<String, Object?> toMap() => <String, Object?>{
-        'id': id,
-        'organization_id': organizationId,
-        'number': number,
-        'date': date.toIso8601String().substring(0, 10),
-        'period_id': periodId,
-        'branch_id': branchId,
-        'reference_type': referenceType,
-        'reference_id': referenceId,
-        'description': description,
-        'status': status.name,
-        'currency': currency,
-        'exchange_rate': exchangeRate,
-        'idempotency_key': idempotencyKey,
-        'reverses_entry_id': reversesEntryId,
-        'approved_by': approvedBy,
-        'posted_by': postedBy,
-        'posted_at': postedAt?.toIso8601String(),
-        'created_by': createdBy,
-        'created_at': (createdAt ?? DateTime.now()).toIso8601String(),
-      };
+    'id': id,
+    'organization_id': organizationId,
+    'number': number,
+    'date': date.toIso8601String().substring(0, 10),
+    'period_id': periodId,
+    'branch_id': branchId,
+    'reference_type': referenceType,
+    'reference_id': referenceId,
+    'description': description,
+    'status': status.name,
+    'currency': currency,
+    'exchange_rate': exchangeRate,
+    'idempotency_key': idempotencyKey,
+    'reverses_entry_id': reversesEntryId,
+    'approved_by': approvedBy,
+    'posted_by': postedBy,
+    'posted_at': postedAt?.toIso8601String(),
+    'created_by': createdBy,
+    'created_at': (createdAt ?? DateTime.now()).toIso8601String(),
+  };
 
   factory JournalEntry.fromMap(
     Map<String, Object?> map,
     List<JournalLine> lines,
-  ) =>
-      JournalEntry(
-        id: map['id'] as String,
-        organizationId: map['organization_id'] as String,
-        number: map['number'] as String,
-        date: DateTime.parse(map['date'] as String),
-        description: (map['description'] as String?) ?? '',
-        currency: (map['currency'] as String?) ?? 'SAR',
-        lines: lines,
-        periodId: map['period_id'] as String?,
-        branchId: map['branch_id'] as String?,
-        referenceType: (map['reference_type'] as String?) ?? '',
-        referenceId: map['reference_id'] as String?,
-        status: JournalStatus.values.firstWhere(
-          (JournalStatus s) => s.name == map['status'],
-          orElse: () => JournalStatus.draft,
-        ),
-        exchangeRate: map['exchange_rate'] as String?,
-        idempotencyKey: (map['idempotency_key'] as String?) ?? '',
-        reversesEntryId: map['reverses_entry_id'] as String?,
-        approvedBy: map['approved_by'] as String?,
-        postedBy: map['posted_by'] as String?,
-        postedAt: map['posted_at'] == null
-            ? null
-            : DateTime.parse(map['posted_at'] as String),
-        createdBy: (map['created_by'] as String?) ?? '',
-        createdAt: map['created_at'] == null
-            ? null
-            : DateTime.parse(map['created_at'] as String),
-      );
+  ) => JournalEntry(
+    id: map['id'] as String,
+    organizationId: map['organization_id'] as String,
+    number: map['number'] as String,
+    date: DateTime.parse(map['date'] as String),
+    description: (map['description'] as String?) ?? '',
+    currency: (map['currency'] as String?) ?? 'SAR',
+    lines: lines,
+    periodId: map['period_id'] as String?,
+    branchId: map['branch_id'] as String?,
+    referenceType: (map['reference_type'] as String?) ?? '',
+    referenceId: map['reference_id'] as String?,
+    status: JournalStatus.values.firstWhere(
+      (JournalStatus s) => s.name == map['status'],
+      orElse: () => JournalStatus.draft,
+    ),
+    exchangeRate: map['exchange_rate'] as String?,
+    idempotencyKey: (map['idempotency_key'] as String?) ?? '',
+    reversesEntryId: map['reverses_entry_id'] as String?,
+    approvedBy: map['approved_by'] as String?,
+    postedBy: map['posted_by'] as String?,
+    postedAt: map['posted_at'] == null
+        ? null
+        : DateTime.parse(map['posted_at'] as String),
+    createdBy: (map['created_by'] as String?) ?? '',
+    createdAt: map['created_at'] == null
+        ? null
+        : DateTime.parse(map['created_at'] as String),
+  );
 }
 
 /// Builder for a balanced, postable journal draft.
@@ -344,14 +343,14 @@ class JournalDraft {
   final String? exchangeRate;
 
   Money totalDebit() => lines.fold<Money>(
-        Money.zero(currency),
-        (Money sum, JournalLine l) => sum + (l.debitBase ?? l.debit),
-      );
+    Money.zero(currency),
+    (Money sum, JournalLine l) => sum + (l.debitBase ?? l.debit),
+  );
 
   Money totalCredit() => lines.fold<Money>(
-        Money.zero(currency),
-        (Money sum, JournalLine l) => sum + (l.creditBase ?? l.credit),
-      );
+    Money.zero(currency),
+    (Money sum, JournalLine l) => sum + (l.creditBase ?? l.credit),
+  );
 }
 
 /// Convenience constructors for balanced two-sided journal drafts.
@@ -382,9 +381,25 @@ class JournalDraftBuilder {
     );
   }
 
-  static JournalLine debit(String accountId, Money amount, {String memo = ''}) =>
-      JournalLine(accountId: accountId, debit: amount, credit: Money.zero(amount.currency), memo: memo);
+  static JournalLine debit(
+    String accountId,
+    Money amount, {
+    String memo = '',
+  }) => JournalLine(
+    accountId: accountId,
+    debit: amount,
+    credit: Money.zero(amount.currency),
+    memo: memo,
+  );
 
-  static JournalLine credit(String accountId, Money amount, {String memo = ''}) =>
-      JournalLine(accountId: accountId, debit: Money.zero(amount.currency), credit: amount, memo: memo);
+  static JournalLine credit(
+    String accountId,
+    Money amount, {
+    String memo = '',
+  }) => JournalLine(
+    accountId: accountId,
+    debit: Money.zero(amount.currency),
+    credit: amount,
+    memo: memo,
+  );
 }

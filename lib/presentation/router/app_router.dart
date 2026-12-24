@@ -31,27 +31,37 @@ abstract final class AppRoutes {
   static const String settings = '/settings';
 
   static const List<String> all = <String>[
-    dashboard, accounts, journal, sales, purchases, inventory,
-    contacts, cash, reports, payroll, assets, settings,
+    dashboard,
+    accounts,
+    journal,
+    sales,
+    purchases,
+    inventory,
+    contacts,
+    cash,
+    reports,
+    payroll,
+    assets,
+    settings,
   ];
 }
 
 /// Permission required to view each route. `null` means always accessible.
 String? requiredPermission(String path) => switch (path) {
-      AppRoutes.dashboard => Permissions.dashboardView,
-      AppRoutes.accounts => Permissions.accountView,
-      AppRoutes.journal => Permissions.journalView,
-      AppRoutes.sales => Permissions.salesView,
-      AppRoutes.purchases => Permissions.purchaseView,
-      AppRoutes.inventory => Permissions.inventoryView,
-      AppRoutes.contacts => Permissions.salesView,
-      AppRoutes.cash => Permissions.cashView,
-      AppRoutes.reports => Permissions.reportsView,
-      AppRoutes.payroll => Permissions.payrollManage,
-      AppRoutes.assets => Permissions.assetManage,
-      AppRoutes.settings => Permissions.settingsManage,
-      _ => null,
-    };
+  AppRoutes.dashboard => Permissions.dashboardView,
+  AppRoutes.accounts => Permissions.accountView,
+  AppRoutes.journal => Permissions.journalView,
+  AppRoutes.sales => Permissions.salesView,
+  AppRoutes.purchases => Permissions.purchaseView,
+  AppRoutes.inventory => Permissions.inventoryView,
+  AppRoutes.contacts => Permissions.salesView,
+  AppRoutes.cash => Permissions.cashView,
+  AppRoutes.reports => Permissions.reportsView,
+  AppRoutes.payroll => Permissions.payrollManage,
+  AppRoutes.assets => Permissions.assetManage,
+  AppRoutes.settings => Permissions.settingsManage,
+  _ => null,
+};
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   // Rebuild the router when the authenticated user changes so route guards
@@ -68,18 +78,51 @@ GoRouter createAppRouter(Ref ref) {
         builder: (BuildContext context, GoRouterState state, Widget child) =>
             AppShell(location: state.matchedLocation, child: child),
         routes: <GoRoute>[
-          GoRoute(path: AppRoutes.dashboard, builder: (_, __) => const DashboardScreen()),
-          GoRoute(path: AppRoutes.accounts, builder: (_, __) => const AccountsScreen()),
-          GoRoute(path: AppRoutes.journal, builder: (_, __) => const JournalScreen()),
-          GoRoute(path: AppRoutes.sales, builder: (_, __) => const DocumentsScreen(kind: 'sales')),
-          GoRoute(path: AppRoutes.purchases, builder: (_, __) => const DocumentsScreen(kind: 'purchase')),
-          GoRoute(path: AppRoutes.inventory, builder: (_, __) => const InventoryScreen()),
-          GoRoute(path: AppRoutes.contacts, builder: (_, __) => const ContactsScreen()),
+          GoRoute(
+            path: AppRoutes.dashboard,
+            builder: (_, __) => const DashboardScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.accounts,
+            builder: (_, __) => const AccountsScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.journal,
+            builder: (_, __) => const JournalScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.sales,
+            builder: (_, __) => const DocumentsScreen(kind: 'sales'),
+          ),
+          GoRoute(
+            path: AppRoutes.purchases,
+            builder: (_, __) => const DocumentsScreen(kind: 'purchase'),
+          ),
+          GoRoute(
+            path: AppRoutes.inventory,
+            builder: (_, __) => const InventoryScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.contacts,
+            builder: (_, __) => const ContactsScreen(),
+          ),
           GoRoute(path: AppRoutes.cash, builder: (_, __) => const CashScreen()),
-          GoRoute(path: AppRoutes.reports, builder: (_, __) => const ReportsScreen()),
-          GoRoute(path: AppRoutes.payroll, builder: (_, __) => const PayrollScreen()),
-          GoRoute(path: AppRoutes.assets, builder: (_, __) => const AssetsScreen()),
-          GoRoute(path: AppRoutes.settings, builder: (_, __) => const SettingsScreen()),
+          GoRoute(
+            path: AppRoutes.reports,
+            builder: (_, __) => const ReportsScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.payroll,
+            builder: (_, __) => const PayrollScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.assets,
+            builder: (_, __) => const AssetsScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.settings,
+            builder: (_, __) => const SettingsScreen(),
+          ),
         ],
       ),
     ],

@@ -15,20 +15,75 @@ class Currency {
   final int exponent;
   final String name;
 
-  static const Currency sar = Currency(code: 'SAR', symbol: 'SAR', name: 'Saudi Riyal');
-  static const Currency usd = Currency(code: 'USD', symbol: '\$', name: 'US Dollar');
+  static const Currency sar = Currency(
+    code: 'SAR',
+    symbol: 'SAR',
+    name: 'Saudi Riyal',
+  );
+  static const Currency usd = Currency(
+    code: 'USD',
+    symbol: '\$',
+    name: 'US Dollar',
+  );
   static const Currency eur = Currency(code: 'EUR', symbol: '€', name: 'Euro');
-  static const Currency gbp = Currency(code: 'GBP', symbol: '£', name: 'Pound Sterling');
-  static const Currency aed = Currency(code: 'AED', symbol: 'AED', name: 'UAE Dirham');
-  static const Currency egp = Currency(code: 'EGP', symbol: 'E£', name: 'Egyptian Pound');
-  static const Currency kwd = Currency(code: 'KWD', symbol: 'KD', exponent: 3, name: 'Kuwaiti Dinar');
-  static const Currency bhd = Currency(code: 'BHD', symbol: 'BD', exponent: 3, name: 'Bahraini Dinar');
-  static const Currency omr = Currency(code: 'OMR', symbol: 'RO', exponent: 3, name: 'Omani Rial');
-  static const Currency jod = Currency(code: 'JOD', symbol: 'JD', exponent: 3, name: 'Jordanian Dinar');
-  static const Currency iqd = Currency(code: 'IQD', symbol: 'IQD', exponent: 3, name: 'Iraqi Dinar');
+  static const Currency gbp = Currency(
+    code: 'GBP',
+    symbol: '£',
+    name: 'Pound Sterling',
+  );
+  static const Currency aed = Currency(
+    code: 'AED',
+    symbol: 'AED',
+    name: 'UAE Dirham',
+  );
+  static const Currency egp = Currency(
+    code: 'EGP',
+    symbol: 'E£',
+    name: 'Egyptian Pound',
+  );
+  static const Currency kwd = Currency(
+    code: 'KWD',
+    symbol: 'KD',
+    exponent: 3,
+    name: 'Kuwaiti Dinar',
+  );
+  static const Currency bhd = Currency(
+    code: 'BHD',
+    symbol: 'BD',
+    exponent: 3,
+    name: 'Bahraini Dinar',
+  );
+  static const Currency omr = Currency(
+    code: 'OMR',
+    symbol: 'RO',
+    exponent: 3,
+    name: 'Omani Rial',
+  );
+  static const Currency jod = Currency(
+    code: 'JOD',
+    symbol: 'JD',
+    exponent: 3,
+    name: 'Jordanian Dinar',
+  );
+  static const Currency iqd = Currency(
+    code: 'IQD',
+    symbol: 'IQD',
+    exponent: 3,
+    name: 'Iraqi Dinar',
+  );
 
   static const List<Currency> known = <Currency>[
-    sar, usd, eur, gbp, aed, egp, kwd, bhd, omr, jod, iqd,
+    sar,
+    usd,
+    eur,
+    gbp,
+    aed,
+    egp,
+    kwd,
+    bhd,
+    omr,
+    jod,
+    iqd,
   ];
 
   static Currency of(String code) {
@@ -41,10 +96,7 @@ class Currency {
 
 /// Rounding strategy applied when an exact result has more digits than the
 /// currency's [Currency.exponent].
-enum RoundingMode {
-  halfUp,
-  halfEven,
-}
+enum RoundingMode { halfUp, halfEven }
 
 /// Exact, fixed-precision decimal division. Never uses binary floating point.
 ///
@@ -70,9 +122,12 @@ Decimal divideDecimal(
   BigInt quotient = numerator ~/ denominator;
   final BigInt remainder = numerator % denominator;
   final BigInt twice = remainder * BigInt.from(2);
-  if (twice > denominator || (twice == denominator && mode == RoundingMode.halfUp)) {
+  if (twice > denominator ||
+      (twice == denominator && mode == RoundingMode.halfUp)) {
     quotient += BigInt.one;
-  } else if (twice == denominator && mode == RoundingMode.halfEven && quotient.isOdd) {
+  } else if (twice == denominator &&
+      mode == RoundingMode.halfEven &&
+      quotient.isOdd) {
     quotient += BigInt.one;
   }
   if (negative) quotient = -quotient;
@@ -115,7 +170,11 @@ class Money implements Comparable<Money> {
   }
 
   factory Money.fromInt(int minorUnits, String currency) {
-    return Money._(currency, Decimal.fromBigInt(BigInt.from(minorUnits)).shift(-Currency.of(currency).exponent));
+    return Money._(
+      currency,
+      Decimal.fromBigInt(BigInt.from(minorUnits))
+          .shift(-Currency.of(currency).exponent),
+    );
   }
 
   factory Money.parse(String value, String currency) {
@@ -148,7 +207,8 @@ class Money implements Comparable<Money> {
     return Money._(currency, (amount - other.amount).round(scale: exponent));
   }
 
-  Money operator *(Decimal factor) => Money.fromDecimal(amount * factor, currency);
+  Money operator *(Decimal factor) =>
+      Money.fromDecimal(amount * factor, currency);
 
   /// Divides by [divisor] with exact decimal rounding to the currency scale.
   Money dividedBy(Decimal divisor, {RoundingMode mode = RoundingMode.halfUp}) {
@@ -178,11 +238,18 @@ class Money implements Comparable<Money> {
 
   /// Splits this amount according to integer [weights], preserving the exact
   /// total using the largest-remainder method (no cent loss).
-  List<Money> allocate(List<int> weights, {RoundingMode mode = RoundingMode.halfUp}) {
+  List<Money> allocate(
+    List<int> weights, {
+    RoundingMode mode = RoundingMode.halfUp,
+  }) {
     if (weights.isEmpty) return <Money>[];
     final int totalWeight = weights.fold<int>(0, (sum, w) => sum + w);
     if (totalWeight <= 0) {
-      throw ArgumentError.value(weights, 'weights', 'Total weight must be positive');
+      throw ArgumentError.value(
+        weights,
+        'weights',
+        'Total weight must be positive',
+      );
     }
     final BigInt units = amount.shift(exponent).toBigInt();
     final BigInt total = BigInt.from(totalWeight);
@@ -198,12 +265,11 @@ class Money implements Comparable<Money> {
       allocated += base;
     }
     int leftover = (units - allocated).toInt();
-    final List<int> order = <int>[
-      for (int i = 0; i < weights.length; i++) i,
-    ]..sort((int a, int b) {
-      final int cmp = remainders[b].compareTo(remainders[a]);
-      return cmp != 0 ? cmp : a.compareTo(b);
-    });
+    final List<int> order = <int>[for (int i = 0; i < weights.length; i++) i]
+      ..sort((int a, int b) {
+        final int cmp = remainders[b].compareTo(remainders[a]);
+        return cmp != 0 ? cmp : a.compareTo(b);
+      });
     for (int i = 0; i < leftover && i < order.length; i++) {
       shares[order[i]] += BigInt.one;
     }
@@ -211,7 +277,10 @@ class Money implements Comparable<Money> {
     // always preserves the exact total independent of tie-breaking mode.
     assert(mode == RoundingMode.halfUp || mode == RoundingMode.halfEven);
     return shares
-        .map((BigInt s) => Money._(currency, Decimal.fromBigInt(s).shift(-exponent)))
+        .map(
+          (BigInt s) =>
+              Money._(currency, Decimal.fromBigInt(s).shift(-exponent)),
+        )
         .toList(growable: false);
   }
 
@@ -267,7 +336,18 @@ class Money implements Comparable<Money> {
   }
 
   static String _toArabicDigits(String input) {
-    const List<String> arabic = <String>['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    const List<String> arabic = <String>[
+      '٠',
+      '١',
+      '٢',
+      '٣',
+      '٤',
+      '٥',
+      '٦',
+      '٧',
+      '٨',
+      '٩',
+    ];
     return input.replaceAllMapped(RegExp(r'[0-9]'), (Match m) {
       return arabic[int.parse(m.group(0)!)];
     });
@@ -277,7 +357,8 @@ class Money implements Comparable<Money> {
 /// Reads an exact decimal amount from a storage map, defaulting to zero.
 Money moneyFromMap(Map<String, Object?> map, String key, String currency) {
   final Object? raw = map[key];
-  if (raw is String) return Money.tryParse(raw, currency) ?? Money.zero(currency);
+  if (raw is String)
+    return Money.tryParse(raw, currency) ?? Money.zero(currency);
   if (raw is num) return Money.parse(raw.toString(), currency);
   return Money.zero(currency);
 }

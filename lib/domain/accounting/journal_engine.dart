@@ -17,7 +17,7 @@ import 'package:muss/domain/entities/organization.dart';
 /// - immutability of posted entries (corrections go through [reverse])
 class JournalEngine {
   const JournalEngine(this._ids, {EventRecorder? recorder})
-      : _recorder = recorder ?? const NoopEventRecorder();
+    : _recorder = recorder ?? const NoopEventRecorder();
 
   final IdGenerator _ids;
   final EventRecorder _recorder;
@@ -68,14 +68,16 @@ class JournalEngine {
     }
 
     if (draft.lines.length < 2) {
-      throw const AccountingFailure('A journal entry requires at least two lines');
+      throw const AccountingFailure(
+        'A journal entry requires at least two lines',
+      );
     }
 
     final String functionalCurrency = org.functionalCurrency;
     final Decimal rate = draft.exchangeRate == null
         ? Decimal.one
         : Decimal.tryParse(draft.exchangeRate!) ??
-            (throw const AccountingFailure('Invalid exchange rate'));
+              (throw const AccountingFailure('Invalid exchange rate'));
     if (rate <= Decimal.zero) {
       throw const AccountingFailure('Exchange rate must be positive');
     }
@@ -89,20 +91,31 @@ class JournalEngine {
     final List<JournalLine> validated = <JournalLine>[];
     for (final JournalLine line in draft.lines) {
       lineNo++;
-      if (line.debit.currency != draft.currency || line.credit.currency != draft.currency) {
-        throw const AccountingFailure('Journal line currency does not match the entry currency');
+      if (line.debit.currency != draft.currency ||
+          line.credit.currency != draft.currency) {
+        throw const AccountingFailure(
+          'Journal line currency does not match the entry currency',
+        );
       }
       if (!line.isValid) {
         throw const AccountingFailure(
           'Each journal line must have exactly one positive side (debit or credit)',
         );
       }
-      final Account? account = await _account(line.accountId, draft.organizationId, tx);
+      final Account? account = await _account(
+        line.accountId,
+        draft.organizationId,
+        tx,
+      );
       if (account == null) {
-        throw AccountingFailure('Account ${line.accountId} does not exist in this organization');
+        throw AccountingFailure(
+          'Account ${line.accountId} does not exist in this organization',
+        );
       }
       if (!account.isActive || !account.isPostable) {
-        throw AccountingFailure('Account ${account.code} is not active and postable');
+        throw AccountingFailure(
+          'Account ${account.code} is not active and postable',
+        );
       }
       final Money debitBase = line.debit.convertTo(functionalCurrency, rate);
       final Money creditBase = line.credit.convertTo(functionalCurrency, rate);
@@ -213,7 +226,9 @@ class JournalEngine {
   }) async {
     final JournalEntry original = await _loadEntry(tx, entryId);
     if (original.status != JournalStatus.posted) {
-      throw const ImmutableRecordFailure('Only posted journals can be reversed');
+      throw const ImmutableRecordFailure(
+        'Only posted journals can be reversed',
+      );
     }
     final List<Map<String, Object?>> prior = await tx.query(
       'journal_entries',
@@ -251,7 +266,8 @@ class JournalEngine {
       JournalDraft(
         organizationId: original.organizationId,
         date: date,
-        description: 'Reversal of ${original.number}${reason == null ? '' : ': $reason'}',
+        description:
+            'Reversal of ${original.number}${reason == null ? '' : ': $reason'}',
         lines: reversedLines,
         branchId: original.branchId,
         referenceType: 'reversal',
@@ -300,7 +316,9 @@ class JournalEngine {
     );
     return JournalEntry.fromMap(
       rows.first,
-      lineRows.map((Map<String, Object?> r) => JournalLine.fromMap(r, currency)).toList(),
+      lineRows
+          .map((Map<String, Object?> r) => JournalLine.fromMap(r, currency))
+          .toList(),
     );
   }
 
@@ -314,7 +332,11 @@ class JournalEngine {
     return rows.isEmpty ? null : Organization.fromMap(rows.first);
   }
 
-  Future<Account?> _account(String id, String organizationId, StorageExecutor tx) async {
+  Future<Account?> _account(
+    String id,
+    String organizationId,
+    StorageExecutor tx,
+  ) async {
     final List<Map<String, Object?>> rows = await tx.query(
       'accounts',
       where: 'id = ? AND organization_id = ?',
@@ -339,7 +361,10 @@ class JournalEngine {
     return rows.isEmpty ? null : FinancialPeriod.fromMap(rows.first);
   }
 
-  Future<String> _nextJournalNumber(String organizationId, StorageExecutor tx) async {
+  Future<String> _nextJournalNumber(
+    String organizationId,
+    StorageExecutor tx,
+  ) async {
     final List<Map<String, Object?>> rows = await tx.query(
       'journal_entries',
       where: 'organization_id = ?',
@@ -379,5 +404,6 @@ class JournalEngine {
     });
   }
 
-  static String _dateText(DateTime date) => date.toIso8601String().substring(0, 10);
+  static String _dateText(DateTime date) =>
+      date.toIso8601String().substring(0, 10);
 }

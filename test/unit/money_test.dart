@@ -23,7 +23,11 @@ void main() {
     test('allocates largest remainder without losing minor units', () {
       final Money amount = Money.parse('10.00', 'SAR');
       final List<Money> parts = amount.allocate(<int>[1, 1, 1]);
-      expect(parts.map((Money m) => m.toString()), <String>['3.34', '3.33', '3.33']);
+      expect(parts.map((Money m) => m.toString()), <String>[
+        '3.34',
+        '3.33',
+        '3.33',
+      ]);
       expect(
         parts.fold<Money>(Money.zero('SAR'), (Money s, Money m) => s + m),
         amount,
@@ -32,7 +36,10 @@ void main() {
 
     test('converts with explicit historical exchange rate', () {
       final Money amount = Money.parse('100.00', 'USD');
-      expect(amount.convertTo('SAR', Decimal.parse('3.75')), Money.parse('375.00', 'SAR'));
+      expect(
+        amount.convertTo('SAR', Decimal.parse('3.75')),
+        Money.parse('375.00', 'SAR'),
+      );
     });
 
     test('percentage and division use exact rounding', () {

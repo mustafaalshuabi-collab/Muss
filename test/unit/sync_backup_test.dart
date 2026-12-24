@@ -70,28 +70,39 @@ void main() {
     });
 
     test('records explicit conflict without overwriting local data', () async {
-      final BackendClient client = clientFor((http.BaseRequest _) => http.Response(
-            jsonEncode(<String, Object?>[<String, Object?>{'version': 9}]),
-            409,
-          ));
+      final BackendClient client = clientFor(
+        (http.BaseRequest _) => http.Response(
+          jsonEncode(<String, Object?>[
+            <String, Object?>{'version': 9},
+          ]),
+          409,
+        ),
+      );
       expect(await outbox.sync(storage, client), 0);
       final List<OutboxEvent> events = await outbox.events(storage);
       expect(events.single.status, OutboxStatus.conflict);
       expect(events.single.lastError, contains('409'));
-      final List<Map<String, Object?>> conflicts = await storage.query('sync_conflicts');
+      final List<Map<String, Object?>> conflicts = await storage.query(
+        'sync_conflicts',
+      );
       expect(conflicts, hasLength(1));
       expect(conflicts.single['remote_payload_json'], contains('"version":9'));
       client.close();
     });
 
     test('retries failed events and recovers stale syncing events', () async {
-      final BackendClient failing = clientFor((http.BaseRequest _) => http.Response('error', 500));
+      final BackendClient failing = clientFor(
+        (http.BaseRequest _) => http.Response('error', 500),
+      );
       expect(await outbox.sync(storage, failing), 0);
       expect((await outbox.events(storage)).single.status, OutboxStatus.failed);
       failing.close();
 
       await outbox.retryFailed(storage);
-      expect((await outbox.events(storage)).single.status, OutboxStatus.pending);
+      expect(
+        (await outbox.events(storage)).single.status,
+        OutboxStatus.pending,
+      );
 
       await storage.update(
         'outbox_events',
@@ -100,7 +111,10 @@ void main() {
         whereArgs: <Object?>[(await outbox.events(storage)).single.eventId],
       );
       expect(await outbox.recoverStaleEvents(storage), 1);
-      expect((await outbox.events(storage)).single.status, OutboxStatus.pending);
+      expect(
+        (await outbox.events(storage)).single.status,
+        OutboxStatus.pending,
+      );
     });
   });
 
@@ -110,7 +124,11 @@ void main() {
       expect(snapshot.tables['organizations'], hasLength(1));
       final String json = snapshot.toJson();
 
-      await storage.delete('organizations', where: '1 = 1', whereArgs: const <Object?>[]);
+      await storage.delete(
+        'organizations',
+        where: '1 = 1',
+        whereArgs: const <Object?>[],
+      );
       expect(await storage.query('organizations'), isEmpty);
 
       await backup.restore(storage, json);
@@ -119,8 +137,10 @@ void main() {
 
     test('rejects tampered snapshots and invalid formats', () async {
       final BackupSnapshot snapshot = await backup.export(storage);
-      final Map<String, Object?> tampered = jsonDecode(snapshot.toJson()) as Map<String, Object?>;
-      (tampered['tables'] as Map<String, Object?>)['app_settings'] = <Object?>[];
+      final Map<String, Object?> tampered =
+          jsonDecode(snapshot.toJson()) as Map<String, Object?>;
+      (tampered['tables'] as Map<String, Object?>)['app_settings'] =
+          <Object?>[];
       await expectLater(
         backup.restore(storage, jsonEncode(tampered)),
         throwsA(isA<ValidationFailure>()),

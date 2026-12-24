@@ -45,108 +45,118 @@ void main() {
     payroll = PayrollService(testIds, journalEngine: engine);
     assets = FixedAssetService(testIds, journalEngine: engine);
     warehouseId = await firstId(storage, 'warehouses');
-    cashAccountId = await firstId(storage, 'cash_accounts', where: "name = 'Cash on Hand'");
+    cashAccountId = await firstId(
+      storage,
+      'cash_accounts',
+      where: "name = 'Cash on Hand'",
+    );
   });
 
   group('DocumentService', () {
-    test('purchase bill and sales invoice post balanced journals, tax and COGS', () async {
-      final Contact supplier = await addContact(
-        storage,
-        organizationId: org.id,
-        kind: ContactKind.supplier,
-        name: 'Supplier A',
-      );
-      final Contact customer = await addContact(
-        storage,
-        organizationId: org.id,
-        kind: ContactKind.customer,
-        name: 'Customer A',
-      );
-      final Product product = await addProduct(
-        storage,
-        organizationId: org.id,
-        sku: 'W-1',
-        name: 'Widget',
-        salePrice: money('20.00'),
-        purchasePrice: money('10.00'),
-      );
-      final TaxRate vat = await addTaxRate(storage, organizationId: org.id, rate: '15');
-
-      final BusinessDocument bill = await documents.create(
-        storage,
-        DocumentInput(
-          organizationId: org.id,
-          kind: DocumentKind.purchaseBill,
-          contactId: supplier.id,
-          date: DateTime(2026, 2, 1),
-          warehouseId: warehouseId,
-          lines: <DocumentLineInput>[
-            DocumentLineInput(
-              productId: product.id,
-              description: 'Widgets',
-              quantity: '10',
-              unitPrice: money('10.00'),
-              taxRateId: vat.id,
-            ),
-          ],
-          idempotencyKey: 'bill-1',
-        ),
-      );
-      expect(bill.subtotal, money('100.00'));
-      expect(bill.taxAmount, money('15.00'));
-      expect(bill.total, money('115.00'));
-      expect(
-        await inventory.quantityOnHand(
+    test(
+      'purchase bill and sales invoice post balanced journals, tax and COGS',
+      () async {
+        final Contact supplier = await addContact(
           storage,
           organizationId: org.id,
-          warehouseId: warehouseId,
-          productId: product.id,
-        ),
-        Decimal.parse('10'),
-      );
-
-      final BusinessDocument invoice = await documents.create(
-        storage,
-        DocumentInput(
-          organizationId: org.id,
-          kind: DocumentKind.salesInvoice,
-          contactId: customer.id,
-          date: DateTime(2026, 2, 10),
-          warehouseId: warehouseId,
-          lines: <DocumentLineInput>[
-            DocumentLineInput(
-              productId: product.id,
-              description: 'Widgets',
-              quantity: '4',
-              unitPrice: money('20.00'),
-              taxRateId: vat.id,
-            ),
-          ],
-          idempotencyKey: 'invoice-1',
-        ),
-      );
-      expect(invoice.subtotal, money('80.00'));
-      expect(invoice.taxAmount, money('12.00'));
-      expect(invoice.total, money('92.00'));
-
-      final TrialBalance tb = await const FinancialStatementService().trialBalance(
-        storage,
-        org.id,
-        ReportFilter(currency: 'SAR'),
-      );
-      expect(tb.isBalanced, isTrue);
-      expect(
-        await inventory.quantityOnHand(
+          kind: ContactKind.supplier,
+          name: 'Supplier A',
+        );
+        final Contact customer = await addContact(
           storage,
           organizationId: org.id,
-          warehouseId: warehouseId,
-          productId: product.id,
-        ),
-        Decimal.parse('6'),
-      );
-      final List<Map<String, Object?>> allJournals = await storage.query('journal_entries');
-      expect(allJournals, hasLength(3)); // purchase + sales + COGS
-    });
+          kind: ContactKind.customer,
+          name: 'Customer A',
+        );
+        final Product product = await addProduct(
+          storage,
+          organizationId: org.id,
+          sku: 'W-1',
+          name: 'Widget',
+          salePrice: money('20.00'),
+          purchasePrice: money('10.00'),
+        );
+        final TaxRate vat = await addTaxRate(
+          storage,
+          organizationId: org.id,
+          rate: '15',
+        );
+
+        final BusinessDocument bill = await documents.create(
+          storage,
+          DocumentInput(
+            organizationId: org.id,
+            kind: DocumentKind.purchaseBill,
+            contactId: supplier.id,
+            date: DateTime(2026, 2, 1),
+            warehouseId: warehouseId,
+            lines: <DocumentLineInput>[
+              DocumentLineInput(
+                productId: product.id,
+                description: 'Widgets',
+                quantity: '10',
+                unitPrice: money('10.00'),
+                taxRateId: vat.id,
+              ),
+            ],
+            idempotencyKey: 'bill-1',
+          ),
+        );
+        expect(bill.subtotal, money('100.00'));
+        expect(bill.taxAmount, money('15.00'));
+        expect(bill.total, money('115.00'));
+        expect(
+          await inventory.quantityOnHand(
+            storage,
+            organizationId: org.id,
+            warehouseId: warehouseId,
+            productId: product.id,
+          ),
+          Decimal.parse('10'),
+        );
+
+        final BusinessDocument invoice = await documents.create(
+          storage,
+          DocumentInput(
+            organizationId: org.id,
+            kind: DocumentKind.salesInvoice,
+            contactId: customer.id,
+            date: DateTime(2026, 2, 10),
+            warehouseId: warehouseId,
+            lines: <DocumentLineInput>[
+              DocumentLineInput(
+                productId: product.id,
+                description: 'Widgets',
+                quantity: '4',
+                unitPrice: money('20.00'),
+                taxRateId: vat.id,
+              ),
+            ],
+            idempotencyKey: 'invoice-1',
+          ),
+        );
+        expect(invoice.subtotal, money('80.00'));
+        expect(invoice.taxAmount, money('12.00'));
+        expect(invoice.total, money('92.00'));
+
+        final TrialBalance tb = await const FinancialStatementService()
+            .trialBalance(storage, org.id, ReportFilter(currency: 'SAR'));
+        expect(tb.isBalanced, isTrue);
+        expect(
+          await inventory.quantityOnHand(
+            storage,
+            organizationId: org.id,
+            warehouseId: warehouseId,
+            productId: product.id,
+          ),
+          Decimal.parse('6'),
+        );
+        final List<Map<String, Object?>> allJournals = await storage.query(
+          'journal_entries',
+        );
+        expect(allJournals, hasLength(3)); // purchase + sales + COGS
+      },
+    );
 
     test('idempotency key prevents duplicate documents', () async {
       final Contact customer = await addContact(
@@ -160,7 +170,11 @@ void main() {
         contactId: customer.id,
         date: DateTime(2026, 2, 10),
         lines: <DocumentLineInput>[
-          DocumentLineInput(description: 'Consulting', quantity: '1', unitPrice: money('100.00')),
+          DocumentLineInput(
+            description: 'Consulting',
+            quantity: '1',
+            unitPrice: money('100.00'),
+          ),
         ],
         idempotencyKey: 'repeat-key',
       );
@@ -186,7 +200,11 @@ void main() {
             contactId: supplier.id,
             date: DateTime(2026, 2, 10),
             lines: <DocumentLineInput>[
-              DocumentLineInput(description: 'X', quantity: '1', unitPrice: money('10.00')),
+              DocumentLineInput(
+                description: 'X',
+                quantity: '1',
+                unitPrice: money('10.00'),
+              ),
             ],
           ),
         ),
@@ -196,60 +214,70 @@ void main() {
   });
 
   group('PaymentService', () {
-    test('receipt posts cash/AR journal and reduces outstanding balance', () async {
-      final Contact customer = await addContact(
-        storage,
-        organizationId: org.id,
-        kind: ContactKind.customer,
-      );
-      final BusinessDocument invoice = await documents.create(
-        storage,
-        DocumentInput(
-          organizationId: org.id,
-          kind: DocumentKind.salesInvoice,
-          contactId: customer.id,
-          date: DateTime(2026, 2, 10),
-          lines: <DocumentLineInput>[
-            DocumentLineInput(description: 'Service', quantity: '1', unitPrice: money('100.00')),
-          ],
-        ),
-      );
-      final Payment payment = await payments.record(
-        storage,
-        organizationId: org.id,
-        kind: PaymentKind.receipt,
-        contactId: customer.id,
-        date: DateTime(2026, 2, 20),
-        amount: money('40.00'),
-        cashAccountId: cashAccountId,
-        documentId: invoice.id,
-        idempotencyKey: 'receipt-1',
-      );
-      expect(payment.amount, money('40.00'));
-      final BusinessDocument updated = (await documents.list(storage, org.id)).single;
-      expect(updated.outstanding, money('60.00'));
-      expect(
-        (await const FinancialStatementService().trialBalance(
+    test(
+      'receipt posts cash/AR journal and reduces outstanding balance',
+      () async {
+        final Contact customer = await addContact(
           storage,
-          org.id,
-          ReportFilter(currency: 'SAR'),
-        )).isBalanced,
-        isTrue,
-      );
-      await expectLater(
-        payments.record(
+          organizationId: org.id,
+          kind: ContactKind.customer,
+        );
+        final BusinessDocument invoice = await documents.create(
+          storage,
+          DocumentInput(
+            organizationId: org.id,
+            kind: DocumentKind.salesInvoice,
+            contactId: customer.id,
+            date: DateTime(2026, 2, 10),
+            lines: <DocumentLineInput>[
+              DocumentLineInput(
+                description: 'Service',
+                quantity: '1',
+                unitPrice: money('100.00'),
+              ),
+            ],
+          ),
+        );
+        final Payment payment = await payments.record(
           storage,
           organizationId: org.id,
           kind: PaymentKind.receipt,
           contactId: customer.id,
-          date: DateTime(2026, 2, 21),
-          amount: money('70.00'),
+          date: DateTime(2026, 2, 20),
+          amount: money('40.00'),
           cashAccountId: cashAccountId,
           documentId: invoice.id,
-        ),
-        throwsA(isA<ValidationFailure>()),
-      );
-    });
+          idempotencyKey: 'receipt-1',
+        );
+        expect(payment.amount, money('40.00'));
+        final BusinessDocument updated = (await documents.list(
+          storage,
+          org.id,
+        )).single;
+        expect(updated.outstanding, money('60.00'));
+        expect(
+          (await const FinancialStatementService().trialBalance(
+            storage,
+            org.id,
+            ReportFilter(currency: 'SAR'),
+          )).isBalanced,
+          isTrue,
+        );
+        await expectLater(
+          payments.record(
+            storage,
+            organizationId: org.id,
+            kind: PaymentKind.receipt,
+            contactId: customer.id,
+            date: DateTime(2026, 2, 21),
+            amount: money('70.00'),
+            cashAccountId: cashAccountId,
+            documentId: invoice.id,
+          ),
+          throwsA(isA<ValidationFailure>()),
+        );
+      },
+    );
   });
 
   group('PayrollService', () {

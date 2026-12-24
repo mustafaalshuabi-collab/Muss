@@ -89,7 +89,9 @@ final statementsProvider = Provider<FinancialStatementService>(
   (_) => const FinancialStatementService(),
 );
 
-final backupServiceProvider = Provider<BackupService>((_) => const BackupService());
+final backupServiceProvider = Provider<BackupService>(
+  (_) => const BackupService(),
+);
 
 final secureStorageProvider = Provider<FlutterSecureStorage>(
   (_) => const FlutterSecureStorage(),
@@ -181,7 +183,9 @@ class LocaleNotifier extends Notifier<Locale> {
   }
 }
 
-final localeProvider = NotifierProvider<LocaleNotifier, Locale>(LocaleNotifier.new);
+final localeProvider = NotifierProvider<LocaleNotifier, Locale>(
+  LocaleNotifier.new,
+);
 
 class ThemeModeNotifier extends Notifier<ThemeMode> {
   static const String _prefKey = 'muss_theme_mode';
