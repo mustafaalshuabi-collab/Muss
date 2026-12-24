@@ -14,7 +14,7 @@ import 'package:muss/domain/services/document_service.dart';
 import 'package:muss/domain/services/fixed_asset_service.dart';
 import 'package:muss/domain/services/payment_service.dart';
 import 'package:muss/domain/services/payroll_service.dart';
-import 'package:muss/test/helpers/fixtures.dart';
+import '../helpers/fixtures.dart';
 
 void main() {
   late InMemoryStorage storage;

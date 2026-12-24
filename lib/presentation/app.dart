@@ -1,11 +1,12 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:muss/core/l10n/app_localizations.dart';
 import 'package:muss/core/theme/app_theme.dart';
 import 'package:muss/presentation/providers/app_providers.dart';
 import 'package:muss/presentation/router/app_router.dart';
-
 class MussApp extends ConsumerWidget {
   const MussApp({super.key});
 

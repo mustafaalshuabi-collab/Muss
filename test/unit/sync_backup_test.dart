@@ -8,7 +8,7 @@ import 'package:muss/data/remote/backend_client.dart';
 import 'package:muss/data/storage/in_memory_storage.dart';
 import 'package:muss/data/sync/outbox_service.dart';
 import 'package:muss/domain/entities/organization.dart';
-import 'package:muss/test/helpers/fixtures.dart';
+import '../helpers/fixtures.dart';
 
 class _FakeHttpClient extends http.BaseClient {
   _FakeHttpClient(this._responder);
@@ -72,9 +72,7 @@ void main() {
     test('records explicit conflict without overwriting local data', () async {
       final BackendClient client = clientFor(
         (http.BaseRequest _) => http.Response(
-          jsonEncode(<String, Object?>[
-            <String, Object?>{'version': 9},
-          ]),
+          jsonEncode(<String, Object?>{'version': 9}),
           409,
         ),
       );

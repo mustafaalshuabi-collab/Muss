@@ -1,3 +1,4 @@
+
 import 'package:decimal/decimal.dart';
 import 'package:muss/core/errors/failures.dart';
 import 'package:muss/core/events/event_recorder.dart';
@@ -8,9 +9,9 @@ import 'package:muss/domain/accounting/chart_of_accounts.dart';
 import 'package:muss/domain/accounting/inventory_service.dart';
 import 'package:muss/domain/accounting/journal_engine.dart';
 import 'package:muss/domain/accounting/tax_engine.dart';
+import 'package:muss/domain/entities/accounting.dart';
 import 'package:muss/domain/entities/commerce.dart';
 import 'package:muss/domain/entities/organization.dart';
-
 class DocumentLineInput {
   const DocumentLineInput({
     this.productId,

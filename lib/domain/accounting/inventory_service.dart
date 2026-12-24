@@ -95,7 +95,7 @@ class InventoryService {
     }
 
     final Money consumedCost;
-    final Money newAverage;
+    final Money averageBefore;
     if (inflow) {
       consumedCost = Money.zero(currency);
       if (organization.defaultValuation == InventoryValuationMethod.fifo) {
@@ -109,42 +109,23 @@ class InventoryService {
           'unit_cost': unitCost.toString(),
           'reference_id': referenceId,
         });
-        newAverage = await _weightedAverageAfterInflow(
-          tx,
-          organizationId: orgId,
-          warehouseId: warehouseId,
-          productId: productId,
-          current: current,
-          currentAverage: await averageCost(
-            tx,
-            organizationId: orgId,
-            warehouseId: warehouseId,
-            productId: productId,
-            currency: currency,
-          ),
-          inflow: signed,
-          unitCost: unitCost,
-        );
-      } else {
-        newAverage = await _weightedAverageAfterInflow(
-          tx,
-          organizationId: orgId,
-          warehouseId: warehouseId,
-          productId: productId,
-          current: current,
-          currentAverage: await averageCost(
-            tx,
-            organizationId: orgId,
-            warehouseId: warehouseId,
-            productId: productId,
-            currency: currency,
-          ),
-          inflow: signed,
-          unitCost: unitCost,
-        );
       }
+      averageBefore = await averageCost(
+        tx,
+        organizationId: orgId,
+        warehouseId: warehouseId,
+        productId: productId,
+        currency: currency,
+      );
     } else {
       final Decimal outQty = signed.abs();
+      averageBefore = await averageCost(
+        tx,
+        organizationId: orgId,
+        warehouseId: warehouseId,
+        productId: productId,
+        currency: currency,
+      );
       if (organization.defaultValuation == InventoryValuationMethod.fifo) {
         consumedCost = await _consumeFifoLots(
           tx,
@@ -153,33 +134,24 @@ class InventoryService {
           productId: productId,
           quantity: outQty,
           currency: currency,
-          fallbackCost: await averageCost(
+          fallbackCost: averageBefore,
+        );
+      } else {
+        consumedCost = averageBefore * outQty;
+      }
+    }
+    final Money newAverage = inflow
+        ? await _weightedAverageAfterInflow(
             tx,
             organizationId: orgId,
             warehouseId: warehouseId,
             productId: productId,
-            currency: currency,
-          ),
-        );
-      } else {
-        final Money avg = await averageCost(
-          tx,
-          organizationId: orgId,
-          warehouseId: warehouseId,
-          productId: productId,
-          currency: currency,
-        );
-        consumedCost = avg * outQty;
-      }
-      newAverage = await averageCost(
-        tx,
-        organizationId: orgId,
-        warehouseId: warehouseId,
-        productId: productId,
-        currency: currency,
-      );
-      if (next == Decimal.zero) newAverage = Money.zero(currency);
-    }
+            current: current,
+            currentAverage: averageBefore,
+            inflow: signed,
+            unitCost: unitCost,
+          )
+        : (next == Decimal.zero ? Money.zero(currency) : averageBefore);
 
     final Money movementUnitCost = inflow
         ? unitCost

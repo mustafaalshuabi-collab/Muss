@@ -1,12 +1,13 @@
+
+/// Creates a tenant with its standard chart of accounts, first open financial
+/// No invented balances or demo financial figures are written.
+/// period, default cash accounts, tax rates, and first administrator.
 import 'package:muss/core/errors/failures.dart';
 import 'package:muss/core/storage/storage.dart';
 import 'package:muss/core/utils/id.dart';
 import 'package:muss/domain/accounting/chart_of_accounts.dart';
+import 'package:muss/domain/entities/accounting.dart';
 import 'package:muss/domain/entities/organization.dart';
-
-/// Creates a tenant with its standard chart of accounts, first open financial
-/// period, default cash accounts, tax rates, and first administrator.
-/// No invented balances or demo financial figures are written.
 class SetupService {
   const SetupService(this._ids);
 

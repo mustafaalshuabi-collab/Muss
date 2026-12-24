@@ -1,3 +1,6 @@
+
+/// Records customer receipts and supplier payments with optional invoice
+/// allocation, posting balanced cash/AR/AP journals atomically.
 import 'package:muss/core/errors/failures.dart';
 import 'package:muss/core/events/event_recorder.dart';
 import 'package:muss/core/money/money.dart';
@@ -5,10 +8,8 @@ import 'package:muss/core/storage/storage.dart';
 import 'package:muss/core/utils/id.dart';
 import 'package:muss/domain/accounting/chart_of_accounts.dart';
 import 'package:muss/domain/accounting/journal_engine.dart';
+import 'package:muss/domain/entities/accounting.dart';
 import 'package:muss/domain/entities/commerce.dart';
-
-/// Records customer receipts and supplier payments with optional invoice
-/// allocation, posting balanced cash/AR/AP journals atomically.
 class PaymentService {
   const PaymentService(
     this._ids, {

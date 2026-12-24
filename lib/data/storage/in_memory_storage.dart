@@ -380,13 +380,15 @@ class InMemoryStorage implements Storage {
     _ => throw ArgumentError('Unsupported operator: ${p.op}'),
   };
 
-  bool _likeMatch(Object? actual, Object? expected) {
+  static bool _likeMatch(Object? actual, Object? expected) {
     if (actual == null || expected == null) return false;
     final String pattern = expected.toString().replaceAll('%', '.*');
-    return RegExp('^$pattern\$').hasMatch(actual.toString());
+    return RegExp('^$pattern\$', caseSensitive: false).hasMatch(
+      actual.toString(),
+    );
   }
 
-  int _compare(Object? a, Object? b) {
+  static int _compare(Object? a, Object? b) {
     if (a == null && b == null) return 0;
     if (a == null) return -1;
     if (b == null) return 1;

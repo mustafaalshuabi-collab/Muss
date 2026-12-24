@@ -1,11 +1,12 @@
+
 import 'package:muss/core/errors/failures.dart';
 import 'package:muss/core/money/money.dart';
 import 'package:muss/core/storage/storage.dart';
 import 'package:muss/core/utils/id.dart';
 import 'package:muss/domain/accounting/chart_of_accounts.dart';
 import 'package:muss/domain/accounting/journal_engine.dart';
+import 'package:muss/domain/entities/accounting.dart';
 import 'package:muss/domain/entities/payroll_assets.dart';
-
 class PayslipInput {
   const PayslipInput({
     required this.employeeId,

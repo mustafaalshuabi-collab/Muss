@@ -162,14 +162,15 @@ class Money implements Comparable<Money> {
   bool get isPositive => amount > Decimal.zero;
   bool get isNegative => amount < Decimal.zero;
 
-  factory Money.zero(String currency) => Money._(currency, Decimal.zero);
+  factory Money.zero([String currency = 'SAR']) =>
+      Money._(currency, Decimal.zero);
 
-  factory Money.fromDecimal(Decimal amount, String currency) {
+  factory Money.fromDecimal(Decimal amount, [String currency = 'SAR']) {
     final int scale = Currency.of(currency).exponent;
     return Money._(currency, amount.round(scale: scale));
   }
 
-  factory Money.fromInt(int minorUnits, String currency) {
+  factory Money.fromInt(int minorUnits, [String currency = 'SAR']) {
     return Money._(
       currency,
       Decimal.fromBigInt(BigInt.from(minorUnits))
@@ -177,7 +178,7 @@ class Money implements Comparable<Money> {
     );
   }
 
-  factory Money.parse(String value, String currency) {
+  factory Money.parse(String value, [String currency = 'SAR']) {
     final Decimal? parsed = Decimal.tryParse(value.trim());
     if (parsed == null) {
       throw FormatException('Invalid decimal monetary value: "$value"');
@@ -185,7 +186,7 @@ class Money implements Comparable<Money> {
     return Money.fromDecimal(parsed, currency);
   }
 
-  static Money? tryParse(String? value, String currency) {
+  static Money? tryParse(String? value, [String currency = 'SAR']) {
     if (value == null || value.trim().isEmpty) return null;
     try {
       return Money.parse(value, currency);
@@ -196,6 +197,13 @@ class Money implements Comparable<Money> {
 
   Money abs() => Money._(currency, amount.abs());
   Money negate() => Money._(currency, -amount);
+
+  Money operator -() => negate();
+
+  bool operator >(Money other) => compareTo(other) > 0;
+  bool operator >=(Money other) => compareTo(other) >= 0;
+  bool operator <(Money other) => compareTo(other) < 0;
+  bool operator <=(Money other) => compareTo(other) <= 0;
 
   Money operator +(Money other) {
     _checkCurrency(other);
@@ -355,7 +363,11 @@ class Money implements Comparable<Money> {
 }
 
 /// Reads an exact decimal amount from a storage map, defaulting to zero.
-Money moneyFromMap(Map<String, Object?> map, String key, String currency) {
+Money moneyFromMap(
+  Map<String, Object?> map,
+  String key, [
+  String currency = 'SAR',
+]) {
   final Object? raw = map[key];
   if (raw is String)
     return Money.tryParse(raw, currency) ?? Money.zero(currency);

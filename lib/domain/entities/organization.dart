@@ -306,7 +306,7 @@ class AuditEvent {
   final String entityId;
   final String beforeJson;
   final String afterJson;
-  final DateTime createdAt;
+  final DateTime? createdAt;
 
   Map<String, Object?> toMap() => <String, Object?>{
     'id': id,
@@ -317,7 +317,7 @@ class AuditEvent {
     'entity_id': entityId,
     'before_json': beforeJson,
     'after_json': afterJson,
-    'created_at': createdAt.toIso8601String(),
+    'created_at': (createdAt ?? DateTime.now().toUtc()).toIso8601String(),
   };
 }
 
@@ -347,8 +347,8 @@ class OutboxEvent {
   final OutboxStatus status;
   final int attempts;
   final String lastError;
-  final DateTime createdAt;
-  final DateTime updatedAt;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
 
   Map<String, Object?> toMap() => <String, Object?>{
     'event_id': eventId,
@@ -360,8 +360,8 @@ class OutboxEvent {
     'status': status.name,
     'attempts': attempts,
     'last_error': lastError,
-    'created_at': createdAt.toIso8601String(),
-    'updated_at': updatedAt.toIso8601String(),
+    'created_at': (createdAt ?? DateTime.now().toUtc()).toIso8601String(),
+    'updated_at': (updatedAt ?? DateTime.now().toUtc()).toIso8601String(),
   };
 
   factory OutboxEvent.fromMap(Map<String, Object?> map) => OutboxEvent(

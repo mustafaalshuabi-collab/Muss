@@ -1,11 +1,12 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:muss/core/l10n/app_localizations.dart';
 import 'package:muss/core/theme/app_theme.dart';
+import 'package:muss/domain/entities/organization.dart';
 import 'package:muss/presentation/providers/app_providers.dart';
 import 'package:muss/presentation/router/app_router.dart';
-
 class _NavItem {
   const _NavItem(this.path, this.icon, this.label);
 
@@ -14,7 +15,7 @@ class _NavItem {
   final String Function(AppStrings s) label;
 }
 
-const List<_NavItem> _mobileNav = <_NavItem>[
+final List<_NavItem> _mobileNav = <_NavItem>[
   _NavItem(AppRoutes.dashboard, Icons.dashboard_outlined, (s) => s.dashboard),
   _NavItem(AppRoutes.sales, Icons.receipt_long_outlined, (s) => s.sales),
   _NavItem(
@@ -26,7 +27,7 @@ const List<_NavItem> _mobileNav = <_NavItem>[
   _NavItem(AppRoutes.reports, Icons.bar_chart_outlined, (s) => s.reports),
 ];
 
-const List<_NavItem> _secondaryNav = <_NavItem>[
+final List<_NavItem> _secondaryNav = <_NavItem>[
   _NavItem(AppRoutes.accounts, Icons.account_tree_outlined, (s) => s.accounts),
   _NavItem(AppRoutes.journal, Icons.book_outlined, (s) => s.journal),
   _NavItem(AppRoutes.contacts, Icons.people_outline, (s) => s.contacts),

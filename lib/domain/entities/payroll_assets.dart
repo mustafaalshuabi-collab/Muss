@@ -81,7 +81,7 @@ class PayrollRun {
   final DateTime endDate;
   final String status;
   final String? journalEntryId;
-  final DateTime createdAt;
+  final DateTime? createdAt;
 
   Map<String, Object?> toMap() => <String, Object?>{
     'id': id,
@@ -91,7 +91,7 @@ class PayrollRun {
     'end_date': endDate.toIso8601String().substring(0, 10),
     'status': status,
     'journal_entry_id': journalEntryId,
-    'created_at': createdAt.toIso8601String(),
+    'created_at': (createdAt ?? DateTime.now().toUtc()).toIso8601String(),
   };
 }
 

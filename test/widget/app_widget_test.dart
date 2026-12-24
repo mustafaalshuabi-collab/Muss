@@ -1,15 +1,16 @@
+
+import '../helpers/fixtures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muss/core/l10n/app_localizations.dart';
 import 'package:muss/core/storage/storage.dart';
 import 'package:muss/data/storage/in_memory_storage.dart';
+import 'package:muss/domain/entities/organization.dart';
 import 'package:muss/presentation/app.dart';
 import 'package:muss/presentation/providers/app_providers.dart';
 import 'package:muss/presentation/router/app_router.dart';
-import 'package:muss/test/helpers/fixtures.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 Future<InMemoryStorage> seededStorage() async {
   final InMemoryStorage storage = freshStorage();
   final Organization org = await createTestOrganization(

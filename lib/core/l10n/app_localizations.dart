@@ -241,7 +241,6 @@ class AppStrings {
   String get allAccounts => isArabic ? 'جميع الحسابات' : 'All Accounts';
   String get fromDate => isArabic ? 'من تاريخ' : 'From Date';
   String get toDate => isArabic ? 'إلى تاريخ' : 'To Date';
-  String get system => isArabic ? 'النظام' : 'System';
   String get lightMode => isArabic ? 'الوضع الفاتح' : 'Light mode';
   String get inclusive => isArabic ? 'شامل' : 'Inclusive';
   String get exclusive => isArabic ? 'غير شامل' : 'Exclusive';

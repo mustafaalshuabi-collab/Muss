@@ -1,7 +1,8 @@
+
+import 'package:decimal/decimal.dart';
 import 'package:muss/core/money/money.dart';
 import 'package:muss/core/storage/storage.dart';
 import 'package:muss/domain/entities/accounting.dart';
-
 class ReportFilter {
   const ReportFilter({
     this.fromDate,
@@ -412,12 +413,12 @@ class FinancialStatementService {
     if (filter.fromDate != null) {
       final List<PostedLine> prior = await postedLines(
         tx,
-        organizationId,
         ReportFilter(
           toDate: filter.fromDate!.subtract(const Duration(days: 1)),
           branchId: filter.branchId,
           currency: filter.currency,
         ),
+        organizationId,
       );
       for (final PostedLine line in prior) {
         if (cashAccountIds.contains(line.accountId)) {
@@ -444,7 +445,6 @@ class FinancialStatementService {
     if (account == null) return const <LedgerLine>[];
     final List<PostedLine> lines = await postedLines(
       tx,
-      organizationId,
       ReportFilter(
         fromDate: filter.fromDate,
         toDate: filter.toDate,
@@ -452,6 +452,7 @@ class FinancialStatementService {
         accountId: accountId,
         currency: filter.currency,
       ),
+      organizationId,
     );
     Money balance = account.openingBalance ?? Money.zero(filter.currency);
     final List<LedgerLine> result = <LedgerLine>[];
@@ -551,13 +552,20 @@ class FinancialStatementService {
 
   String _ratio(Money numerator, Money denominator) {
     if (denominator.isZero) return '—';
-    return (numerator.amount / denominator.amount).toStringAsFixed(2);
+    return divideDecimal(
+      numerator.amount,
+      denominator.amount,
+      scale: 2,
+    ).toStringAsFixed(2);
   }
 
   String _percent(Money numerator, Money denominator) {
     if (denominator.isZero) return '—';
-    return ((numerator.amount / denominator.amount) * Decimal.fromInt(100))
-        .toStringAsFixed(2);
+    return percentDecimal(
+      numerator.amount,
+      Decimal.fromInt(100),
+      scale: 2,
+    ).toStringAsFixed(2);
   }
 
   String _classify(Account counter) {

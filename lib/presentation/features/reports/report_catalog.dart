@@ -43,7 +43,7 @@ class ReportSpec {
 
 /// Twenty filterable, exportable reports. Every figure is derived from posted
 /// journal lines via [FinancialStatementService]; no hardcoded values exist.
-const List<ReportSpec> reportCatalog = <ReportSpec>[
+final List<ReportSpec> reportCatalog = <ReportSpec>[
   ReportSpec('trial_balance', (s) => s.trialBalance),
   ReportSpec('income_statement', (s) => s.incomeStatement),
   ReportSpec('balance_sheet', (s) => s.balanceSheet),
@@ -424,8 +424,8 @@ Future<ReportTable> buildReportTable({
     case 'journal_listing':
       final List<PostedLine> lines = await statements.postedLines(
         tx,
-        organizationId,
         filter,
+        organizationId,
       );
       return ReportTable(
         title: title(reportId),

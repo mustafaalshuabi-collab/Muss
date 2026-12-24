@@ -1,7 +1,7 @@
 /// Base type for all domain-level failures. Failures are values, not crashes;
 /// UI layers translate them into localized, actionable messages.
 abstract class Failure implements Exception {
-  const Failure(this.code, this.message);
+  const Failure({required this.code, required this.message});
 
   final String code;
   final String message;
@@ -11,39 +11,48 @@ abstract class Failure implements Exception {
 }
 
 class ValidationFailure extends Failure {
-  const ValidationFailure(super.message, {super.code = 'validation'});
+  const ValidationFailure(String message, {String code = 'validation'})
+    : super(code: code, message: message);
 }
 
 class AccountingFailure extends Failure {
-  const AccountingFailure(super.message, {super.code = 'accounting'});
+  const AccountingFailure(String message, {String code = 'accounting'})
+    : super(code: code, message: message);
 }
 
 class PermissionFailure extends Failure {
-  const PermissionFailure(super.message, {super.code = 'permission'});
+  const PermissionFailure(String message, {String code = 'permission'})
+    : super(code: code, message: message);
 }
 
 class PeriodClosedFailure extends Failure {
-  const PeriodClosedFailure(super.message, {super.code = 'period_closed'});
+  const PeriodClosedFailure(String message, {String code = 'period_closed'})
+    : super(code: code, message: message);
 }
 
 class ImmutableRecordFailure extends Failure {
-  const ImmutableRecordFailure(super.message, {super.code = 'immutable'});
+  const ImmutableRecordFailure(String message, {String code = 'immutable'})
+    : super(code: code, message: message);
 }
 
 class NotFoundFailure extends Failure {
-  const NotFoundFailure(super.message, {super.code = 'not_found'});
+  const NotFoundFailure(String message, {String code = 'not_found'})
+    : super(code: code, message: message);
 }
 
 class ConflictFailure extends Failure {
-  const ConflictFailure(super.message, {super.code = 'conflict'});
+  const ConflictFailure(String message, {String code = 'conflict'})
+    : super(code: code, message: message);
 }
 
 class StorageFailure extends Failure {
-  const StorageFailure(super.message, {super.code = 'storage'});
+  const StorageFailure(String message, {String code = 'storage'})
+    : super(code: code, message: message);
 }
 
 class NetworkFailure extends Failure {
-  const NetworkFailure(super.message, {super.code = 'network'});
+  const NetworkFailure(String message, {String code = 'network'})
+    : super(code: code, message: message);
 }
 
 /// Wraps an operation's outcome without throwing across layer boundaries.
