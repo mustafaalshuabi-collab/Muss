@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:muss/core/money/money.dart';
 import 'package:muss/data/backup/backup_service.dart';
 import 'package:muss/data/storage/schema.dart';
 import 'package:muss/data/storage/sqlite_storage.dart';
@@ -12,7 +11,6 @@ import 'package:muss/domain/services/setup_service.dart';
 
 import '../helpers/fixtures.dart';
 
-import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -50,7 +48,7 @@ void main() {
         amount: money('2500.00'),
       );
       final TrialBalance tb = await const FinancialStatementService()
-          .trialBalance(storage, org.id, ReportFilter(currency: 'SAR'));
+          .trialBalance(storage, org.id, const ReportFilter(currency: 'SAR'));
       expect(tb.isBalanced, isTrue);
       expect(tb.totalDebit, money('2500.00'));
 
@@ -83,7 +81,7 @@ void main() {
         (await const FinancialStatementService().trialBalance(
           storage,
           org.id,
-          ReportFilter(currency: 'SAR'),
+          const ReportFilter(currency: 'SAR'),
         )).isBalanced,
         isTrue,
       );

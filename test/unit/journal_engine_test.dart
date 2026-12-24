@@ -16,7 +16,6 @@ void main() {
   late JournalEngine engine;
   late String cash;
   late String capital;
-  late String revenue;
 
   setUp(() async {
     storage = freshStorage();
@@ -24,7 +23,6 @@ void main() {
     engine = JournalEngine(testIds);
     cash = acc(org.id, StandardChartOfAccounts.cash);
     capital = acc(org.id, StandardChartOfAccounts.ownersCapital);
-    revenue = acc(org.id, StandardChartOfAccounts.salesRevenue);
   });
 
   JournalDraft draft({

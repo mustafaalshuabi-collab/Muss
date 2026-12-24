@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muss/core/l10n/app_localizations.dart';
-import 'package:muss/core/money/money.dart';
 import 'package:muss/data/storage/in_memory_storage.dart';
 import 'package:muss/domain/accounting/chart_of_accounts.dart';
 import 'package:muss/domain/accounting/financial_statements.dart';
@@ -135,8 +134,8 @@ void main() {
       'all 20 catalog reports render real posted data in both locales',
       () async {
         expect(reportCatalog, hasLength(20));
-        final AppStrings en = AppStrings('en');
-        final AppStrings ar = AppStrings('ar');
+        const AppStrings en = AppStrings('en');
+        const AppStrings ar = AppStrings('ar');
         for (final ReportSpec spec in reportCatalog) {
           for (final AppStrings strings in <AppStrings>[en, ar]) {
             final ReportTable table = await buildReportTable(
@@ -167,7 +166,7 @@ void main() {
         tx: storage,
         organizationId: org.id,
         filter: filter,
-        strings: AppStrings('en'),
+        strings: const AppStrings('en'),
         locale: 'en',
       );
       expect(table.toCsv(), contains('Trial Balance'));

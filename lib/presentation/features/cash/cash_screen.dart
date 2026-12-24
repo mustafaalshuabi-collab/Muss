@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:muss/core/l10n/app_localizations.dart';
@@ -28,11 +29,11 @@ final _cashProvider = FutureProvider<CashOverview>((ref) async {
   final Storage storage = await ref.watch(storageProvider.future);
   final Organization? org = await ref.watch(activeOrganizationProvider.future);
   if (org == null) {
-    return CashOverview(
-      accounts: const <Map<String, Object?>>[],
-      balances: const <String, Money>{},
-      contacts: const <Map<String, Object?>>[],
-      payments: const <Map<String, Object?>>[],
+    return const CashOverview(
+      accounts: <Map<String, Object?>>[],
+      balances: <String, Money>{},
+      contacts: <Map<String, Object?>>[],
+      payments: <Map<String, Object?>>[],
     );
   }
   final String currency = org.functionalCurrency;

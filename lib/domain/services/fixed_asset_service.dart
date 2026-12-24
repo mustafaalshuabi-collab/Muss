@@ -1,4 +1,4 @@
-/// Fixed asset registration, depreciation postings and disposal accounting.
+// Fixed asset registration, depreciation postings and disposal accounting.
 import 'package:muss/core/errors/failures.dart';
 import 'package:muss/core/money/money.dart';
 import 'package:muss/core/storage/storage.dart';
@@ -40,8 +40,9 @@ class FixedAssetService {
       whereArgs: <Object?>[paidFromCashAccountId, organizationId],
       limit: 1,
     );
-    if (cashRows.isEmpty)
+    if (cashRows.isEmpty) {
       throw const NotFoundFailure('Cash or bank account not found');
+    }
     final String creditAccount = cashRows.first['account_id'] as String;
     final String assetAccount = StandardChartOfAccounts.idFor(
       organizationId,
@@ -109,8 +110,9 @@ class FixedAssetService {
     );
     if (rows.isEmpty) throw const NotFoundFailure('Fixed asset not found');
     final FixedAsset asset = FixedAsset.fromMap(rows.first);
-    if (asset.status != 'active')
+    if (asset.status != 'active') {
       throw const ConflictFailure('Asset is disposed');
+    }
     final String scheduleKey = '$assetId:${_dateText(periodDate)}';
     final List<Map<String, Object?>> existing = await tx.query(
       'depreciation_schedules',
@@ -184,8 +186,9 @@ class FixedAssetService {
     );
     if (rows.isEmpty) throw const NotFoundFailure('Fixed asset not found');
     final FixedAsset asset = FixedAsset.fromMap(rows.first);
-    if (asset.status != 'active')
+    if (asset.status != 'active') {
       throw const ConflictFailure('Asset is already disposed');
+    }
     if (proceeds.currency != asset.acquisitionCost.currency) {
       throw const ValidationFailure('Disposal proceeds currency mismatch');
     }

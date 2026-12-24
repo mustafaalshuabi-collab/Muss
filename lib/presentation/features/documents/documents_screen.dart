@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -87,7 +88,7 @@ class DocumentsScreen extends ConsumerWidget {
             : ListView.separated(
                 padding: const EdgeInsets.fromLTRB(18, 18, 18, 96),
                 itemCount: data.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
                 itemBuilder: (BuildContext context, int index) {
                   final BusinessDocument doc = data[index];
                   return Card(
@@ -212,7 +213,8 @@ class DocumentsScreen extends ConsumerWidget {
       where: 'organization_id = ? AND is_active = 1',
       whereArgs: <Object?>[org.id],
     );
-    if (contactRows.isEmpty || !context.mounted) {
+    if (!context.mounted) return;
+    if (contactRows.isEmpty) {
       showFailure(context, s.noDataHint);
       return;
     }
@@ -318,9 +320,10 @@ class DocumentsScreen extends ConsumerWidget {
                                                           ? p['sale_price']
                                                           : p['purchase_price'])
                                                       as String?;
-                                              if (price != null)
+                                              if (price != null) {
                                                 entry.value.unitPrice.text =
                                                     price;
+                                              }
                                               entry.value.taxRateId =
                                                   p['tax_rate_id'] as String?;
                                             }
@@ -377,7 +380,7 @@ class DocumentsScreen extends ConsumerWidget {
                                     width: 92,
                                     child: TextField(
                                       controller: entry.value.discount,
-                                      decoration: InputDecoration(
+                                      decoration: const InputDecoration(
                                         labelText: '%',
                                       ),
                                       keyboardType: TextInputType.number,
@@ -471,10 +474,10 @@ class DocumentsScreen extends ConsumerWidget {
     }
     try {
       final AppUser? user = ref.read(currentUserProvider);
-      final String? permission = isSales
+      final String permission = isSales
           ? Permissions.salesCreate
           : Permissions.purchaseCreate;
-      if (user != null && permission != null && !user.has(permission)) {
+      if (user != null && !user.has(permission)) {
         throw PermissionFailure(s.noPermission);
       }
       await storage.transaction((StorageExecutor tx) async {
@@ -517,7 +520,8 @@ class DocumentsScreen extends ConsumerWidget {
       where: 'organization_id = ? AND is_active = 1',
       whereArgs: <Object?>[org.id],
     );
-    if (cashRows.isEmpty || !context.mounted) {
+    if (!context.mounted) return;
+    if (cashRows.isEmpty) {
       showFailure(context, s.noDataHint);
       return;
     }

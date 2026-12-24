@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 import 'package:decimal/decimal.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -434,8 +435,9 @@ class DashboardScreen extends ConsumerWidget {
           ),
         ) ??
         false;
-    if (!created || !context.mounted || nameController.text.trim().isEmpty)
+    if (!created || !context.mounted || nameController.text.trim().isEmpty) {
       return;
+    }
     try {
       final Storage storage = await ref.read(storageProvider.future);
       await ref
@@ -502,8 +504,8 @@ class _RevenueChart extends StatelessWidget {
     return BarChart(
       BarChartData(
         maxY: maxY * 1.15,
-        borderData: FlBorderData(show: false),
-        gridData: FlGridData(show: true, drawVerticalLine: false),
+        borderData: const FlBorderData(show: false),
+        gridData: const FlGridData(show: true, drawVerticalLine: false),
         titlesData: FlTitlesData(
           topTitles: const AxisTitles(
             sideTitles: SideTitles(showTitles: false),

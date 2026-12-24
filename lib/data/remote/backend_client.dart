@@ -29,14 +29,13 @@ class BackendNetworkException extends BackendException {
 class BackendClient {
   BackendClient({
     required String baseUrl,
-    required String anonKey,
+    required this.anonKey,
     http.Client? httpClient,
   }) : _baseUrl = _normalize(baseUrl),
-       _anonKey = anonKey,
        _client = httpClient ?? http.Client();
 
   final String _baseUrl;
-  final String _anonKey;
+  final String anonKey;
   final http.Client _client;
 
   String? accessToken;
@@ -49,7 +48,7 @@ class BackendClient {
     return uri.toString().replaceFirst(RegExp(r'/+$'), '');
   }
 
-  bool get isConfigured => _baseUrl.isNotEmpty && _anonKey.isNotEmpty;
+  bool get isConfigured => _baseUrl.isNotEmpty && anonKey.isNotEmpty;
 
   Future<void> upsert({
     required String table,
@@ -69,7 +68,7 @@ class BackendClient {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
           'Authorization': 'Bearer $jwt',
-          'apikey': _anonKey,
+          'apikey': anonKey,
           'Prefer': 'return=representation,resolution=merge-duplicates',
           'Idempotency-Key': idempotencyKey,
         },

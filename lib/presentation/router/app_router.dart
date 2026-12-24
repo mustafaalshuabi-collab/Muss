@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -80,48 +81,48 @@ GoRouter createAppRouter(Ref ref) {
         routes: <GoRoute>[
           GoRoute(
             path: AppRoutes.dashboard,
-            builder: (_, __) => const DashboardScreen(),
+            builder: (_, _) => const DashboardScreen(),
           ),
           GoRoute(
             path: AppRoutes.accounts,
-            builder: (_, __) => const AccountsScreen(),
+            builder: (_, _) => const AccountsScreen(),
           ),
           GoRoute(
             path: AppRoutes.journal,
-            builder: (_, __) => const JournalScreen(),
+            builder: (_, _) => const JournalScreen(),
           ),
           GoRoute(
             path: AppRoutes.sales,
-            builder: (_, __) => const DocumentsScreen(kind: 'sales'),
+            builder: (_, _) => const DocumentsScreen(kind: 'sales'),
           ),
           GoRoute(
             path: AppRoutes.purchases,
-            builder: (_, __) => const DocumentsScreen(kind: 'purchase'),
+            builder: (_, _) => const DocumentsScreen(kind: 'purchase'),
           ),
           GoRoute(
             path: AppRoutes.inventory,
-            builder: (_, __) => const InventoryScreen(),
+            builder: (_, _) => const InventoryScreen(),
           ),
           GoRoute(
             path: AppRoutes.contacts,
-            builder: (_, __) => const ContactsScreen(),
+            builder: (_, _) => const ContactsScreen(),
           ),
-          GoRoute(path: AppRoutes.cash, builder: (_, __) => const CashScreen()),
+          GoRoute(path: AppRoutes.cash, builder: (_, _) => const CashScreen()),
           GoRoute(
             path: AppRoutes.reports,
-            builder: (_, __) => const ReportsScreen(),
+            builder: (_, _) => const ReportsScreen(),
           ),
           GoRoute(
             path: AppRoutes.payroll,
-            builder: (_, __) => const PayrollScreen(),
+            builder: (_, _) => const PayrollScreen(),
           ),
           GoRoute(
             path: AppRoutes.assets,
-            builder: (_, __) => const AssetsScreen(),
+            builder: (_, _) => const AssetsScreen(),
           ),
           GoRoute(
             path: AppRoutes.settings,
-            builder: (_, __) => const SettingsScreen(),
+            builder: (_, _) => const SettingsScreen(),
           ),
         ],
       ),

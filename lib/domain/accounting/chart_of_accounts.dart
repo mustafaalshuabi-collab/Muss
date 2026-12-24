@@ -7,7 +7,7 @@ abstract final class StandardChartOfAccounts {
       '${organizationId}_acc_$code';
 
   static List<Account> forOrganization(String organizationId, String currency) {
-    final List<_Template> templates = _templates;
+    const List<_Template> templates = _templates;
     final Map<String, String> ids = <String, String>{
       for (final _Template t in templates)
         t.code: idFor(organizationId, t.code),

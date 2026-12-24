@@ -272,7 +272,7 @@ class Money implements Comparable<Money> {
       remainders.add(raw % total);
       allocated += base;
     }
-    int leftover = (units - allocated).toInt();
+    final int leftover = (units - allocated).toInt();
     final List<int> order = <int>[for (int i = 0; i < weights.length; i++) i]
       ..sort((int a, int b) {
         final int cmp = remainders[b].compareTo(remainders[a]);
@@ -369,8 +369,9 @@ Money moneyFromMap(
   String currency = 'SAR',
 ]) {
   final Object? raw = map[key];
-  if (raw is String)
+  if (raw is String) {
     return Money.tryParse(raw, currency) ?? Money.zero(currency);
+  }
   if (raw is num) return Money.parse(raw.toString(), currency);
   return Money.zero(currency);
 }

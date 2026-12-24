@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:muss/core/l10n/app_localizations.dart';
@@ -26,10 +27,10 @@ final _payrollProvider = FutureProvider<PayrollOverview>((ref) async {
   final Storage storage = await ref.watch(storageProvider.future);
   final Organization? org = await ref.watch(activeOrganizationProvider.future);
   if (org == null) {
-    return PayrollOverview(
-      employees: const <Employee>[],
-      runs: const <Map<String, Object?>>[],
-      cashAccounts: const <Map<String, Object?>>[],
+    return const PayrollOverview(
+      employees: <Employee>[],
+      runs: <Map<String, Object?>>[],
+      cashAccounts: <Map<String, Object?>>[],
     );
   }
   final List<Map<String, Object?>> employeeRows = await storage.query(
@@ -198,8 +199,9 @@ class PayrollScreen extends ConsumerWidget {
     if (!ok ||
         !context.mounted ||
         code.text.trim().isEmpty ||
-        name.text.trim().isEmpty)
+        name.text.trim().isEmpty) {
       return;
+    }
     try {
       final Storage storage = await ref.read(storageProvider.future);
       final Employee employee = Employee(

@@ -240,9 +240,6 @@ class FinancialStatementService {
     ReportFilter filter,
   ) async {
     final List<Account> allAccounts = await accounts(tx, organizationId);
-    final Map<String, Account> byId = <String, Account>{
-      for (final Account a in allAccounts) a.id: a,
-    };
     final List<PostedLine> lines = await postedLines(
       tx,
       filter,

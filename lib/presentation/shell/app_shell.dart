@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -120,7 +121,12 @@ class AppShell extends ConsumerWidget {
                         children: <Widget>[
                           Icon(item.icon, size: 20),
                           const SizedBox(width: 10),
-                          Text(item.label(s)),
+                          Expanded(
+                            child: Text(
+                              item.label(s),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ],
                       ),
                     ),

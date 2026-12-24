@@ -120,8 +120,9 @@ class DocumentService {
         whereArgs: <Object?>[input.warehouseId, input.organizationId],
         limit: 1,
       );
-      if (warehouses.isEmpty)
+      if (warehouses.isEmpty) {
         throw const NotFoundFailure('Warehouse not found');
+      }
     }
 
     final String docId = _ids.newId();
@@ -380,7 +381,7 @@ class DocumentService {
         JournalDraft(
           organizationId: org.id,
           date: input.date,
-          description: '${_label(input.kind)} ${number}',
+          description: '${_label(input.kind)} $number',
           lines: journalLines,
           branchId: input.branchId,
           referenceType: 'document',
@@ -410,7 +411,7 @@ class DocumentService {
               organizationId: org.id,
               date: input.date,
               description:
-                  '${isSale ? 'COGS' : 'Sales return inventory'} ${number}',
+                  '${isSale ? 'COGS' : 'Sales return inventory'} $number',
               lines: <JournalLine>[
                 if (isSale)
                   JournalDraftBuilder.debit(cogs, totalCost)

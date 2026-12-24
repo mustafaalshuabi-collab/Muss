@@ -1,9 +1,9 @@
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:muss/core/l10n/app_localizations.dart';
 import 'package:muss/core/money/money.dart';
 import 'package:muss/core/storage/storage.dart';
-import 'package:muss/core/utils/id.dart';
 import 'package:muss/domain/entities/organization.dart';
 import 'package:muss/domain/entities/payroll_assets.dart';
 import 'package:muss/presentation/providers/app_providers.dart';
@@ -20,9 +20,9 @@ final _assetsProvider = FutureProvider<AssetsOverview>((ref) async {
   final Storage storage = await ref.watch(storageProvider.future);
   final Organization? org = await ref.watch(activeOrganizationProvider.future);
   if (org == null) {
-    return AssetsOverview(
-      assets: const <FixedAsset>[],
-      cashAccounts: const <Map<String, Object?>>[],
+    return const AssetsOverview(
+      assets: <FixedAsset>[],
+      cashAccounts: <Map<String, Object?>>[],
     );
   }
   final List<Map<String, Object?>> rows = await storage.query(
@@ -207,8 +207,9 @@ class AssetsScreen extends ConsumerWidget {
           ),
         ) ??
         false;
-    if (!ok || !context.mounted || cashId == null || code.text.trim().isEmpty)
+    if (!ok || !context.mounted || cashId == null || code.text.trim().isEmpty) {
       return;
+    }
     try {
       final AppUser? user = ref.read(currentUserProvider);
       final Storage storage = await ref.read(storageProvider.future);

@@ -41,8 +41,9 @@ class PayrollService {
     bool payNetImmediately = true,
     String actorId = '',
   }) async {
-    if (slips.isEmpty)
+    if (slips.isEmpty) {
       throw const ValidationFailure('Payroll requires at least one employee');
+    }
     final List<Map<String, Object?>> cashRows = await tx.query(
       'cash_accounts',
       where: 'id = ? AND organization_id = ?',
@@ -81,7 +82,6 @@ class PayrollService {
         );
       }
     }
-    Money totalGross = Money.zero(currency);
     Money totalDeductions = Money.zero(currency);
     Money totalNet = Money.zero(currency);
     final List<Payslip> payslips = <Payslip>[];

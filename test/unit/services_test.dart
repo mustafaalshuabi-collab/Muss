@@ -33,9 +33,9 @@ void main() {
   setUp(() async {
     storage = freshStorage();
     org = await createTestOrganization(storage);
-    engine = JournalEngine(testIds, recorder: OutboxService(testIds));
-    inventory = InventoryService(testIds);
-    outbox = OutboxService(testIds);
+    engine = JournalEngine(testIds, recorder: const OutboxService(testIds));
+    inventory = const InventoryService(testIds);
+    outbox = const OutboxService(testIds);
     documents = DocumentService(
       testIds,
       journalEngine: engine,
@@ -141,7 +141,7 @@ void main() {
         expect(invoice.total, money('92.00'));
 
         final TrialBalance tb = await const FinancialStatementService()
-            .trialBalance(storage, org.id, ReportFilter(currency: 'SAR'));
+            .trialBalance(storage, org.id, const ReportFilter(currency: 'SAR'));
         expect(tb.isBalanced, isTrue);
         expect(
           await inventory.quantityOnHand(
@@ -260,7 +260,7 @@ void main() {
           (await const FinancialStatementService().trialBalance(
             storage,
             org.id,
-            ReportFilter(currency: 'SAR'),
+            const ReportFilter(currency: 'SAR'),
           )).isBalanced,
           isTrue,
         );
@@ -314,7 +314,7 @@ void main() {
         (await const FinancialStatementService().trialBalance(
           storage,
           org.id,
-          ReportFilter(currency: 'SAR'),
+          const ReportFilter(currency: 'SAR'),
         )).isBalanced,
         isTrue,
       );
@@ -366,7 +366,7 @@ void main() {
         (await const FinancialStatementService().trialBalance(
           storage,
           org.id,
-          ReportFilter(currency: 'SAR'),
+          const ReportFilter(currency: 'SAR'),
         )).isBalanced,
         isTrue,
       );

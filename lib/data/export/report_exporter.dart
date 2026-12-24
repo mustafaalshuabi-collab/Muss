@@ -1,8 +1,7 @@
-/// Exports report tables to CSV, PDF (with embedded Arabic-capable font), and
-/// XLSX. Export is read-only and never alters accounting data.
+// Exports report tables to CSV, PDF (with embedded Arabic-capable font), and
+// XLSX. Export is read-only and never alters accounting data.
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:excel/excel.dart';
 import 'package:flutter/services.dart';
@@ -10,7 +9,6 @@ import 'package:muss/presentation/features/reports/report_catalog.dart';
 import 'package:path/path.dart' as p;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:pdf/widgets.dart';
 import 'package:printing/printing.dart';
 
 class ReportExporter {
@@ -42,7 +40,7 @@ class ReportExporter {
           ),
         ),
         build: (pw.Context context) => <pw.Widget>[
-          pw.Table.fromTextArray(
+          pw.TableHelper.fromTextArray(
             headers: table.headers,
             data: table.rows,
             border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
@@ -130,8 +128,9 @@ class ReportExporter {
       writeRow(table.rows.length + 2, table.totals);
     }
     final List<int>? bytes = excel.encode();
-    if (bytes == null)
+    if (bytes == null) {
       throw const FileSystemException('Unable to encode XLSX report');
+    }
     final File file = File(p.join(directory.path, '${_slug(name)}.xlsx'));
     await file.writeAsBytes(bytes);
     return file;

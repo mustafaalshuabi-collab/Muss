@@ -1,15 +1,14 @@
+// ignore_for_file: deprecated_member_use
 import '../helpers/fixtures.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muss/core/l10n/app_localizations.dart';
-import 'package:muss/core/storage/storage.dart';
 import 'package:muss/data/storage/in_memory_storage.dart';
 import 'package:muss/domain/entities/organization.dart';
 import 'package:muss/presentation/app.dart';
 import 'package:muss/presentation/providers/app_providers.dart';
-import 'package:muss/presentation/router/app_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<InMemoryStorage> seededStorage() async {
@@ -43,6 +42,8 @@ Widget buildApp(InMemoryStorage storage) {
   );
 }
 
+const AppStrings arStrings = AppStrings('ar');
+
 void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{
@@ -66,7 +67,7 @@ void main() {
       Directionality.of(tester.element(find.byType(MaterialApp))),
       TextDirection.rtl,
     );
-    expect(find.textContaining(AppStrings('ar').appName), findsWidgets);
+    expect(find.textContaining(arStrings.appName), findsWidgets);
     expect(
       find.textContaining(money('10000.00').format(locale: 'ar')),
       findsWidgets,
@@ -89,7 +90,7 @@ void main() {
       Directionality.of(tester.element(find.byType(MaterialApp))),
       TextDirection.rtl,
     );
-    await tester.tap(find.byTooltip(AppStrings('ar').language));
+    await tester.tap(find.byTooltip(arStrings.language));
     await tester.pumpAndSettle();
     expect(
       Directionality.of(tester.element(find.byType(MaterialApp))),

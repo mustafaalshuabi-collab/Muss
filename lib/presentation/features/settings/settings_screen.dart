@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -323,7 +324,7 @@ class SettingsScreen extends ConsumerWidget {
                             ),
                             trailing: e.lastError.isEmpty
                                 ? null
-                                : Icon(
+                                : const Icon(
                                     Icons.error_outline,
                                     color: AppColors.danger,
                                   ),
@@ -404,8 +405,9 @@ class SettingsScreen extends ConsumerWidget {
       context,
       title: isOpen ? s.closePeriod : s.openPeriod,
       message: '${period['name']}',
-    ))
+    )) {
       return;
+    }
     try {
       final Storage storage = await ref.read(storageProvider.future);
       final SetupService setup = ref.read(setupServiceProvider);
@@ -506,6 +508,7 @@ class SettingsScreen extends ConsumerWidget {
     final AppStrings s = AppLocalizations.of(context);
     final FlutterSecureStorage storage = ref.read(secureStorageProvider);
     final BackendConfig? current = await ref.read(backendConfigProvider.future);
+    if (!context.mounted) return;
     final TextEditingController url = TextEditingController(
       text: current?.baseUrl ?? '',
     );
@@ -522,13 +525,13 @@ class SettingsScreen extends ConsumerWidget {
               children: <Widget>[
                 TextField(
                   controller: url,
-                  decoration: InputDecoration(labelText: 'HTTPS URL'),
+                  decoration: const InputDecoration(labelText: 'HTTPS URL'),
                   keyboardType: TextInputType.url,
                 ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: key,
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     labelText: 'Publishable / anon key',
                   ),
                   obscureText: true,
@@ -629,8 +632,9 @@ class SettingsScreen extends ConsumerWidget {
       title: s.restore,
       message: s.importBackupWarning,
       destructive: true,
-    ))
+    )) {
       return;
+    }
     try {
       final PlatformFile? picked = await FilePicker.pickFile(
         type: FileType.custom,

@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -72,7 +73,7 @@ class JournalScreen extends ConsumerWidget {
             : ListView.separated(
                 padding: const EdgeInsets.fromLTRB(18, 18, 18, 96),
                 itemCount: data.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
                 itemBuilder: (BuildContext context, int index) {
                   final JournalEntry entry = data[index];
                   return Card(
@@ -165,8 +166,9 @@ class JournalScreen extends ConsumerWidget {
       context,
       title: s.reversal,
       message: s.reversalConfirm,
-    ))
+    )) {
       return;
+    }
     try {
       final Storage storage = await ref.read(storageProvider.future);
       final AppUser? user = ref.read(currentUserProvider);

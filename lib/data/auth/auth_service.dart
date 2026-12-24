@@ -26,16 +26,15 @@ class AuthSession {
 class AuthService {
   AuthService({
     required String baseUrl,
-    required String anonKey,
+    required this.anonKey,
     http.Client? httpClient,
     FlutterSecureStorage? secureStorage,
   }) : _baseUrl = baseUrl.replaceAll(RegExp(r'/+$'), ''),
-       _anonKey = anonKey,
        _client = httpClient ?? http.Client(),
        _storage = secureStorage ?? const FlutterSecureStorage();
 
   final String _baseUrl;
-  final String _anonKey;
+  final String anonKey;
   final http.Client _client;
   final FlutterSecureStorage _storage;
 
@@ -53,7 +52,7 @@ class AuthService {
       uri,
       headers: <String, String>{
         'Content-Type': 'application/json',
-        'apikey': _anonKey,
+        'apikey': anonKey,
       },
       body: jsonEncode(<String, String>{
         'email': email.trim(),
@@ -103,7 +102,7 @@ class AuthService {
     try {
       await _client.post(
         Uri.parse('$_baseUrl/auth/v1/logout'),
-        headers: <String, String>{'apikey': _anonKey},
+        headers: <String, String>{'apikey': anonKey},
       );
     } catch (_) {
       // Offline sign-out must still clear locally stored credentials.

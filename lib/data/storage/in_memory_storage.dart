@@ -181,8 +181,9 @@ class InMemoryStorage implements Storage {
         .toList();
     return rows
         .map((Map<String, Object?> row) {
-          if (columns.length == 1 && columns.first == '*')
+          if (columns.length == 1 && columns.first == '*') {
             return Map<String, Object?>.from(row);
+          }
           final Map<String, Object?> projected = <String, Object?>{};
           for (final String column in columns) {
             final RegExpMatch? aliased = RegExp(

@@ -235,7 +235,7 @@ class FixedAsset {
   };
 
   factory FixedAsset.fromMap(Map<String, Object?> map) {
-    final String currency = 'SAR';
+    const String currency = 'SAR';
     return FixedAsset(
       id: map['id'] as String,
       organizationId: map['organization_id'] as String,

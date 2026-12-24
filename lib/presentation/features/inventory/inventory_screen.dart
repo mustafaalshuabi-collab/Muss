@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,11 +31,11 @@ final _inventoryProvider = FutureProvider<InventoryOverview>((ref) async {
   final Storage storage = await ref.watch(storageProvider.future);
   final Organization? org = await ref.watch(activeOrganizationProvider.future);
   if (org == null) {
-    return InventoryOverview(
-      products: const <Product>[],
-      balances: const <String, Map<String, Object?>>{},
-      warehouses: const <Map<String, Object?>>[],
-      recentMovements: const <Map<String, Object?>>[],
+    return const InventoryOverview(
+      products: <Product>[],
+      balances: <String, Map<String, Object?>>{},
+      warehouses: <Map<String, Object?>>[],
+      recentMovements: <Map<String, Object?>>[],
     );
   }
   final List<Map<String, Object?>> productRows = await storage.query(
@@ -294,8 +295,9 @@ class InventoryScreen extends ConsumerWidget {
     if (!ok ||
         !context.mounted ||
         sku.text.trim().isEmpty ||
-        name.text.trim().isEmpty)
+        name.text.trim().isEmpty) {
       return;
+    }
     try {
       final Storage storage = await ref.read(storageProvider.future);
       final Product product = Product(

@@ -1,8 +1,7 @@
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:muss/core/errors/failures.dart';
 import 'package:muss/core/l10n/app_localizations.dart';
-import 'package:muss/core/money/money.dart';
 import 'package:muss/core/storage/storage.dart';
 import 'package:muss/core/utils/id.dart';
 import 'package:muss/domain/accounting/financial_statements.dart';
@@ -244,8 +243,9 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
     if (!ok ||
         !context.mounted ||
         code.text.trim().isEmpty ||
-        name.text.trim().isEmpty)
+        name.text.trim().isEmpty) {
       return;
+    }
     try {
       final Storage storage = await ref.read(storageProvider.future);
       await storage.transaction((StorageExecutor tx) async {
@@ -280,11 +280,11 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
           accountId,
           ReportFilter(currency: org.functionalCurrency),
         );
+    if (!context.mounted) return;
     final String locale =
         AppLocalizations.isArabic(Localizations.localeOf(context))
         ? 'ar'
         : 'en';
-    if (!context.mounted) return;
     await showDialog<void>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(

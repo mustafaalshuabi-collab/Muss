@@ -1,6 +1,6 @@
-/// Creates a tenant with its standard chart of accounts, first open financial
-/// No invented balances or demo financial figures are written.
-/// period, default cash accounts, tax rates, and first administrator.
+// Creates a tenant with its standard chart of accounts, first open financial
+// period, default cash accounts, tax rates, and first administrator.
+// No invented balances or demo financial figures are written.
 import 'package:muss/core/errors/failures.dart';
 import 'package:muss/core/storage/storage.dart';
 import 'package:muss/core/utils/id.dart';

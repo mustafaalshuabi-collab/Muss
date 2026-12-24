@@ -1,5 +1,5 @@
-/// Records customer receipts and supplier payments with optional invoice
-/// allocation, posting balanced cash/AR/AP journals atomically.
+// Records customer receipts and supplier payments with optional invoice
+// allocation, posting balanced cash/AR/AP journals atomically.
 import 'package:muss/core/errors/failures.dart';
 import 'package:muss/core/events/event_recorder.dart';
 import 'package:muss/core/money/money.dart';
@@ -58,8 +58,9 @@ class PaymentService {
       whereArgs: <Object?>[cashAccountId, organizationId],
       limit: 1,
     );
-    if (cashRows.isEmpty)
+    if (cashRows.isEmpty) {
       throw const NotFoundFailure('Cash or bank account not found');
+    }
     final String cashGlAccount = cashRows.first['account_id'] as String;
     final List<Map<String, Object?>> contactRows = await tx.query(
       'contacts',

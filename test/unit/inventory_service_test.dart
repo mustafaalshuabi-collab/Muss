@@ -21,7 +21,7 @@ void main() {
     org = await createTestOrganization(storage);
     warehouseId = await firstId(storage, 'warehouses');
     productId = (await addProduct(storage, organizationId: org.id)).id;
-    inventory = InventoryService(testIds);
+    inventory = const InventoryService(testIds);
   });
 
   Future<StockResult> move(
