@@ -9,7 +9,7 @@
 
 ## Authentication
 
-- Local-first: an administrator creates the first local organization and account offline.
+- Local-first: an administrator creates the first local organization and account offline with a password of at least 6 characters, stored only as a salted PBKDF2-HMAC-SHA256 hash. Once password-protected users exist, the app presents a sign-in gate before the shell; sessions can be signed out from the top bar.
 - Cloud mode: Supabase Auth (email/password or OAuth). The client receives a short-lived user JWT and refresh token, stored in `flutter_secure_storage` (Android Keystore-backed).
 - Sessions are tracked with hashed tokens; logged-out or revoked sessions cannot access local sensitive data when a passcode/PIN is enabled.
 

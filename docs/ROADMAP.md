@@ -18,15 +18,18 @@ Progress is verified exclusively through GitHub Actions (`.github/workflows/`). 
 - [x] GoRouter with permission-aware routes.
 - [x] Versioned SQLite schema with foreign keys, indexes, and transaction helper.
 - [x] Core `Money` / `Decimal` arithmetic and failure/result types.
-- [ ] Verify `flutter analyze`, `flutter format`, unit + widget tests, APK and AAB in CI.
+- [x] Verify `flutter analyze`, `dart format`, unit + widget tests, APK and AAB in CI.
 
 ## Phase 3 — Core accounting
 
 - [x] Chart of accounts (standard hierarchy, opening balances, account statements).
 - [x] Journal engine (validation, balanced postings, immutability, reversal, approval workflow).
 - [x] Financial periods (open/close, posting lock).
+- [x] Budgets with posted-actual variance and branch/date filters on reports.
+- [x] Maker/approver/poster journal workflow with draft, approved and posted states.
 - [x] Trial balance, income statement, balance sheet, cash flow, journal & ledger reports, financial ratios.
-- [ ] Pending: recurring journals, budget vs. actual, comprehensive report filters + exports (PDF/XLSX/CSV).
+- [x] Comprehensive report filters (period, branch, account) + CSV/XLSX/PDF exports.
+- [ ] Backlog: recurring journal templates.
 
 ## Phase 4 — Business operations
 
@@ -43,8 +46,9 @@ Progress is verified exclusively through GitHub Actions (`.github/workflows/`). 
 - [x] Configurable inclusive/exclusive tax engine with input/output tax reports.
 - [x] Payroll (employees, salary components, payslips, payroll journals, advances).
 - [x] Fixed assets (registration, straight-line / declining-balance depreciation, disposal, schedules).
+- [x] Branch, exchange-rate, tax-rate and user/role administration in Settings.
 - [x] Multi-company, multi-branch, multi-warehouse, cost centers, projects, currencies & historical FX rates.
-- [ ] Pending: approval workflow engine UI, document attachments storage, recurring transaction scheduler.
+- [ ] Backlog: document attachments storage, recurring transaction scheduler.
 
 ## Phase 6 — Quality assurance
 
@@ -57,8 +61,8 @@ Progress is verified exclusively through GitHub Actions (`.github/workflows/`). 
 
 ## Phase 7 — Release
 
-- [ ] Release signing via GitHub Secrets (`MUSS_UPLOAD_STORE_FILE`, etc.).
-- [ ] Versioned APK + AAB artifacts published on GitHub Actions.
+- [x] Signing hooks via GitHub Secrets (`MUSS_KEYSTORE_*`, debug-signed fallback when secrets absent).
+- [x] Versioned APK + AAB artifacts published on GitHub Actions.
 - [ ] Release notes and deployment guide.
 
 ## Definition of done (per release candidate)

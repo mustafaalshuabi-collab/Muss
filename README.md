@@ -11,7 +11,8 @@ Offline-first, double-entry accounting and business management system built with
 - **Inventory**: goods/services, warehouses, opening stock, FIFO and weighted-average valuation, append-only stock movements and automatic COGS postings.
 - **Payroll & fixed assets**: employee records, configurable salary components, payslips and payroll journals, asset register, straight-line/declining-balance depreciation and disposal gain/loss.
 - **Reporting**: 20 filterable, statement-derived reports with CSV, XLSX, and PDF export. All figures come from posted journal lines — no hardcoded dashboard values.
-- **Multi-tenant administration**: multiple organizations/branches/currencies/periods, roles and granular permissions, complete audit trail, verified JSON backup/restore.
+- **Budgets & approvals**: account budgets with posted-actual variance; journal maker/approver/poster workflow; posted entries remain immutable with reversal-only correction.
+- **Multi-tenant administration**: multiple organizations/branches/currencies/exchange rates/periods, PBKDF2-HMAC-SHA256 local sign-in plus Supabase Auth, roles and granular permissions, complete audit trail, verified JSON backup/restore.
 - **Offline-first sync**: SQLite (WAL, foreign keys, versioned migrations), durable outbox with idempotency keys, explicit version-conflict detection (no silent overwrite), retry and stale-event recovery. Supabase/PostgREST-compatible backend with user JWT and server-side RLS only.
 
 ## Architecture
@@ -55,6 +56,7 @@ Inspect results under the repository's **Actions** tab and download artifacts fr
 
 ## Security
 
+- Local user passwords are stored as salted PBKDF2-HMAC-SHA256 hashes; password-protected organizations require sign-in and enforce role permissions, and sessions can be signed out from the shell.
 - No service-role keys, database passwords, or secrets are bundled in the Flutter app or committed to Git.
 - Backend access uses the authenticated user's JWT plus the public publishable/anon key; tenant isolation is enforced by PostgreSQL Row Level Security.
 - See [docs/SECURITY.md](docs/SECURITY.md) before deploying a backend.
