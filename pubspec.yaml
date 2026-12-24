@@ -36,8 +36,8 @@ dependencies:
 
   # Presentation & export
   fl_chart: 1.3.2
-  pdf: 3.14.0
-  printing: 6.0.0
+  pdf: 3.12.0
+  printing: 5.14.3
   excel: 4.0.6
 
 dev_dependencies:
