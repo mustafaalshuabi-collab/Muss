@@ -37,6 +37,15 @@ Key documents:
 - [Roadmap](docs/ROADMAP.md)
 - [Reference App Notes](docs/REFERENCE_APP_NOTES.md)
 
+## Branding and app icon
+
+The official MUSS logo (`assets/images/muss_logo.png`, byte-identical to the supplied artwork) is applied consistently:
+
+- **Android launcher**: legacy `mipmap-*` icons plus adaptive icons (`mipmap-anydpi-v26/ic_launcher.xml`, `ic_launcher_round.xml`) with the artwork inside the adaptive safe zone on a color-matched navy background.
+- **Android splash**: dark-navy `launch_background` (API 21+) and Android 12+ `windowSplashScreenBackground` / `windowSplashScreenAnimatedIcon` in `values-v31` and `values-night-v31`.
+- **iOS**: full opaque `AppIcon.appiconset` set, `LaunchImage.imageset`, and `LaunchScreen.storyboard` under `ios/Runner/Assets.xcassets` / `ios/Runner/Base.lproj`.
+- **In-app**: the original artwork is bundled via `pubspec.yaml` and shown on the sign-in screen and shell app bar.
+
 ## Toolchain
 
 - Flutter `3.50.4` / Dart `3.14.4`

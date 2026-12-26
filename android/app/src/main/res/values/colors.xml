@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Colors sampled from the official MUSS artwork background. -->
+    <color name="ic_launcher_background">#011C65</color>
+    <color name="muss_splash_background">#011C65</color>
+</resources>

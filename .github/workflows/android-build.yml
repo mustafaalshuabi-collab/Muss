@@ -51,6 +51,18 @@ jobs:
           grep -q 'namespace = "com.muss.app"' android/app/build.gradle
           grep -q '^package com.muss.app$' android/app/src/main/kotlin/com/muss/app/MainActivity.kt
 
+      - name: Verify brand assets
+        run: |
+          test -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          test -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          test -f android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          test -f android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png
+          test -f android/app/src/main/res/drawable-xxxhdpi/muss_splash_icon.png
+          test -f android/app/src/main/res/drawable-xxxhdpi/muss_splash_logo.png
+          test -f android/app/src/main/res/values-v31/styles.xml
+          test -f assets/images/muss_logo.png
+          grep -q 'android:roundIcon="@mipmap/ic_launcher_round"' android/app/src/main/AndroidManifest.xml
+
       - name: Install dependencies
         run: flutter pub get
 
@@ -81,11 +93,14 @@ jobs:
       - name: Build release App Bundle
         run: flutter build appbundle --release --no-tree-shake-icons --build-number=${{ github.run_number }}
 
-      - name: Verify package identity and version
+      - name: Verify package identity, version and icon
         run: |
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)
           "$AAPT" dump badging build/app/outputs/flutter-apk/app-release.apk \
-            | grep -E "^package:|^application:"
+            > /tmp/badging.txt
+          grep -E "^(package|application|application-icon)" /tmp/badging.txt
+          grep -q "application: .*icon='res/" /tmp/badging.txt
+          grep -q "ic_launcher" /tmp/badging.txt
 
       - name: Collect build reports
         if: always()

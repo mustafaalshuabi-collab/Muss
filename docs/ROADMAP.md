@@ -58,6 +58,7 @@ Progress is verified exclusively through GitHub Actions (`.github/workflows/`). 
 - [x] Database integrity tests (foreign keys, cascades, migrations).
 - [x] Widget tests for localization, RTL, navigation, dashboard.
 - [ ] Pending: emulator integration test job once stabilized.
+- [x] Official MUSS artwork applied to Android adaptive/legacy launcher icons, splash screens, iOS asset catalog, and in-app branding.
 
 ## Phase 7 — Release
 

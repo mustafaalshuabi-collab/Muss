@@ -87,7 +87,16 @@ class AppShell extends ConsumerWidget {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const Icon(Icons.account_balance, size: 22),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: Image.asset(
+                'assets/images/muss_logo.png',
+                width: 26,
+                height: 26,
+                fit: BoxFit.contain,
+                semanticLabel: s.appName,
+              ),
+            ),
             const SizedBox(width: 10),
             Flexible(
               child: Text(

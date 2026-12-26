@@ -5,8 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muss/core/l10n/app_localizations.dart';
+import 'package:muss/core/security/password_hasher.dart';
 import 'package:muss/data/storage/in_memory_storage.dart';
 import 'package:muss/domain/entities/organization.dart';
+import 'package:muss/domain/services/setup_service.dart';
 import 'package:muss/presentation/app.dart';
 import 'package:muss/presentation/providers/app_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -69,6 +71,16 @@ void main() {
     );
     expect(find.textContaining(arStrings.appName), findsWidgets);
     expect(
+      find.byWidgetPredicate(
+        (Widget widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName ==
+                'assets/images/muss_logo.png',
+      ),
+      findsWidgets,
+    );
+    expect(
       find.textContaining(money('10000.00').format(locale: 'ar')),
       findsWidgets,
     );
@@ -114,5 +126,37 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Tax Rates'), findsOneWidget);
+  });
+
+  testWidgets('password-protected organization shows branded sign-in', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    final InMemoryStorage storage = freshStorage();
+    await const SetupService(testIds).createOrganization(
+      storage,
+      name: 'Locked Co',
+      baseCurrency: 'SAR',
+      adminEmail: 'admin@example.com',
+      passwordHash: PasswordHasher.hash('secret123'),
+    );
+
+    await tester.pumpWidget(buildApp(storage));
+    await tester.pumpAndSettle();
+
+    expect(find.text(arStrings.signIn), findsOneWidget);
+    expect(find.text(arStrings.email), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (Widget widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName ==
+                'assets/images/muss_logo.png',
+      ),
+      findsOneWidget,
+    );
   });
 }

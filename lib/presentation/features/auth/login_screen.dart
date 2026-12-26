@@ -86,10 +86,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      Icon(
-                        Icons.account_balance,
-                        size: 44,
-                        color: theme.colorScheme.primary,
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(18),
+                        child: Image.asset(
+                          'assets/images/muss_logo.png',
+                          width: 84,
+                          height: 84,
+                          fit: BoxFit.contain,
+                          semanticLabel: s.appName,
+                        ),
                       ),
                       const SizedBox(height: 12),
                       Text(

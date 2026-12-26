@@ -21,4 +21,5 @@
 - Sales, purchases, inventory (FIFO / weighted average valuation), contacts, cash/banking, expenses/revenue, configurable tax engine, payroll, fixed assets, budgets with posted-actual variance.
 - 20 filterable reports with PDF/XLSX/CSV export, permission-gated export actions.
 - Local PBKDF2-HMAC-SHA256 sign-in with session gate and RBAC, branch/exchange-rate/tax-rate/user administration, audit trail, verified backup and restore.
+- Official MUSS logo applied to the Android legacy/adaptive launcher icons, Android 12+ and legacy splash screens, full iOS AppIcon/LaunchImage asset catalogs, and in-app sign-in/app bar.
 - Reproducible GitHub Actions pipelines for formatting, static analysis, tests, and release APK/AAB signing and publication.
