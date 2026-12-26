@@ -116,8 +116,8 @@ jobs:
               --notes-file docs/RELEASE_NOTES.md \
               --target "$GITHUB_SHA"
           gh release upload "$TAG" \
-            "build/app/outputs/flutter-apk/app-release.apk#muss-${TAG}-release.apk" \
-            "build/app/outputs/bundle/release/app-release.aab#muss-${TAG}-release.aab" \
+            build/app/outputs/flutter-apk/app-release.apk \
+            build/app/outputs/bundle/release/app-release.aab \
             --clobber
 
       - name: Upload build logs

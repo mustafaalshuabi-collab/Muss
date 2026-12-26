@@ -10,7 +10,7 @@
 ## How to install
 
 1. Open the latest release under **Releases** (or the newest successful **Android Build** workflow run).
-2. Download `muss-vX.Y.Z-release.apk` (or the workflow artifact `app-release.apk`).
+2. Download `app-release.apk` from the release assets (or from the workflow artifact `muss-android-release`).
 3. Open the file on the Android device and confirm the update. The existing app and its data are preserved.
 
 ## What's included in 0.1.0
