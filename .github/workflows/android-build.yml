@@ -40,6 +40,14 @@ jobs:
           rm -f android/build.gradle.kts android/settings.gradle.kts android/app/build.gradle.kts
           git checkout -- android/ || true
 
+      - name: Verify stable application id
+        run: |
+          # The package must never change between releases, otherwise Android
+          # treats the new build as a different app and requires uninstalling.
+          grep -q 'applicationId = "com.muss.app"' android/app/build.gradle
+          grep -q 'namespace = "com.muss.app"' android/app/build.gradle
+          grep -q '^package com.muss.app$' android/app/src/main/kotlin/com/muss/app/MainActivity.kt
+
       - name: Install dependencies
         run: flutter pub get
 
@@ -63,10 +71,18 @@ jobs:
           fi
 
       - name: Build release APK
-        run: flutter build apk --release --no-tree-shake-icons
+        # github.run_number increases monotonically, so every artifact ships a
+        # higher versionCode and installs as an in-place update.
+        run: flutter build apk --release --no-tree-shake-icons --build-number=${{ github.run_number }}
 
       - name: Build release App Bundle
-        run: flutter build appbundle --release --no-tree-shake-icons
+        run: flutter build appbundle --release --no-tree-shake-icons --build-number=${{ github.run_number }}
+
+      - name: Verify package identity and version
+        run: |
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)
+          "$AAPT" dump badging build/app/outputs/flutter-apk/app-release.apk \
+            | grep -E "^package:|^application:"
 
       - name: Collect build reports
         if: always()

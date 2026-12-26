@@ -54,6 +54,17 @@ Key documents:
 
 Inspect results under the repository's **Actions** tab and download artifacts from the workflow run pages.
 
+## Installing updates over an existing install
+
+Every release keeps the same Android identity and ships an increasing build number, so a new APK installs as an in-place update — your local data stays intact and nothing needs to be uninstalled:
+
+- **Fixed application id**: `com.muss.app` is pinned in `android/app/build.gradle`, `namespace`, and `MainActivity.kt`. CI fails the build if it ever drifts, so Android always treats a new artifact as the same app.
+- **Monotonically increasing `versionCode`**: each Android build uses `--build-number=${{ github.run_number }}`, which only ever grows, so the system accepts the upgrade.
+- **Stable signature**: Android additionally requires the same signing key. Configure `MUSS_KEYSTORE_BASE64`, `MUSS_KEYSTORE_PASSWORD`, `MUSS_KEY_ALIAS`, and `MUSS_KEY_PASSWORD` repository secrets once and every release is signed with that keystore. Builds made without those secrets are debug-signed with a throwaway key and can only be installed alongside (not over) a differently signed build.
+- `versionName` comes from `version: X.Y.Z+build` in `pubspec.yaml`.
+
+To update: download `app-release.apk` from the newest `Android Build` run and open it on the device — it upgrades in place.
+
 ## Security
 
 - Local user passwords are stored as salted PBKDF2-HMAC-SHA256 hashes; password-protected organizations require sign-in and enforce role permissions, and sessions can be signed out from the shell.
