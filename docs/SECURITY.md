@@ -4,7 +4,8 @@
 
 - **Never** commit API keys, service-role keys, database passwords, signing keystores, or OAuth client secrets to Git.
 - Client configuration contains only non-secret values: backend URL, organization display settings, and public OAuth client ID if applicable.
-- Android release signing uses a keystore decoded at build time from GitHub Actions Secrets (`MUSS_KEYSTORE_BASE64`, `MUSS_KEYSTORE_PASSWORD`, `MUSS_KEY_ALIAS`, `MUSS_KEY_PASSWORD`). If secrets are absent, CI builds a debug-signed release artifact and clearly labels it as unsigned for testing only.
+- Android release signing uses a persistent PKCS#12 upload keystore decoded at build time from GitHub Actions Secrets (`MUSS_KEYSTORE_BASE64`, `MUSS_KEYSTORE_PASSWORD`, `MUSS_KEY_ALIAS`, `MUSS_KEY_PASSWORD`) into `android/app/upload-keystore.p12`, with `android/key.properties` generated only inside the runner workspace. Both files are git-ignored and never committed.
+- Certificate SHA-256 fingerprint `04c9b913dfcd74c264830bee0baec232bc34833d3130a88944fd6fe33f6aabe8` (`CN=MUSS`) is enforced by `apksigner verify --print-certs` on every non-PR build, so all published APKs/AABs share one signature and can update each other in place. Missing secrets fail release builds; only pull-request verification builds may fall back to debug signing and they are never published as releases.
 - Add `.env`, `*.jks`, `*.keystore`, `local.properties`, `google-services.json`, and `*.p12` to `.gitignore`.
 
 ## Authentication

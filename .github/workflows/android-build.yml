@@ -66,24 +66,31 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Decode release keystore (if configured)
+      - name: Configure release signing keystore
         env:
           MUSS_KEYSTORE_BASE64: ${{ secrets.MUSS_KEYSTORE_BASE64 }}
           MUSS_KEYSTORE_PASSWORD: ${{ secrets.MUSS_KEYSTORE_PASSWORD }}
           MUSS_KEY_ALIAS: ${{ secrets.MUSS_KEY_ALIAS }}
           MUSS_KEY_PASSWORD: ${{ secrets.MUSS_KEY_PASSWORD }}
         run: |
-          if [ -n "$MUSS_KEYSTORE_BASE64" ]; then
-            echo "$MUSS_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
-            {
-              echo "MUSS_UPLOAD_STORE_FILE=upload-keystore.jks"
-              echo "MUSS_UPLOAD_STORE_PASSWORD=$MUSS_KEYSTORE_PASSWORD"
-              echo "MUSS_UPLOAD_KEY_ALIAS=$MUSS_KEY_ALIAS"
-              echo "MUSS_UPLOAD_KEY_PASSWORD=$MUSS_KEY_PASSWORD"
-            } >> android/key.properties
-          else
-            echo "No signing secrets configured; building debug-signed release artifact for CI verification."
+          if [ -z "$MUSS_KEYSTORE_BASE64" ] || [ -z "$MUSS_KEYSTORE_PASSWORD" ] || [ -z "$MUSS_KEY_ALIAS" ] || [ -z "$MUSS_KEY_PASSWORD" ]; then
+            if [ "${{ github.event_name }}" = "pull_request" ]; then
+              echo "Signing secrets are not exposed to pull_request builds; using debug signing for verification only."
+              exit 0
+            fi
+            echo "::error::Missing release signing secrets (MUSS_KEYSTORE_BASE64, MUSS_KEYSTORE_PASSWORD, MUSS_KEY_ALIAS, MUSS_KEY_PASSWORD). Release artifacts require the persistent keystore."
+            exit 1
           fi
+          printf '%s' "$MUSS_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.p12
+          {
+            echo "storeFile=upload-keystore.p12"
+            echo "storePassword=$MUSS_KEYSTORE_PASSWORD"
+            echo "keyAlias=$MUSS_KEY_ALIAS"
+            echo "keyPassword=$MUSS_KEY_PASSWORD"
+          } > android/key.properties
+          test -s android/app/upload-keystore.p12
+          grep -q '^storeFile=upload-keystore.p12$' android/key.properties
+          echo "Release signing configured from repository secrets."
 
       - name: Build release APK
         # github.run_number increases monotonically, so every artifact ships a
@@ -92,6 +99,19 @@ jobs:
 
       - name: Build release App Bundle
         run: flutter build appbundle --release --no-tree-shake-icons --build-number=${{ github.run_number }}
+
+      - name: Verify release signing certificate
+        if: github.event_name != 'pull_request'
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | tee /tmp/apksigner.txt
+          grep -q "Signer #1 certificate DN: .*CN=MUSS" /tmp/apksigner.txt
+          ! grep -q "CN=Android Debug" /tmp/apksigner.txt
+          ACTUAL=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' /tmp/apksigner.txt | tr -d ':' | tr 'A-F' 'a-f')
+          EXPECTED="04c9b913dfcd74c264830bee0baec232bc34833d3130a88944fd6fe33f6aabe8"
+          test -n "$ACTUAL"
+          test "$ACTUAL" = "$EXPECTED"
+          echo "Release signing certificate fingerprint matches the persistent MUSS upload key."
 
       - name: Verify package identity, version and icon
         run: |
@@ -112,6 +132,7 @@ jobs:
           mkdir -p reports
           cp build/app/outputs/flutter-apk/app-release.apk reports/ || true
           cp build/app/outputs/bundle/release/app-release.aab reports/ || true
+          cp /tmp/apksigner.txt reports/apk-signing-cert.txt 2>/dev/null || true
 
       - name: Upload Android artifacts
         uses: actions/upload-artifact@v4

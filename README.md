@@ -58,7 +58,7 @@ The official MUSS logo (`assets/images/muss_logo.png`, byte-identical to the sup
 | --- | --- |
 | `.github/workflows/ci.yml` | `dart format` check, `flutter analyze --fatal-infos --fatal-warnings`, dependency audit |
 | `.github/workflows/tests.yml` | Unit, widget and SQLite integration tests (`flutter test`) |
-| `.github/workflows/android-build.yml` | Release APK and AAB artifacts with secure signing fallback |
+| `.github/workflows/android-build.yml` | Release APK and AAB artifacts signed with the persistent upload keystore and verified in CI |
 | `.github/workflows/format.yml` | Manual `workflow_dispatch` helper to apply `dart format` on `main` |
 
 Inspect results under the repository's **Actions** tab and download artifacts from the workflow run pages.
@@ -69,11 +69,13 @@ Every release keeps the same Android identity and ships an increasing build numb
 
 - **Fixed application id**: `com.muss.app` is pinned in `android/app/build.gradle`, `namespace`, and `MainActivity.kt`. CI fails the build if it ever drifts, so Android always treats a new artifact as the same app.
 - **Monotonically increasing `versionCode`**: each Android build uses `--build-number=${{ github.run_number }}`, which only ever grows, so the system accepts the upgrade.
-- **Stable signature**: Android additionally requires the same signing key. Configure `MUSS_KEYSTORE_BASE64`, `MUSS_KEYSTORE_PASSWORD`, `MUSS_KEY_ALIAS`, and `MUSS_KEY_PASSWORD` repository secrets once and every release is signed with that keystore. Builds made without those secrets are debug-signed with a throwaway key and can only be installed alongside (not over) a differently signed build.
+- **Stable signature**: Android additionally requires the same signing key. `android/app/build.gradle` loads the release keystore from `android/key.properties` (written at build time from the repository secrets `MUSS_KEYSTORE_BASE64`, `MUSS_KEYSTORE_PASSWORD`, `MUSS_KEY_ALIAS`, and `MUSS_KEY_PASSWORD`). The keystore is a persistent PKCS#12 upload key stored only in GitHub Secrets; nothing secret is committed or bundled in the app.
+- **Enforced in CI**: every push, tag, or manual build fails if the signing secrets are missing instead of silently publishing a debug-signed APK. Pull-request verification builds may use debug signing and are not release artifacts. After building, CI runs `apksigner verify --print-certs` and fails unless the APK is signed by `CN=MUSS` with certificate SHA-256 `04c9b913dfcd74c264830bee0baec232bc34833d3130a88944fd6fe33f6aabe8`.
+- **One-time note for older CI builds**: releases `v0.1.0` and `v0.2.0` were built before persistent signing was wired up, so they were signed by throwaway runner debug keys. Replacing one of those installs requires a single clean install of `v0.2.1` or later (export a backup from Settings first if needed). Every release from `v0.2.1` onward shares the same upload key and updates in place without uninstalling or losing data.
 - `versionName` comes from `version: X.Y.Z+build` in `pubspec.yaml`.
-- **Releases**: pushing a `v*` tag (for example `git tag v0.1.0 && git push origin v0.1.0`) runs the Android build and publishes a GitHub Release with `app-release.apk` and `app-release.aab` attached; see [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md).
+- **Releases**: pushing a `v*` tag (for example `git tag v0.2.1 && git push origin v0.2.1`) runs the Android build and publishes a GitHub Release with `app-release.apk` and `app-release.aab` attached; see [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md).
 
-To update: download `app-release.apk` from the newest `Android Build` run and open it on the device — it upgrades in place.
+To update: download `app-release.apk` from the newest `Android Build` run or GitHub Release and open it on the device — it upgrades in place and preserves all existing data.
 
 ## Security
 

@@ -10,6 +10,12 @@ if (localPropertiesFile.exists()) {
     localPropertiesFile.withReader("UTF-8") { reader -> localProperties.load(reader) }
 }
 
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withReader("UTF-8") { reader -> keystoreProperties.load(reader) }
+}
+
 def flutterVersionCode = localProperties.getProperty("flutter.versionCode") ?: "1"
 def flutterVersionName = localProperties.getProperty("flutter.versionName") ?: "1.0.0"
 
@@ -38,21 +44,25 @@ android {
 
     signingConfigs {
         release {
-            if (project.hasProperty("MUSS_UPLOAD_STORE_FILE")) {
-                storeFile file(MUSS_UPLOAD_STORE_FILE)
-                storePassword MUSS_UPLOAD_STORE_PASSWORD
-                keyAlias MUSS_UPLOAD_KEY_ALIAS
-                keyPassword MUSS_UPLOAD_KEY_PASSWORD
+            if (keystorePropertiesFile.exists()) {
+                keyAlias = keystoreProperties["keyAlias"]
+                keyPassword = keystoreProperties["keyPassword"]
+                storeFile = file(keystoreProperties["storeFile"])
+                storePassword = keystoreProperties["storePassword"]
+                storeType = "PKCS12"
             }
         }
     }
 
     buildTypes {
         release {
-            if (project.hasProperty("MUSS_UPLOAD_STORE_FILE")) {
-                signingConfig signingConfigs.release
+            if (keystorePropertiesFile.exists()) {
+                signingConfig = signingConfigs.release
             } else {
-                signingConfig signingConfigs.debug
+                // Local/PR fallback only. CI fails main and tag builds without
+                // the persistent release keystore so published artifacts can
+                // always update in place.
+                signingConfig = signingConfigs.debug
             }
         }
     }
