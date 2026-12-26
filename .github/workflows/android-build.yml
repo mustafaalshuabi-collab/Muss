@@ -98,9 +98,13 @@ jobs:
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)
           "$AAPT" dump badging build/app/outputs/flutter-apk/app-release.apk \
             > /tmp/badging.txt
-          grep -E "^(package|application|application-icon)" /tmp/badging.txt
-          grep -q "application: .*icon='res/" /tmp/badging.txt
-          grep -q "ic_launcher" /tmp/badging.txt
+          grep -E "^(package|application:|application-icon)" /tmp/badging.txt
+          # Release builds obfuscate resource paths, so verify an icon entry is
+          # attached to the application rather than a literal file name.
+          grep -q "application: label='MUSS' icon='res/" /tmp/badging.txt
+          grep -q "^application-icon-" /tmp/badging.txt
+          unzip -l build/app/outputs/flutter-apk/app-release.apk \
+            | grep -q "assets/flutter_assets/assets/images/muss_logo.png"
 
       - name: Collect build reports
         if: always()

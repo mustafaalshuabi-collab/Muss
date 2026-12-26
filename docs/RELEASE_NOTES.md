@@ -4,7 +4,7 @@
 
 - Application id: `com.muss.app` (fixed across every release).
 - Every build uses a monotonically increasing `versionCode` (`--build-number` from the CI run), so a new APK installs over an older one as an in-place update and keeps all local data.
-- `versionName` follows `version:` in `pubspec.yaml` (currently `0.1.0`).
+- `versionName` follows `version:` in `pubspec.yaml` (currently `0.2.0`).
 - Install over an existing copy requires the same signing key. Configure the `MUSS_KEYSTORE_BASE64`, `MUSS_KEYSTORE_PASSWORD`, `MUSS_KEY_ALIAS`, and `MUSS_KEY_PASSWORD` repository secrets; builds without them are debug-signed for testing only.
 
 ## How to install
@@ -13,7 +13,7 @@
 2. Download `app-release.apk` from the release assets (or from the workflow artifact `muss-android-release`).
 3. Open the file on the Android device and confirm the update. The existing app and its data are preserved.
 
-## What's included in 0.1.0
+## What's included in 0.2.0
 
 - Arabic RTL / English LTR enterprise UI with light and dark themes.
 - Offline-first SQLite storage with outbox sync and conflict tracking, plus Supabase/PostgreSQL backend contract with Row Level Security.
