@@ -105,12 +105,14 @@ jobs:
         run: |
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | tee /tmp/apksigner.txt
-          grep -q "Signer #1 certificate DN: .*CN=MUSS" /tmp/apksigner.txt
+          # apksigner uses "Signer #1" for v1-only APKs and "V2/V3 Signer" for
+          # modern signatures; accept both layouts.
+          grep -Eq "(Signer #1|V[0-9]+ Signer): certificate DN: .*CN=MUSS" /tmp/apksigner.txt
           ! grep -q "CN=Android Debug" /tmp/apksigner.txt
-          ACTUAL=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' /tmp/apksigner.txt | tr -d ':' | tr 'A-F' 'a-f')
           EXPECTED="04c9b913dfcd74c264830bee0baec232bc34833d3130a88944fd6fe33f6aabe8"
-          test -n "$ACTUAL"
-          test "$ACTUAL" = "$EXPECTED"
+          DIGESTS=$(sed -nE 's/^(Signer #1|V[0-9]+ Signer): certificate SHA-256 digest: //p' /tmp/apksigner.txt | tr -d ':' | tr 'A-F' 'a-f' | sort -u)
+          test -n "$DIGESTS"
+          test "$DIGESTS" = "$EXPECTED"
           echo "Release signing certificate fingerprint matches the persistent MUSS upload key."
 
       - name: Verify package identity, version and icon
