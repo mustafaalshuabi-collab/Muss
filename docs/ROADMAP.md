@@ -63,7 +63,7 @@ Progress is verified exclusively through GitHub Actions (`.github/workflows/`). 
 
 - [x] Signing hooks via GitHub Secrets (`MUSS_KEYSTORE_*`, debug-signed fallback when secrets absent).
 - [x] Versioned APK + AAB artifacts published on GitHub Actions.
-- [ ] Release notes and deployment guide.
+- [x] Release notes and deployment guide (`docs/RELEASE_NOTES.md`); tag builds (`v*`) publish a GitHub Release with versioned APK and AAB.
 
 ## Definition of done (per release candidate)
 

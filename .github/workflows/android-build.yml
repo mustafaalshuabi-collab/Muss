@@ -3,6 +3,7 @@ name: Android Build
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -19,6 +20,8 @@ jobs:
     name: APK & App Bundle
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -100,6 +103,22 @@ jobs:
             build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish GitHub Release (tag builds)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" \
+              --title "MUSS $TAG" \
+              --notes-file docs/RELEASE_NOTES.md \
+              --target "$GITHUB_SHA"
+          gh release upload "$TAG" \
+            "build/app/outputs/flutter-apk/app-release.apk#muss-${TAG}-release.apk" \
+            "build/app/outputs/bundle/release/app-release.aab#muss-${TAG}-release.aab" \
+            --clobber
 
       - name: Upload build logs
         if: always()

@@ -62,6 +62,7 @@ Every release keeps the same Android identity and ships an increasing build numb
 - **Monotonically increasing `versionCode`**: each Android build uses `--build-number=${{ github.run_number }}`, which only ever grows, so the system accepts the upgrade.
 - **Stable signature**: Android additionally requires the same signing key. Configure `MUSS_KEYSTORE_BASE64`, `MUSS_KEYSTORE_PASSWORD`, `MUSS_KEY_ALIAS`, and `MUSS_KEY_PASSWORD` repository secrets once and every release is signed with that keystore. Builds made without those secrets are debug-signed with a throwaway key and can only be installed alongside (not over) a differently signed build.
 - `versionName` comes from `version: X.Y.Z+build` in `pubspec.yaml`.
+- **Releases**: pushing a `v*` tag (for example `git tag v0.1.0 && git push origin v0.1.0`) runs the Android build and publishes a GitHub Release with `muss-vX.Y.Z-release.apk` and `.aab` attached; see [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md).
 
 To update: download `app-release.apk` from the newest `Android Build` run and open it on the device — it upgrades in place.
 
