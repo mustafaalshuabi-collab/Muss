@@ -267,8 +267,13 @@ jobs:
               if value and value not in [v for _, v in password_candidates]:
                   password_candidates.append((label, value))
           password = password_candidates[0][1] if password_candidates else ''
-          print(f'Connection target host={host} port={port} db={db} user={user} password_len={len(password)} candidates={len(password_candidates)} percent_escapes={raw_password.count("%")} has_encoded_placeholder={password.strip("<>").lower() in ("your-database-password", "database-password", "db-password", "password") or password.startswith("<")}')
+          placeholder_markers = ('<db_password>', '<password>', '<your-database-password>', 'your-database-password', 'database-password', 'db-password')
+          has_placeholder = any(marker in password.lower() for marker in placeholder_markers)
+          print(f'Connection target host={host} port={port} db={db} user={user} password_len={len(password)} candidates={len(password_candidates)} percent_escapes={raw_password.count("%")} placeholder={has_placeholder}')
           print(f'Parsed URL components: path_len={len(parsed.path)} query_len={len(parsed.query)} fragment_len={len(parsed.fragment)}')
+          if has_placeholder:
+              print('SUPABASE_DB_URL contains a literal placeholder instead of the real database password. Update the GitHub Actions secret with the actual percent-encoded database password from Supabase Dashboard -> Connect.')
+              sys.exit(1)
           base_env = {k: v for k, v in os.environ.items() if k not in ('PGPASSWORD', 'PGPASSFILE')}
           base_env['PGSSLMODE'] = 'require'
           base_env['PGCONNECT_TIMEOUT'] = '8'
@@ -355,43 +360,90 @@ jobs:
           import json, os, urllib.request, urllib.error
           base = os.environ['SUPABASE_URL'].rstrip('/')
           key = os.environ['SUPABASE_ANON_KEY']
-          headers = {'apikey': key, 'Authorization': f'Bearer {key}'}
-          for path in ('/auth/v1/settings', '/rest/v1/'):
-              req = urllib.request.Request(base + path, headers=headers)
+          key_kind = 'publishable' if key.startswith('sb_publishable_') else ('legacy-jwt' if key.count('.') == 2 else 'unknown')
+          print(f'API key format: {key_kind}, length={len(key)}')
+          headers = {'apikey': key, 'Authorization': f'Bearer {key}', 'Accept': 'application/json'}
+          def get(path, extra=None):
+              h = dict(headers)
+              if extra:
+                  h.update(extra)
+              req = urllib.request.Request(base + path, headers=h)
               try:
                   with urllib.request.urlopen(req, timeout=25) as resp:
-                      status = resp.status
-                      body = resp.read().decode('utf-8', 'replace')
+                      return resp.status, resp.headers, resp.read().decode('utf-8', 'replace')
               except urllib.error.HTTPError as exc:
-                  status = exc.code
-                  body = exc.read().decode('utf-8', 'replace')
+                  return exc.code, exc.headers, exc.read().decode('utf-8', 'replace')
               except Exception as exc:
-                  print(path, 'ERROR', type(exc).__name__, str(exc)[:300])
-                  continue
-              print(f'URL {path} STATUS {status}')
-              try:
-                  data = json.loads(body)
-              except Exception:
-                  print(body[:1000])
-                  continue
-              if path.endswith('/settings') and isinstance(data, dict):
-                  keep = {k: data.get(k) for k in (
-                      'external', 'disable_signup', 'mailer_autoconfirm',
-                      'phone_autoconfirm', 'sms_autoconfirm', 'mfa_enabled',
-                      'saml_enabled', 'signup_provider_selection'
-                  ) if k in data}
-                  print(json.dumps(keep, indent=2, sort_keys=True))
-              elif path == '/rest/v1/':
-                  if isinstance(data, dict) and isinstance(data.get('paths'), dict):
-                      names = sorted(data['paths'].keys())
-                      print('PostgREST exposed paths:', len(names))
-                      for name in names:
-                          print(' -', name)
-                  else:
-                      print('PostgREST body:', body[:600])
+                  return -1, {}, f'{type(exc).__name__}: {str(exc)[:300]}'
+
+          status, _, body = get('/auth/v1/settings')
+          print(f'GET /auth/v1/settings -> {status}')
+          try:
+              data = json.loads(body) if status >= 0 else {}
+          except Exception:
+              data = {}
+          if status == 200 and isinstance(data, dict):
+              keep = {k: data.get(k) for k in (
+                  'disable_signup', 'mailer_autoconfirm', 'phone_autoconfirm',
+                  'sms_autoconfirm', 'mfa_enabled', 'saml_enabled',
+                  'external', 'signup_provider_selection'
+              ) if k in data}
+              print(json.dumps(keep, indent=2, sort_keys=True))
+
+          status, _, body = get('/rest/v1/')
+          print(f'GET /rest/v1/ -> {status} {body[:300]}')
+
+          tables = [
+              'organizations', 'organization_members', 'branches', 'roles', 'users',
+              'sessions', 'audit_logs', 'financial_periods', 'currencies',
+              'exchange_rates', 'cost_centers', 'accounts', 'journal_entries',
+              'journal_lines', 'contacts', 'product_categories', 'tax_rates',
+              'products', 'warehouses', 'stock_balances', 'stock_lots',
+              'stock_movements', 'cash_accounts', 'documents', 'document_lines',
+              'payments', 'payment_allocations', 'bank_reconciliations',
+              'expense_categories', 'employees', 'payroll_runs', 'payslips',
+              'fixed_assets', 'depreciation_schedules', 'budgets', 'projects',
+              'outbox_events', 'sync_conflicts', 'app_settings',
+              'profiles', 'companies', 'company_members', 'invoices', 'items',
+          ]
+          accessible = []
+          missing = []
+          denied = []
+          for table in tables:
+              status, _, body = get(
+                  f'/rest/v1/{table}?select=*&limit=1',
+                  {'Prefer': 'count=exact', 'Range': '0-0'},
+              )
+              detail = ''
+              columns = []
+              if status == 200:
+                  accessible.append(table)
+                  try:
+                      rows = json.loads(body)
+                      if isinstance(rows, list) and rows and isinstance(rows[0], dict):
+                          columns = sorted(rows[0].keys())
+                  except Exception:
+                      pass
+                  detail = f'columns={columns}' if columns else 'empty'
               else:
-                  if isinstance(data, dict) and 'message' in data:
-                      print(json.dumps({k: data.get(k) for k in ('message', 'hint', 'code', 'details') if k in data}))
+                  try:
+                      err = json.loads(body)
+                      code = err.get('code')
+                      msg = err.get('message')
+                      detail = f'code={code} message={msg}'
+                      if table == tables[0] or code in ('42P01', 'PGRST205', '42501', 'PGRST301'):
+                          pass
+                  except Exception:
+                      detail = body[:200]
+                  if 'does not exist' in detail or 'PGRST205' in detail or '42P01' in detail:
+                      missing.append(table)
                   else:
-                      print(str(data)[:800])
+                      denied.append(table)
+              if status == 200 or table in ('organizations', 'journal_entries', 'profiles'):
+                  print(f'  {table}: status={status} {detail[:300]}')
+          print(f'Table probe summary: accessible={len(accessible)} missing={len(missing)} denied/other={len(denied)}')
+          if accessible:
+              print('Accessible tables (anon/JWT): ' + ', '.join(accessible))
+          if denied:
+              print('Denied/other tables: ' + ', '.join(denied))
           PY
