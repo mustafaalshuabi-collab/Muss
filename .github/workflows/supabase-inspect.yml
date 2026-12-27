@@ -268,13 +268,14 @@ jobs:
               if value and value not in [v for _, v in password_candidates]:
                   password_candidates.append((label, value))
           password = password_candidates[0][1] if password_candidates else ''
-          placeholder_markers = (
+          placeholder_values = {
               '<db_password>', '<password>', '<your-database-password>',
               'your-database-password', 'database-password', 'db-password',
               'your_password', 'your-password', 'replace_me', 'changeme',
-              'database_pass', 'db_pass', 'password',
-          )
-          has_placeholder = any(marker in password.lower() for marker in placeholder_markers) or password.lower() in ('your_password', 'database_pass', 'replace_me')
+              'database_pass', 'db_pass', 'your_password', 'database_password',
+              'password', 'postgres', 'your_password_here', 'db_password',
+          }
+          has_placeholder = password.strip('<>').lower() in placeholder_values
           print(f'Connection target host={host} port={port} db={db} user={user} password_len={len(password)} trimmed_len={len(password.strip())} ascii_only={password.isascii()} has_whitespace={any(c.isspace() for c in password)} candidates={len(password_candidates)} percent_escapes={raw_password.count("%")} placeholder={has_placeholder}')
           print(f'Parsed URL components: path_len={len(parsed.path)} query_len={len(parsed.query)} fragment_len={len(parsed.fragment)}')
           if has_placeholder:
