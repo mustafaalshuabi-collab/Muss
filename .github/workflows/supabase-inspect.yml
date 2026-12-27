@@ -1,0 +1,288 @@
+name: Supabase Read-Only Inspection
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-inspect
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    name: Inspect existing Supabase database
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PGOPTIONS: '-c default_transaction_read_only=on -c statement_timeout=20000'
+      PGSSLMODE: require
+      PGCONNECT_TIMEOUT: '15'
+    steps:
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+
+      - name: Inspect database schema, security and counts (read-only)
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_DB_URL:-}" ]; then
+            echo "SUPABASE_DB_URL secret is missing"
+            exit 1
+          fi
+          SQL="$(mktemp)"
+          cat > "$SQL" <<'SQL'
+          \pset pager off
+          \pset format aligned
+          SELECT current_database() AS database,
+                 current_user AS db_user,
+                 inet_server_addr()::text AS server_addr,
+                 current_setting('server_version') AS server_version,
+                 current_setting('server_encoding') AS server_encoding,
+                 current_schemas(false) AS search_path,
+                 now() AS inspected_at;
+
+          \echo '=== SCHEMAS ==='
+          SELECT n.nspname AS schema,
+                 pg_get_userbyid(n.nspowner) AS owner
+          FROM pg_namespace n
+          WHERE n.nspname NOT LIKE 'pg_%'
+            AND n.nspname <> 'information_schema'
+          ORDER BY n.nspname;
+
+          \echo '=== EXTENSIONS ==='
+          SELECT extname, extversion, n.nspname AS schema
+          FROM pg_extension e
+          JOIN pg_namespace n ON n.oid = e.extnamespace
+          ORDER BY extname;
+
+          \echo '=== PUBLIC AND APP TABLES (size / estimated rows / RLS) ==='
+          SELECT n.nspname AS schema,
+                 c.relname AS table_name,
+                 c.relkind,
+                 pg_get_userbyid(c.relowner) AS owner,
+                 pg_size_pretty(pg_total_relation_size(c.oid)) AS total_size,
+                 c.reltuples::bigint AS estimated_rows,
+                 c.relrowsecurity AS rls_enabled,
+                 c.relforcerowsecurity AS rls_forced,
+                 s.n_live_tup,
+                 s.n_dead_tup
+          FROM pg_class c
+          JOIN pg_namespace n ON n.oid = c.relnamespace
+          LEFT JOIN pg_stat_user_tables s ON s.relid = c.oid
+          WHERE c.relkind IN ('r', 'p', 'v', 'm', 'f')
+            AND n.nspname NOT IN ('pg_catalog', 'information_schema')
+            AND n.nspname NOT LIKE 'pg_toast%'
+          ORDER BY n.nspname, c.relname;
+
+          \echo '=== COLUMNS (non-system schemas) ==='
+          SELECT table_schema,
+                 table_name,
+                 ordinal_position,
+                 column_name,
+                 data_type,
+                 udt_name,
+                 is_nullable,
+                 column_default,
+                 is_identity,
+                 is_generated,
+                 character_maximum_length,
+                 numeric_precision,
+                 numeric_scale,
+                 datetime_precision
+          FROM information_schema.columns
+          WHERE table_schema NOT IN ('pg_catalog', 'information_schema')
+            AND table_schema NOT LIKE 'pg_toast%'
+          ORDER BY table_schema, table_name, ordinal_position;
+
+          \echo '=== CONSTRAINTS ==='
+          SELECT n.nspname AS schema,
+                 c.relname AS table_name,
+                 con.conname AS constraint_name,
+                 CASE con.contype
+                   WHEN 'p' THEN 'PRIMARY KEY'
+                   WHEN 'u' THEN 'UNIQUE'
+                   WHEN 'f' THEN 'FOREIGN KEY'
+                   WHEN 'c' THEN 'CHECK'
+                   WHEN 'x' THEN 'EXCLUSION'
+                   ELSE con.contype::text
+                 END AS constraint_type,
+                 pg_get_constraintdef(con.oid) AS definition
+          FROM pg_constraint con
+          JOIN pg_class c ON c.oid = con.conrelid
+          JOIN pg_namespace n ON n.oid = c.relnamespace
+          WHERE n.nspname NOT IN ('pg_catalog', 'information_schema')
+            AND n.nspname NOT LIKE 'pg_toast%'
+          ORDER BY n.nspname, c.relname, con.conname;
+
+          \echo '=== INDEXES ==='
+          SELECT schemaname, tablename, indexname, indexdef
+          FROM pg_indexes
+          WHERE schemaname NOT IN ('pg_catalog', 'information_schema')
+            AND schemaname NOT LIKE 'pg_toast%'
+          ORDER BY schemaname, tablename, indexname;
+
+          \echo '=== ROW LEVEL SECURITY POLICIES ==='
+          SELECT schemaname,
+                 tablename,
+                 policyname,
+                 permissive,
+                 roles::text AS roles,
+                 cmd,
+                 qual,
+                 with_check
+          FROM pg_policies
+          WHERE schemaname NOT IN ('pg_catalog', 'information_schema')
+          ORDER BY schemaname, tablename, policyname;
+
+          \echo '=== TRIGGERS (non-system user tables) ==='
+          SELECT n.nspname AS schema,
+                 c.relname AS table_name,
+                 t.tgname AS trigger_name,
+                 pg_get_triggerdef(t.oid) AS definition,
+                 p.proname AS function_name,
+                 p.prosecdef AS security_definer
+          FROM pg_trigger t
+          JOIN pg_class c ON c.oid = t.tgrelid
+          JOIN pg_namespace n ON n.oid = c.relnamespace
+          JOIN pg_proc p ON p.oid = t.tgfoid
+          WHERE NOT t.tgisinternal
+            AND n.nspname NOT IN ('pg_catalog', 'information_schema')
+          ORDER BY n.nspname, c.relname, t.tgname;
+
+          \echo '=== FUNCTIONS IN public SCHEMA ==='
+          SELECT p.oid::regprocedure AS signature,
+                 p.prosecdef AS security_definer,
+                 p.provolatile,
+                 p.prorettype::regtype AS return_type,
+                 pg_get_functiondef(p.oid) AS definition
+          FROM pg_proc p
+          JOIN pg_namespace n ON n.oid = p.pronamespace
+          WHERE n.nspname = 'public'
+            AND p.prokind IN ('f', 'p')
+          ORDER BY p.proname, p.oid;
+
+          \echo '=== DATABASE ROLES (names/attributes only) ==='
+          SELECT rolname, rolsuper, rolbypassrls, rolcanlogin, rolcreatedb, rolcreaterole, rolreplication
+          FROM pg_roles
+          WHERE rolname NOT LIKE 'pg_%'
+          ORDER BY rolname;
+
+          \echo '=== TABLE GRANTS FOR anon/authenticated/service_role ==='
+          SELECT schemaname,
+                 tablename,
+                 grantee,
+                 string_agg(privilege_type, ', ' ORDER BY privilege_type) AS privileges
+          FROM information_schema.role_table_grants
+          WHERE grantee IN ('anon', 'authenticated', 'service_role')
+            AND schemaname NOT IN ('pg_catalog', 'information_schema')
+          GROUP BY schemaname, tablename, grantee
+          ORDER BY schemaname, tablename, grantee;
+
+          \echo '=== SUPABASE MIGRATION HISTORY (if present) ==='
+          SELECT to_regclass('supabase_migrations.schema_migrations') AS migrations_table;
+          SELECT (to_regclass('supabase_migrations.schema_migrations') IS NOT NULL) AS has_migrations \gset
+          \if :has_migrations
+          SELECT version, name
+          FROM supabase_migrations.schema_migrations
+          ORDER BY version;
+          \else
+          \echo 'supabase_migrations.schema_migrations not present'
+          \endif
+
+          \echo '=== AUTH USERS SUMMARY ==='
+          SELECT count(*) AS auth_users_total,
+                 count(*) FILTER (WHERE email_confirmed_at IS NOT NULL) AS confirmed,
+                 count(*) FILTER (WHERE deleted_at IS NOT NULL) AS deleted,
+                 count(*) FILTER (WHERE banned_until IS NOT NULL AND banned_until > now()) AS banned
+          FROM auth.users;
+
+          SELECT COALESCE(provider, '(none)') AS provider, count(*) AS identities
+          FROM auth.identities
+          GROUP BY provider
+          ORDER BY provider;
+
+          \echo '=== STORAGE / REALTIME SUMMARY ==='
+          SELECT count(*) AS storage_buckets FROM storage.buckets;
+          SELECT count(*) AS storage_objects FROM storage.objects;
+          SELECT schemaname, tablename, pubname
+          FROM pg_publication_tables
+          WHERE pubname = 'supabase_realtime'
+          ORDER BY schemaname, tablename;
+
+          \echo '=== MUSS TABLE PRESENCE ==='
+          SELECT name, to_regclass('public.' || name) AS present
+          FROM (VALUES
+            ('organizations'), ('branches'), ('users'), ('roles'), ('sessions'),
+            ('audit_logs'), ('financial_periods'), ('currencies'), ('exchange_rates'),
+            ('accounts'), ('journal_entries'), ('journal_lines'), ('contacts'),
+            ('product_categories'), ('products'), ('warehouses'), ('stock_balances'),
+            ('stock_lots'), ('stock_movements'), ('tax_rates'), ('documents'),
+            ('document_lines'), ('payments'), ('payment_allocations'), ('cash_accounts'),
+            ('bank_reconciliations'), ('expense_categories'), ('employees'),
+            ('payroll_runs'), ('payslips'), ('fixed_assets'), ('depreciation_schedules'),
+            ('budgets'), ('cost_centers'), ('projects'), ('outbox_events'),
+            ('sync_conflicts'), ('app_settings'), ('organization_members')
+          ) AS t(name)
+          ORDER BY name;
+          SQL
+          if ! psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f "$SQL"; then
+            echo "Inspection SQL failed; retrying optional migration query separately"
+            psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -c \
+              "SELECT version, name FROM supabase_migrations.schema_migrations ORDER BY version;" || true
+            exit 1
+          fi
+
+      - name: Inspect public REST/auth exposure with publishable key (read-only)
+        env:
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_URL: https://glmuyqlkqitzijhqwrhj.supabase.co
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_ANON_KEY:-}" ]; then
+            echo "SUPABASE_ANON_KEY secret is missing"
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          base = os.environ['SUPABASE_URL'].rstrip('/')
+          key = os.environ['SUPABASE_ANON_KEY']
+          headers = {'apikey': key, 'Authorization': f'Bearer {key}'}
+          for path in ('/auth/v1/settings', '/rest/v1/'):
+              req = urllib.request.Request(base + path, headers=headers)
+              try:
+                  with urllib.request.urlopen(req, timeout=25) as resp:
+                      status = resp.status
+                      body = resp.read().decode('utf-8', 'replace')
+              except urllib.error.HTTPError as exc:
+                  status = exc.code
+                  body = exc.read().decode('utf-8', 'replace')
+              except Exception as exc:
+                  print(path, 'ERROR', type(exc).__name__, str(exc)[:300])
+                  continue
+              print(f'URL {path} STATUS {status}')
+              try:
+                  data = json.loads(body)
+              except Exception:
+                  print(body[:1000])
+                  continue
+              if path.endswith('/settings') and isinstance(data, dict):
+                  keep = {k: data.get(k) for k in (
+                      'external', 'disable_signup', 'mailer_autoconfirm',
+                      'phone_autoconfirm', 'sms_autoconfirm', 'mfa_enabled',
+                      'saml_enabled', 'signup_provider_selection'
+                  ) if k in data}
+                  print(json.dumps(keep, indent=2, sort_keys=True))
+              elif path == '/rest/v1/' and isinstance(data, dict):
+                  paths = data.get('paths', {})
+                  names = sorted(paths.keys()) if isinstance(paths, dict) else []
+                  print('PostgREST exposed paths:', len(names))
+                  for name in names:
+                      print(' -', name)
+              else:
+                  print(str(data)[:500])
+          PY
