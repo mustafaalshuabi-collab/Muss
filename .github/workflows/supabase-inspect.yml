@@ -30,18 +30,6 @@ jobs:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
           set -euo pipefail
-          if [ -z "${SUPABASE_DB_URL:-}" ]; then
-            echo "SUPABASE_DB_URL secret is missing"
-            exit 1
-          fi
-          DB_HOST="db.glmuyqlkqitzijhqwrhj.supabase.co"
-          DB_IPV4="$(getent ahostsv4 "$DB_HOST" | awk 'NR==1 {print $1}')"
-          if [ -z "$DB_IPV4" ]; then
-            echo "Unable to resolve IPv4 address for $DB_HOST"
-            exit 1
-          fi
-          echo "Using IPv4 endpoint for $DB_HOST"
-          export PGHOSTADDR="$DB_IPV4"
           SQL="$(mktemp)"
           cat > "$SQL" <<'SQL'
           \pset pager off
@@ -238,12 +226,114 @@ jobs:
           ) AS t(name)
           ORDER BY name;
           SQL
-          if ! psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f "$SQL"; then
-            echo "Inspection SQL failed; retrying optional migration query separately"
-            psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -c \
-              "SELECT version, name FROM supabase_migrations.schema_migrations ORDER BY version;" || true
-            exit 1
-          fi
+
+          python3 - "$SQL" <<'PY'
+          import concurrent.futures
+          import os
+          import subprocess
+          import sys
+          import urllib.parse
+
+          sql_file = sys.argv[1]
+          url = os.environ.get('SUPABASE_DB_URL', '').strip()
+          if not url:
+              print('SUPABASE_DB_URL secret is missing')
+              sys.exit(1)
+          parsed = urllib.parse.urlsplit(url)
+          db = (parsed.path or '/postgres').lstrip('/') or 'postgres'
+          port = str(parsed.port or 5432)
+          user = urllib.parse.unquote(parsed.username or 'postgres')
+          password = urllib.parse.unquote(parsed.password or '')
+          host = parsed.hostname or ''
+          project_ref = host.split('.')[0] if host.endswith('.supabase.co') else 'glmuyqlkqitzijhqwrhj'
+          if host.endswith('.supabase.co') and not host.startswith('db.'):
+              project_ref = host.split('.')[0]
+          print(f'Connection target host={host} port={port} db={db} user={user} (password hidden)')
+          base_env = {k: v for k, v in os.environ.items() if k not in ('PGPASSWORD', 'PGPASSFILE')}
+          base_env['PGSSLMODE'] = 'require'
+          base_env['PGCONNECT_TIMEOUT'] = '8'
+          base_env['PGOPTIONS'] = '-c default_transaction_read_only=on -c statement_timeout=20000'
+
+          def connect_env(candidate_host, candidate_port, candidate_user):
+              env = dict(base_env)
+              env.update(
+                  PGHOST=candidate_host,
+                  PGPORT=str(candidate_port),
+                  PGDATABASE=db,
+                  PGUSER=candidate_user,
+                  PGPASSWORD=password,
+              )
+              return env
+
+          def psql(env, args, timeout=25):
+              try:
+                  return subprocess.run(
+                      ['psql', '-X', '-w'] + args,
+                      env=env,
+                      capture_output=True,
+                      text=True,
+                      timeout=timeout,
+                  )
+              except subprocess.TimeoutExpired:
+                  return None
+
+          def safe(text):
+              return (text or '').replace(password, '[REDACTED]')[:1200]
+
+          direct_env = connect_env(host, port, user)
+          res = psql(direct_env, ['-v', 'ON_ERROR_STOP=1', '-c', 'SELECT 1 AS ok;'], timeout=15)
+          if res is not None and res.returncode == 0:
+              env = direct_env
+              print(f'Connected directly to {host}')
+          else:
+              reason = 'timeout' if res is None else safe(res.stderr.strip().splitlines()[-1] if res.stderr.strip() else 'failed')
+              print(f'Direct connection failed: {reason}')
+              regions = [
+                  'ap-northeast-1', 'ap-northeast-2', 'ap-south-1', 'ap-southeast-1',
+                  'ap-southeast-2', 'ap-east-1', 'ca-central-1', 'eu-central-1',
+                  'eu-central-2', 'eu-north-1', 'eu-west-1', 'eu-west-2', 'eu-west-3',
+                  'me-central-1', 'sa-east-1', 'us-east-1', 'us-east-2', 'us-west-1',
+                  'us-west-2',
+              ]
+              candidates = []
+              for prefix in ('aws-0', 'aws-1'):
+                  for region in regions:
+                      candidates.append(f'{prefix}-{region}.pooler.supabase.com')
+              for candidate in candidates:
+                  candidates[candidates.index(candidate)] = (candidate, 5432)
+              # session pooler first on every region, then transaction pooler
+              candidates = candidates + [(h, 6543) for h, _ in list(candidates)]
+              pool_user = user if '.' in user else f'{user}.{project_ref}'
+              def probe(item):
+                  candidate_host, candidate_port = item
+                  env = connect_env(candidate_host, candidate_port, pool_user)
+                  r = psql(env, ['-v', 'ON_ERROR_STOP=1', '-c', 'SELECT 1 AS ok;'], timeout=12)
+                  return candidate_host, candidate_port, env, r
+              found = None
+              with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+                  futures = [pool.submit(probe, item) for item in candidates]
+                  for future in concurrent.futures.as_completed(futures):
+                      candidate_host, candidate_port, env, r = future.result()
+                      if r is not None and r.returncode == 0:
+                          found = (candidate_host, candidate_port, env)
+                          break
+                  for future in futures:
+                      future.cancel()
+              if not found:
+                  print('Unable to connect via IPv4 pooler endpoints either')
+                  sys.exit(1)
+              print(f'Connected via Supabase pooler host={found[0]} port={found[1]} user={pool_user}')
+              env = found[2]
+
+          final = psql(env, ['-v', 'ON_ERROR_STOP=1', '-f', sql_file], timeout=60)
+          if final is None:
+              print('Inspection query timed out')
+              sys.exit(1)
+          sys.stdout.write(final.stdout)
+          if final.stderr:
+              sys.stderr.write(safe(final.stderr))
+          sys.exit(final.returncode)
+          PY
 
       - name: Inspect public REST/auth exposure with publishable key (read-only)
         env:
