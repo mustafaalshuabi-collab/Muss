@@ -243,7 +243,6 @@ jobs:
           db = (parsed.path or '/postgres').lstrip('/') or 'postgres'
           port = str(parsed.port or 5432)
           user = urllib.parse.unquote(parsed.username or 'postgres')
-          password = urllib.parse.unquote(parsed.password or '')
           host = parsed.hostname or ''
           host_parts = host.split('.')
           if host.endswith('.supabase.co') and host.startswith('db.') and len(host_parts) > 1:
@@ -252,20 +251,37 @@ jobs:
               project_ref = host_parts[0]
           else:
               project_ref = 'glmuyqlkqitzijhqwrhj'
-          print(f'Connection target host={host} port={port} db={db} user={user} (password hidden)')
+          decoded_password = urllib.parse.unquote(parsed.password or '')
+          raw_password = parsed.password or ''
+          marker = f'@{host}'
+          if marker in url:
+              prefix = url.split('://', 1)[1]
+              userinfo = prefix.rsplit(marker, 1)[0]
+              raw_password = userinfo.split(':', 1)[1] if ':' in userinfo else ''
+          password_candidates = []
+          for label, value in (
+              ('url-decoded', decoded_password),
+              ('raw-literal', raw_password),
+              ('full-url-after-userinfo', raw_password),
+          ):
+              if value and value not in [v for _, v in password_candidates]:
+                  password_candidates.append((label, value))
+          password = password_candidates[0][1] if password_candidates else ''
+          print(f'Connection target host={host} port={port} db={db} user={user} password_len={len(password)} candidates={len(password_candidates)} percent_escapes={raw_password.count("%")} has_encoded_placeholder={password.strip("<>").lower() in ("your-database-password", "database-password", "db-password", "password") or password.startswith("<")}')
+          print(f'Parsed URL components: path_len={len(parsed.path)} query_len={len(parsed.query)} fragment_len={len(parsed.fragment)}')
           base_env = {k: v for k, v in os.environ.items() if k not in ('PGPASSWORD', 'PGPASSFILE')}
           base_env['PGSSLMODE'] = 'require'
           base_env['PGCONNECT_TIMEOUT'] = '8'
           base_env['PGOPTIONS'] = '-c default_transaction_read_only=on -c statement_timeout=20000'
 
-          def connect_env(candidate_host, candidate_port, candidate_user):
+          def connect_env(candidate_host, candidate_port, candidate_user, candidate_password):
               env = dict(base_env)
               env.update(
                   PGHOST=candidate_host,
                   PGPORT=str(candidate_port),
                   PGDATABASE=db,
                   PGUSER=candidate_user,
-                  PGPASSWORD=password,
+                  PGPASSWORD=candidate_password,
               )
               return env
 
@@ -284,73 +300,35 @@ jobs:
           def safe(text):
               return (text or '').replace(password, '[REDACTED]')[:1200]
 
-          direct_env = connect_env(host, port, user)
-          res = psql(direct_env, ['-v', 'ON_ERROR_STOP=1', '-c', 'SELECT 1 AS ok;'], timeout=15)
-          if res is not None and res.returncode == 0:
-              env = direct_env
-              print(f'Connected directly to {host}')
-          else:
-              reason = 'timeout' if res is None else safe(res.stderr.strip().splitlines()[-1] if res.stderr.strip() else 'failed')
-              print(f'Direct connection failed: {reason}')
-              regions = [
-                  'ap-northeast-1', 'ap-northeast-2', 'ap-northeast-3', 'ap-south-1',
-                  'ap-south-2', 'ap-southeast-1', 'ap-southeast-2', 'ap-southeast-3',
-                  'ap-southeast-4', 'ap-east-1', 'ca-central-1', 'ca-west-1',
-                  'eu-central-1', 'eu-central-2', 'eu-north-1', 'eu-south-1',
-                  'eu-south-2', 'eu-west-1', 'eu-west-2', 'eu-west-3',
-                  'me-central-1', 'me-south-1', 'sa-east-1', 'us-east-1',
-                  'us-east-2', 'us-west-1', 'us-west-2', 'af-south-1',
-                  'il-central-1', 'mx-central-1',
-              ]
-              candidates = []
-              for index in range(0, 10):
-                  for region in regions:
-                      candidates.append((f'aws-{index}-{region}.pooler.supabase.com', 5432))
-              pool_user = user if '.' in user else f'{user}.{project_ref}'
-              print(f'Probing {len(candidates)} Supabase pooler endpoints as {pool_user}')
-              def probe(item):
-                  candidate_host, candidate_port = item
-                  env = connect_env(candidate_host, candidate_port, pool_user)
-                  r = psql(env, ['-v', 'ON_ERROR_STOP=1', '-c', 'SELECT 1 AS ok;'], timeout=10)
-                  return candidate_host, candidate_port, env, r
-              found = None
-              auth_failures = []
-              dns_failures = 0
-              tenant_missing = 0
-              other_errors = []
-              with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
-                  futures = [pool.submit(probe, item) for item in candidates]
-                  for future in concurrent.futures.as_completed(futures):
-                      candidate_host, candidate_port, env, r = future.result()
-                      if r is not None and r.returncode == 0:
-                          found = (candidate_host, candidate_port, env)
-                          break
-                      if r is None:
-                          other_errors.append((candidate_host, 'timeout'))
-                          continue
-                      err = safe(r.stderr or '')
-                      if 'could not translate host name' in err or 'Name or service not known' in err:
-                          dns_failures += 1
-                      elif 'tenant/user' in err and 'not found' in err:
-                          tenant_missing += 1
-                      elif 'password authentication failed' in err:
-                          auth_failures.append((candidate_host, candidate_port, err.strip().splitlines()[-1]))
-                      else:
-                          other_errors.append((candidate_host, err.strip().splitlines()[-1] if err.strip() else f'rc={r.returncode}'))
-                  for future in futures:
-                      future.cancel()
-              if not found:
-                  print(f'Pooler summary: dns={dns_failures} tenant_missing={tenant_missing} auth_failures={len(auth_failures)} other={len(other_errors)}')
-                  if auth_failures:
-                      print('Password authentication failure on reachable tenant host (credentials issue):')
-                      for host_name, port_no, message in auth_failures[:5]:
-                          print(f'  {host_name}:{port_no} -> {message}')
-                  for host_name, message in other_errors[:10]:
-                      print(f'  {host_name} -> {message}')
-                  print('Unable to connect via IPv4 pooler endpoints')
+          pool_user = user if '.' in user else f'{user}.{project_ref}'
+          known_hosts = [
+              ('aws-1-eu-west-1.pooler.supabase.com', 5432),
+              ('aws-1-eu-west-1.pooler.supabase.com', 6543),
+          ]
+          env = None
+          for candidate_host, candidate_port in known_hosts:
+              for pwd_label, pwd_value in password_candidates:
+                  env_try = connect_env(candidate_host, candidate_port, pool_user, pwd_value)
+                  res = psql(env_try, ['-v', 'ON_ERROR_STOP=1', '-c', 'SELECT 1 AS ok;'], timeout=15)
+                  if res is not None and res.returncode == 0:
+                      env = env_try
+                      print(f'Connected via Supabase pooler host={candidate_host} port={candidate_port} user={pool_user} password_mode={pwd_label}')
+                      break
+                  reason = 'timeout' if res is None else safe((res.stderr or '').strip().splitlines()[-1] if (res.stderr or '').strip() else f'rc={res.returncode}')
+                  print(f'Pooler attempt {candidate_host}:{candidate_port} password_mode={pwd_label} failed: {reason}')
+              if env is not None:
+                  break
+          if env is None:
+              direct_env = connect_env(host, port, user, password)
+              res = psql(direct_env, ['-v', 'ON_ERROR_STOP=1', '-c', 'SELECT 1 AS ok;'], timeout=15)
+              if res is not None and res.returncode == 0:
+                  env = direct_env
+                  print(f'Connected directly to {host}')
+              else:
+                  reason = 'timeout' if res is None else safe(res.stderr.strip().splitlines()[-1] if res.stderr.strip() else 'failed')
+                  print(f'Direct connection failed: {reason}')
+                  print('Unable to connect to the existing Supabase database with the provided secret (password expired/incorrect or host unreachable)')
                   sys.exit(1)
-              print(f'Connected via Supabase pooler host={found[0]} port={found[1]} user={pool_user}')
-              env = found[2]
 
           final = psql(env, ['-v', 'ON_ERROR_STOP=1', '-f', sql_file], timeout=60)
           if final is None:
@@ -403,12 +381,14 @@ jobs:
                       'saml_enabled', 'signup_provider_selection'
                   ) if k in data}
                   print(json.dumps(keep, indent=2, sort_keys=True))
-              elif path == '/rest/v1/' and isinstance(data, dict):
-                  paths = data.get('paths', {})
-                  names = sorted(paths.keys()) if isinstance(paths, dict) else []
-                  print('PostgREST exposed paths:', len(names))
-                  for name in names:
-                      print(' -', name)
+              elif path == '/rest/v1/':
+                  if isinstance(data, dict) and isinstance(data.get('paths'), dict):
+                      names = sorted(data['paths'].keys())
+                      print('PostgREST exposed paths:', len(names))
+                      for name in names:
+                          print(' -', name)
+                  else:
+                      print('PostgREST body:', body[:600])
               else:
                   if isinstance(data, dict) and 'message' in data:
                       print(json.dumps({k: data.get(k) for k in ('message', 'hint', 'code', 'details') if k in data}))
