@@ -245,9 +245,13 @@ jobs:
           user = urllib.parse.unquote(parsed.username or 'postgres')
           password = urllib.parse.unquote(parsed.password or '')
           host = parsed.hostname or ''
-          project_ref = host.split('.')[0] if host.endswith('.supabase.co') else 'glmuyqlkqitzijhqwrhj'
-          if host.endswith('.supabase.co') and not host.startswith('db.'):
-              project_ref = host.split('.')[0]
+          host_parts = host.split('.')
+          if host.endswith('.supabase.co') and host.startswith('db.') and len(host_parts) > 1:
+              project_ref = host_parts[1]
+          elif host.endswith('.supabase.co') and host_parts:
+              project_ref = host_parts[0]
+          else:
+              project_ref = 'glmuyqlkqitzijhqwrhj'
           print(f'Connection target host={host} port={port} db={db} user={user} (password hidden)')
           base_env = {k: v for k, v in os.environ.items() if k not in ('PGPASSWORD', 'PGPASSFILE')}
           base_env['PGSSLMODE'] = 'require'
@@ -393,5 +397,8 @@ jobs:
                   for name in names:
                       print(' -', name)
               else:
-                  print(str(data)[:500])
+                  if isinstance(data, dict) and 'message' in data:
+                      print(json.dumps({k: data.get(k) for k in ('message', 'hint', 'code', 'details') if k in data}))
+                  else:
+                      print(str(data)[:800])
           PY
