@@ -294,28 +294,31 @@ jobs:
               print(f'Direct connection failed: {reason}')
               regions = [
                   'ap-northeast-1', 'ap-northeast-2', 'ap-northeast-3', 'ap-south-1',
-                  'ap-southeast-1', 'ap-southeast-2', 'ap-southeast-3', 'ap-east-1',
-                  'ca-central-1', 'eu-central-1', 'eu-central-2', 'eu-north-1',
-                  'eu-west-1', 'eu-west-2', 'eu-west-3', 'me-central-1', 'me-south-1',
-                  'sa-east-1', 'us-east-1', 'us-east-2', 'us-west-1', 'us-west-2',
+                  'ap-south-2', 'ap-southeast-1', 'ap-southeast-2', 'ap-southeast-3',
+                  'ap-southeast-4', 'ap-east-1', 'ca-central-1', 'ca-west-1',
+                  'eu-central-1', 'eu-central-2', 'eu-north-1', 'eu-south-1',
+                  'eu-south-2', 'eu-west-1', 'eu-west-2', 'eu-west-3',
+                  'me-central-1', 'me-south-1', 'sa-east-1', 'us-east-1',
+                  'us-east-2', 'us-west-1', 'us-west-2', 'af-south-1',
+                  'il-central-1', 'mx-central-1',
               ]
               candidates = []
-              for prefix in ('aws-0', 'aws-1'):
+              for index in range(0, 10):
                   for region in regions:
-                      candidates.append(f'{prefix}-{region}.pooler.supabase.com')
-              for candidate in candidates:
-                  candidates[candidates.index(candidate)] = (candidate, 5432)
-              # session pooler first on every region, then transaction pooler
-              candidates = candidates + [(h, 6543) for h, _ in list(candidates)]
+                      candidates.append((f'aws-{index}-{region}.pooler.supabase.com', 5432))
               pool_user = user if '.' in user else f'{user}.{project_ref}'
+              print(f'Probing {len(candidates)} Supabase pooler endpoints as {pool_user}')
               def probe(item):
                   candidate_host, candidate_port = item
                   env = connect_env(candidate_host, candidate_port, pool_user)
-                  r = psql(env, ['-v', 'ON_ERROR_STOP=1', '-c', 'SELECT 1 AS ok;'], timeout=12)
+                  r = psql(env, ['-v', 'ON_ERROR_STOP=1', '-c', 'SELECT 1 AS ok;'], timeout=10)
                   return candidate_host, candidate_port, env, r
               found = None
-              sample_errors = {}
-              with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+              auth_failures = []
+              dns_failures = 0
+              tenant_missing = 0
+              other_errors = []
+              with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
                   futures = [pool.submit(probe, item) for item in candidates]
                   for future in concurrent.futures.as_completed(futures):
                       candidate_host, candidate_port, env, r = future.result()
@@ -323,18 +326,28 @@ jobs:
                           found = (candidate_host, candidate_port, env)
                           break
                       if r is None:
-                          reason = 'timeout'
+                          other_errors.append((candidate_host, 'timeout'))
+                          continue
+                      err = safe(r.stderr or '')
+                      if 'could not translate host name' in err or 'Name or service not known' in err:
+                          dns_failures += 1
+                      elif 'tenant/user' in err and 'not found' in err:
+                          tenant_missing += 1
+                      elif 'password authentication failed' in err:
+                          auth_failures.append((candidate_host, candidate_port, err.strip().splitlines()[-1]))
                       else:
-                          lines = [line.strip() for line in (r.stderr or '').splitlines() if line.strip()]
-                          reason = safe(lines[-1] if lines else f'returncode={r.returncode}')
-                      sample_errors.setdefault(reason, []).append(f'{candidate_host}:{candidate_port}')
+                          other_errors.append((candidate_host, err.strip().splitlines()[-1] if err.strip() else f'rc={r.returncode}'))
                   for future in futures:
                       future.cancel()
               if not found:
-                  print('Pooler probe failures by reason:')
-                  for reason, hosts in list(sample_errors.items())[:12]:
-                      print(f'  {len(hosts)}x {reason} (e.g. {hosts[0]})')
-                  print('Unable to connect via IPv4 pooler endpoints either')
+                  print(f'Pooler summary: dns={dns_failures} tenant_missing={tenant_missing} auth_failures={len(auth_failures)} other={len(other_errors)}')
+                  if auth_failures:
+                      print('Password authentication failure on reachable tenant host (credentials issue):')
+                      for host_name, port_no, message in auth_failures[:5]:
+                          print(f'  {host_name}:{port_no} -> {message}')
+                  for host_name, message in other_errors[:10]:
+                      print(f'  {host_name} -> {message}')
+                  print('Unable to connect via IPv4 pooler endpoints')
                   sys.exit(1)
               print(f'Connected via Supabase pooler host={found[0]} port={found[1]} user={pool_user}')
               env = found[2]
