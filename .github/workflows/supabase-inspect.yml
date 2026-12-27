@@ -34,6 +34,14 @@ jobs:
             echo "SUPABASE_DB_URL secret is missing"
             exit 1
           fi
+          DB_HOST="db.glmuyqlkqitzijhqwrhj.supabase.co"
+          DB_IPV4="$(getent ahostsv4 "$DB_HOST" | awk 'NR==1 {print $1}')"
+          if [ -z "$DB_IPV4" ]; then
+            echo "Unable to resolve IPv4 address for $DB_HOST"
+            exit 1
+          fi
+          echo "Using IPv4 endpoint for $DB_HOST"
+          export PGHOSTADDR="$DB_IPV4"
           SQL="$(mktemp)"
           cat > "$SQL" <<'SQL'
           \pset pager off
