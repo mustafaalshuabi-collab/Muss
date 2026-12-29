@@ -50,7 +50,8 @@ Widget buildApp(InMemoryStorage storage) {
       updatePlatformProvider.overrideWithValue(FakeUpdatePlatform()),
       apkDownloaderProvider.overrideWithValue(FakeApkDownloader()),
       nowProvider.overrideWith(
-        (Ref ref) => () => DateTime.utc(2026, 12, 29, 10),
+        (Ref ref) =>
+            () => DateTime.utc(2026, 12, 29, 10),
       ),
     ],
     // Avoid disposing the container while async provider futures settle.

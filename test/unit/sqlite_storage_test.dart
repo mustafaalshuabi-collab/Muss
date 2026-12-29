@@ -88,7 +88,6 @@ void main() {
     },
   );
 
-
   test(
     'v1 database upgrades additively and preserves existing accounting data',
     () async {
@@ -180,9 +179,7 @@ void main() {
       expect(products.single['name'], 'Legacy Widget');
       expect(products.single['reorder_level'], '5');
 
-      final List<Map<String, Object?>> lots = await storage.query(
-        'stock_lots',
-      );
+      final List<Map<String, Object?>> lots = await storage.query('stock_lots');
       expect(lots, hasLength(1));
       expect(lots.single['quantity_remaining'], '7');
       expect(lots.single['unit_cost'], '12.50');
@@ -203,10 +200,7 @@ void main() {
         where: 'id = ?',
         whereArgs: <Object?>['product-legacy'],
       );
-      expect(
-        (await storage.query('products')).single['reorder_level'],
-        '12',
-      );
+      expect((await storage.query('products')).single['reorder_level'], '12');
     },
   );
 }

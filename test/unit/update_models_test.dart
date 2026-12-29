@@ -80,43 +80,40 @@ void main() {
 
     test('rejects insecure, untrusted and mismatched metadata', () {
       const UpdateConfig config = UpdateConfig();
-      final Map<String, Object?> valid =
-          jsonDecode(
-                jsonEncode(<String, Object?>{
-                  'schemaVersion': 1,
-                  'generatedAt': '2026-12-29T10:00:00Z',
-                  'packageId': 'com.muss.app',
-                  'release': <String, Object?>{
-                    'versionName': '0.3.0',
-                    'versionCode': 41,
-                    'releaseDate': '2026-12-29',
-                    'minimumSupportedVersionCode': 29,
-                    'mandatory': false,
-                    'distribution': 'direct',
-                    'apk': <String, Object?>{
-                      'url':
-                          'https://github.com/mustafaalshuabi-collab/Muss/releases/download/v0.3.0/app-release.apk',
-                      'sha256': 'a' * 64,
-                      'sizeBytes': 123456,
-                    },
-                    'releaseNotes': <String, Object?>{
-                      'en': <String, Object?>{
-                        'summary': 'Summary',
-                        'newFeatures': <String>['Feature'],
-                        'improvements': <String>[],
-                        'bugFixes': <String>['Fix'],
-                      },
-                      'ar': <String, Object?>{
-                        'summary': 'ملخص',
-                        'newFeatures': <String>['ميزة'],
-                        'improvements': <String>[],
-                        'bugFixes': <String>['إصلاح'],
-                      },
-                    },
-                  },
-                }),
-              )
-              as Map<String, Object?>;
+      final Map<String, Object?> valid = jsonDecode(
+        jsonEncode(<String, Object?>{
+          'schemaVersion': 1,
+          'generatedAt': '2026-12-29T10:00:00Z',
+          'packageId': 'com.muss.app',
+          'release': <String, Object?>{
+            'versionName': '0.3.0',
+            'versionCode': 41,
+            'releaseDate': '2026-12-29',
+            'minimumSupportedVersionCode': 29,
+            'mandatory': false,
+            'distribution': 'direct',
+            'apk': <String, Object?>{
+              'url': 'https://github.com/mustafaalshuabi-collab/Muss/releases/download/v0.3.0/app-release.apk',
+              'sha256': 'a' * 64,
+              'sizeBytes': 123456,
+            },
+            'releaseNotes': <String, Object?>{
+              'en': <String, Object?>{
+                'summary': 'Summary',
+                'newFeatures': <String>['Feature'],
+                'improvements': <String>[],
+                'bugFixes': <String>['Fix'],
+              },
+              'ar': <String, Object?>{
+                'summary': 'ملخص',
+                'newFeatures': <String>['ميزة'],
+                'improvements': <String>[],
+                'bugFixes': <String>['إصلاح'],
+              },
+            },
+          },
+        }),
+      ) as Map<String, Object?>;
 
       UpdateManifest parse(Map<String, Object?> json) => UpdateManifest.parse(
         jsonEncode(json),
@@ -126,46 +123,41 @@ void main() {
 
       expect(parse(valid).release.versionCode, 41);
 
-      final Map<String, Object?> wrongPackage = jsonDecode(
-        jsonEncode(valid),
-      ) as Map<String, Object?>;
+      final Map<String, Object?> wrongPackage =
+          jsonDecode(jsonEncode(valid)) as Map<String, Object?>;
       wrongPackage['packageId'] = 'com.evil.app';
       expect(() => parse(wrongPackage), throwsFormatException);
 
-      final Map<String, Object?> httpUrl = jsonDecode(
-        jsonEncode(valid),
-      ) as Map<String, Object?>;
+      final Map<String, Object?> httpUrl =
+          jsonDecode(jsonEncode(valid)) as Map<String, Object?>;
       ((httpUrl['release']! as Map<String, Object?>)['apk']!
               as Map<String, Object?>)['url'] =
           'http://github.com/mustafaalshuabi-collab/Muss/app.apk';
       expect(() => parse(httpUrl), throwsFormatException);
 
-      final Map<String, Object?> hostileHost = jsonDecode(
-        jsonEncode(valid),
-      ) as Map<String, Object?>;
+      final Map<String, Object?> hostileHost =
+          jsonDecode(jsonEncode(valid)) as Map<String, Object?>;
       ((hostileHost['release']! as Map<String, Object?>)['apk']!
               as Map<String, Object?>)['url'] =
           'https://evil.example/app.apk';
       expect(() => parse(hostileHost), throwsFormatException);
 
-      final Map<String, Object?> badHash = jsonDecode(
-        jsonEncode(valid),
-      ) as Map<String, Object?>;
+      final Map<String, Object?> badHash =
+          jsonDecode(jsonEncode(valid)) as Map<String, Object?>;
       ((badHash['release']! as Map<String, Object?>)['apk']!
-              as Map<String, Object?>)['sha256'] = 'not-a-sha';
+              as Map<String, Object?>)['sha256'] =
+          'not-a-sha';
       expect(() => parse(badHash), throwsFormatException);
 
-      final Map<String, Object?> mismatchedDistribution = jsonDecode(
-        jsonEncode(valid),
-      ) as Map<String, Object?>;
+      final Map<String, Object?> mismatchedDistribution =
+          jsonDecode(jsonEncode(valid)) as Map<String, Object?>;
       (mismatchedDistribution['release']!
               as Map<String, Object?>)['distribution'] =
           'both';
       expect(() => parse(mismatchedDistribution), throwsFormatException);
 
-      final Map<String, Object?> wrongPlayPackage = jsonDecode(
-        jsonEncode(valid),
-      ) as Map<String, Object?>;
+      final Map<String, Object?> wrongPlayPackage =
+          jsonDecode(jsonEncode(valid)) as Map<String, Object?>;
       (wrongPlayPackage['release']! as Map<String, Object?>)
         ..['distribution'] = 'play'
         ..remove('apk')
@@ -193,8 +185,7 @@ void main() {
               'mandatory': false,
               'distribution': 'direct',
               'apk': <String, Object?>{
-                'url':
-                    'https://github.com/mustafaalshuabi-collab/Muss/releases/download/v0.3.0/app-release.apk',
+                'url': 'https://github.com/mustafaalshuabi-collab/Muss/releases/download/v0.3.0/app-release.apk',
                 'sha256': 'b' * 64,
                 'sizeBytes': 123456,
               },
@@ -225,60 +216,63 @@ void main() {
       expect(client.requests.single.url.host, 'raw.githubusercontent.com');
     });
 
-    test('maps offline, server, size and untrusted redirect failures', () async {
-      Future<UpdateMetadataException> failureFor(
-        Future<http.StreamedResponse> Function(http.BaseRequest request)
-        handler, {
-        UpdateConfig sourceConfig = config,
-      }) async {
-        final HttpUpdateMetadataSource source = HttpUpdateMetadataSource(
-          client: _StubClient(handler),
-          config: sourceConfig,
-        );
-        try {
-          await source.fetch();
-          fail('Expected metadata failure');
-        } on UpdateMetadataException catch (error) {
-          return error;
+    test(
+      'maps offline, server, size and untrusted redirect failures',
+      () async {
+        Future<UpdateMetadataException> failureFor(
+          Future<http.StreamedResponse> Function(http.BaseRequest request)
+          handler, {
+          UpdateConfig sourceConfig = config,
+        }) async {
+          final HttpUpdateMetadataSource source = HttpUpdateMetadataSource(
+            client: _StubClient(handler),
+            config: sourceConfig,
+          );
+          try {
+            await source.fetch();
+            fail('Expected metadata failure');
+          } on UpdateMetadataException catch (error) {
+            return error;
+          }
         }
-      }
 
-      final UpdateMetadataException offline = await failureFor(
-        (http.BaseRequest request) => Future<http.StreamedResponse>.error(
-          const SocketException('offline'),
-        ),
-      );
-      expect(offline.type, UpdateFailureType.offline);
+        final UpdateMetadataException offline = await failureFor(
+          (http.BaseRequest request) => Future<http.StreamedResponse>.error(
+            const SocketException('offline'),
+          ),
+        );
+        expect(offline.type, UpdateFailureType.offline);
 
-      final UpdateMetadataException server = await failureFor(
-        (http.BaseRequest request) async =>
-            _response('unavailable', statusCode: 503),
-      );
-      expect(server.type, UpdateFailureType.server);
+        final UpdateMetadataException server = await failureFor(
+          (http.BaseRequest request) async =>
+              _response('unavailable', statusCode: 503),
+        );
+        expect(server.type, UpdateFailureType.server);
 
-      final UpdateMetadataException tooLarge = await failureFor(
-        (http.BaseRequest request) async => _response('x' * 512),
-        sourceConfig: const UpdateConfig(maxMetadataBytes: 64),
-      );
-      expect(tooLarge.type, UpdateFailureType.metadata);
+        final UpdateMetadataException tooLarge = await failureFor(
+          (http.BaseRequest request) async => _response('x' * 512),
+          sourceConfig: const UpdateConfig(maxMetadataBytes: 64),
+        );
+        expect(tooLarge.type, UpdateFailureType.metadata);
 
-      final UpdateMetadataException hostileRedirect = await failureFor(
-        (http.BaseRequest request) async => _response(
-          '',
-          statusCode: 302,
-          headers: const <String, String>{
-            'location': 'https://evil.example/latest.json',
-          },
-        ),
-      );
-      expect(hostileRedirect.type, UpdateFailureType.metadata);
+        final UpdateMetadataException hostileRedirect = await failureFor(
+          (http.BaseRequest request) async => _response(
+            '',
+            statusCode: 302,
+            headers: const <String, String>{
+              'location': 'https://evil.example/latest.json',
+            },
+          ),
+        );
+        expect(hostileRedirect.type, UpdateFailureType.metadata);
 
-      final UpdateMetadataException timeout = await failureFor(
-        (http.BaseRequest request) => Completer<http.StreamedResponse>()
-            .future
-            .timeout(const Duration(milliseconds: 5)),
-      );
-      expect(timeout.type, isNot(UpdateFailureType.unknown));
-    });
+        final UpdateMetadataException timeout = await failureFor(
+          (http.BaseRequest request) => Completer<http.StreamedResponse>()
+              .future
+              .timeout(const Duration(milliseconds: 5)),
+        );
+        expect(timeout.type, isNot(UpdateFailureType.unknown));
+      },
+    );
   });
 }

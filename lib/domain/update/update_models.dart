@@ -57,16 +57,8 @@ class LocalizedReleaseNotes {
     final Map<String, Object?> map = _jsonMap(value, 'releaseNotes.$language');
     return LocalizedReleaseNotes(
       summary: _nonEmptyString(map, 'summary', 'releaseNotes.$language'),
-      newFeatures: _stringList(
-        map,
-        'newFeatures',
-        'releaseNotes.$language',
-      ),
-      improvements: _stringList(
-        map,
-        'improvements',
-        'releaseNotes.$language',
-      ),
+      newFeatures: _stringList(map, 'newFeatures', 'releaseNotes.$language'),
+      improvements: _stringList(map, 'improvements', 'releaseNotes.$language'),
       bugFixes: _stringList(map, 'bugFixes', 'releaseNotes.$language'),
     );
   }
@@ -165,10 +157,11 @@ class UpdateRelease {
   }) {
     final Map<String, Object?> map = _jsonMap(value, 'release');
     final String versionName = _requiredString(map, 'versionName', 'release');
-    if (!RegExp(
-      r'^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$',
-    ).hasMatch(versionName)) {
-      throw const FormatException('release.versionName is not a semantic version');
+    if (!RegExp(r'^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$')
+        .hasMatch(versionName)) {
+      throw const FormatException(
+        'release.versionName is not a semantic version',
+      );
     }
     final int versionCode = _positiveInt(map, 'versionCode', 'release');
     final String releaseDateText = _requiredString(
@@ -343,11 +336,7 @@ Map<String, Object?> _jsonMap(Object? value, String field) {
   throw FormatException('$field must be a JSON object');
 }
 
-String _requiredString(
-  Map<String, Object?> map,
-  String key,
-  String field,
-) {
+String _requiredString(Map<String, Object?> map, String key, String field) {
   final Object? value = map[key];
   if (value is! String || value.trim().isEmpty) {
     throw FormatException('$field.$key must be a non-empty string');
@@ -372,11 +361,7 @@ String _nonEmptyString(Map<String, Object?> map, String key, String field) {
   return value.trim();
 }
 
-List<String> _stringList(
-  Map<String, Object?> map,
-  String key,
-  String field,
-) {
+List<String> _stringList(Map<String, Object?> map, String key, String field) {
   final Object? value = map[key];
   if (value == null) return const <String>[];
   if (value is! List<Object?>) {

@@ -36,7 +36,8 @@ Future<ProviderContainer> _openDialog(
       updatePlatformProvider.overrideWithValue(FakeUpdatePlatform()),
       apkDownloaderProvider.overrideWithValue(FakeApkDownloader()),
       nowProvider.overrideWith(
-        (Ref ref) => () => DateTime.utc(2026, 12, 29, 10),
+        (Ref ref) =>
+            () => DateTime.utc(2026, 12, 29, 10),
       ),
     ],
   );
@@ -137,17 +138,11 @@ void main() {
       manifest: testManifest(),
     );
 
-    expect(
-      find.text('يتوفر تحديث جديد لتطبيق مُسّ!'),
-      findsOneWidget,
-    );
+    expect(find.text('يتوفر تحديث جديد لتطبيق مُسّ!'), findsOneWidget);
     expect(find.text('الإصدار الحالي'), findsOneWidget);
     expect(find.text('أحدث إصدار'), findsOneWidget);
     expect(find.text('ما الجديد'), findsOneWidget);
-    expect(
-      find.text('تحديثات أكثر أمانًا وموثوقية.'),
-      findsOneWidget,
-    );
+    expect(find.text('تحديثات أكثر أمانًا وموثوقية.'), findsOneWidget);
     expect(find.text('تحديث الآن'), findsOneWidget);
     expect(find.text('ذكّرني لاحقًا'), findsOneWidget);
     expect(

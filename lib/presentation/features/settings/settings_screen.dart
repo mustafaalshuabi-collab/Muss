@@ -172,9 +172,8 @@ class _UpdateSettingsCard extends ConsumerWidget {
           if (status != null) ...<Widget>[
             Text(
               status,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 10),
           ],
@@ -193,9 +192,7 @@ class _UpdateSettingsCard extends ConsumerWidget {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.system_update_alt_rounded),
-              label: Text(
-                checking ? s.checkingForUpdates : s.checkForUpdates,
-              ),
+              label: Text(checking ? s.checkingForUpdates : s.checkForUpdates),
             ),
           ),
         ],
@@ -229,9 +226,8 @@ class _UpdateSettingsCard extends ConsumerWidget {
         message = null;
     }
     if (message != null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 }

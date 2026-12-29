@@ -140,9 +140,7 @@ class AndroidUpdatePlatform implements UpdatePlatform {
   @override
   Future<bool> canRequestPackageInstalls() async {
     try {
-      return await _channel.invokeMethod<bool>(
-            'canRequestPackageInstalls',
-          ) ??
+      return await _channel.invokeMethod<bool>('canRequestPackageInstalls') ??
           false;
     } on MissingPluginException {
       return false;

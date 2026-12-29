@@ -67,10 +67,7 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
                   decoration: const BoxDecoration(
                     gradient: LinearGradient(
-                      colors: <Color>[
-                        AppColors.navy,
-                        Color(0xFF145A8D),
-                      ],
+                      colors: <Color>[AppColors.navy, Color(0xFF145A8D)],
                       begin: AlignmentDirectional.topStart,
                       end: AlignmentDirectional.bottomEnd,
                     ),
@@ -178,7 +175,8 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
                           ),
                         ],
                         if (release == null &&
-                            state.phase == UpdatePhase.readyToInstall) ...<Widget>[
+                            state.phase ==
+                                UpdatePhase.readyToInstall) ...<Widget>[
                           const SizedBox(height: 4),
                           Text(
                             s.restartToInstallHint,
@@ -221,7 +219,8 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
                         ],
                         if (state.error != null &&
                             (state.phase == UpdatePhase.failed ||
-                                state.phase == UpdatePhase.checkFailed)) ...<Widget>[
+                                state.phase ==
+                                    UpdatePhase.checkFailed)) ...<Widget>[
                           const SizedBox(height: 16),
                           _NoticeBanner(
                             icon: Icons.error_outline_rounded,
@@ -531,9 +530,7 @@ class _NotesSection extends StatelessWidget {
                   Expanded(
                     child: Text(
                       item,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        height: 1.4,
-                      ),
+                      style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
                     ),
                   ),
                 ],

@@ -279,8 +279,7 @@ class AppStrings {
   String get adminName => isArabic ? 'اسم المسؤول' : 'Administrator Name';
   String get baseCurrency => isArabic ? 'العملة الأساسية' : 'Base Currency';
   String get appUpdates => isArabic ? 'تحديثات التطبيق' : 'App Updates';
-  String get currentVersion =>
-      isArabic ? 'الإصدار الحالي' : 'Current version';
+  String get currentVersion => isArabic ? 'الإصدار الحالي' : 'Current version';
   String get latestVersion => isArabic ? 'أحدث إصدار' : 'Latest version';
   String get installedVersion =>
       isArabic ? 'الإصدار المثبت' : 'Installed version';
@@ -300,15 +299,12 @@ class AppStrings {
   String get improvements => isArabic ? 'تحسينات' : 'Improvements';
   String get bugFixes => isArabic ? 'إصلاحات' : 'Bug Fixes';
   String get updateNow => isArabic ? 'تحديث الآن' : 'Update';
-  String get remindMeLater =>
-      isArabic ? 'ذكّرني لاحقًا' : 'Remind Me Later';
+  String get remindMeLater => isArabic ? 'ذكّرني لاحقًا' : 'Remind Me Later';
   String get restartAndInstall =>
       isArabic ? 'إعادة التشغيل والتثبيت' : 'Restart & Install';
-  String get installUpdate =>
-      isArabic ? 'تثبيت التحديث' : 'Install Update';
-  String get openInstallSettings => isArabic
-      ? 'فتح إعدادات السماح بالتثبيت'
-      : 'Open Install Settings';
+  String get installUpdate => isArabic ? 'تثبيت التحديث' : 'Install Update';
+  String get openInstallSettings =>
+      isArabic ? 'فتح إعدادات السماح بالتثبيت' : 'Open Install Settings';
   String get mandatoryUpdate => isArabic
       ? 'تحديث مهم — يجب استكماله للمتابعة'
       : 'Important update — required to continue';
@@ -325,8 +321,7 @@ class AppStrings {
   String get updateInstallHint => isArabic
       ? 'أكّد التثبيت من مثبّت أندرويد. ستبقى بياناتك وإعداداتك كما هي.'
       : 'Confirm the installation in the Android installer. Your data and settings will be preserved.';
-  String get cancelDownload =>
-      isArabic ? 'إلغاء التنزيل' : 'Cancel Download';
+  String get cancelDownload => isArabic ? 'إلغاء التنزيل' : 'Cancel Download';
   String get updateCanceled =>
       isArabic ? 'تم إلغاء التحديث.' : 'Update canceled.';
   String get updateErrorOffline => isArabic

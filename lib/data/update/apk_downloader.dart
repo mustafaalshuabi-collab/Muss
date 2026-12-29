@@ -122,11 +122,7 @@ class HttpApkDownloader implements ApkDownloader {
         }
         await _deleteIfExists(finalFile);
       }
-      await _preparePartial(
-        partFile: partFile,
-        metaFile: metaFile,
-        apk: apk,
-      );
+      await _preparePartial(partFile: partFile, metaFile: metaFile, apk: apk);
     } on FileSystemException catch (error) {
       throw ApkDownloadException(
         UpdateFailureType.storage,
@@ -169,9 +165,7 @@ class HttpApkDownloader implements ApkDownloader {
         }
       }
       if (existingLength > 0) {
-        progress(
-          (existingLength / apk.sizeBytes).clamp(0.0, 0.999),
-        );
+        progress((existingLength / apk.sizeBytes).clamp(0.0, 0.999));
       } else {
         progress(0);
       }
@@ -197,9 +191,7 @@ class HttpApkDownloader implements ApkDownloader {
       if (append) {
         final String? contentRange = response.headers['content-range'];
         if (contentRange == null ||
-            !contentRange.toLowerCase().startsWith(
-              'bytes $existingLength-',
-            )) {
+            !contentRange.toLowerCase().startsWith('bytes $existingLength-')) {
           await response.stream.drain<void>();
           restartedAfterRangeMismatch = true;
           await _deletePartial(partFile, metaFile);

@@ -29,7 +29,10 @@ class _Harness {
         updateMetadataSourceProvider.overrideWithValue(metadata),
         updatePlatformProvider.overrideWithValue(platform),
         apkDownloaderProvider.overrideWithValue(downloader),
-        nowProvider.overrideWith((Ref ref) => () => now),
+        nowProvider.overrideWith(
+          (Ref ref) =>
+              () => now,
+        ),
       ],
     );
   }
@@ -52,51 +55,54 @@ class _Harness {
 
 void main() {
   group('UpdateController checks', () {
-    test('detects a newer release once, then deduplicates and snoozes', () async {
-      final _Harness h = _Harness();
-      addTearDown(h.dispose);
+    test(
+      'detects a newer release once, then deduplicates and snoozes',
+      () async {
+        final _Harness h = _Harness();
+        addTearDown(h.dispose);
 
-      expect(
-        await h.controller.checkForUpdate(manual: false),
-        UpdateCheckResult.updateAvailable,
-      );
-      expect(h.state.phase, UpdatePhase.available);
-      expect(h.state.release?.versionCode, 41);
-      expect(h.state.mandatory, isFalse);
-      expect(h.state.promptId, 1);
-      expect(h.store.notifiedVersionCode, 41);
-      expect(h.metadata.fetchCount, 1);
+        expect(
+          await h.controller.checkForUpdate(manual: false),
+          UpdateCheckResult.updateAvailable,
+        );
+        expect(h.state.phase, UpdatePhase.available);
+        expect(h.state.release?.versionCode, 41);
+        expect(h.state.mandatory, isFalse);
+        expect(h.state.promptId, 1);
+        expect(h.store.notifiedVersionCode, 41);
+        expect(h.metadata.fetchCount, 1);
 
-      // A second automatic check inside the quiet interval is skipped.
-      h.now = h.now.add(const Duration(hours: 1));
-      expect(
-        await h.controller.checkForUpdate(manual: false),
-        UpdateCheckResult.skipped,
-      );
-      expect(h.metadata.fetchCount, 1);
+        // A second automatic check inside the quiet interval is skipped.
+        h.now = h.now.add(const Duration(hours: 1));
+        expect(
+          await h.controller.checkForUpdate(manual: false),
+          UpdateCheckResult.skipped,
+        );
+        expect(h.metadata.fetchCount, 1);
 
-      // Dismissing snoozes this version for 24 hours.
-      await h.controller.remindLater();
-      expect(h.state.phase, UpdatePhase.idle);
-      expect(h.store.snoozedVersionCode, 41);
+        // Dismissing snoozes this version for 24 hours.
+        await h.controller.remindLater();
+        expect(h.state.phase, UpdatePhase.idle);
+        expect(h.store.snoozedVersionCode, 41);
 
-      h.now = h.now.add(const Duration(hours: 7));
-      expect(
-        await h.controller.checkForUpdate(manual: false),
-        UpdateCheckResult.suppressed,
-      );
-      expect(h.metadata.fetchCount, 2);
-      expect(h.state.promptId, 1);
+        h.now = h.now.add(const Duration(hours: 7));
+        expect(
+          await h.controller.checkForUpdate(manual: false),
+          UpdateCheckResult.suppressed,
+        );
+        expect(h.metadata.fetchCount, 2);
+        expect(h.state.promptId, 1);
 
-      // After the snooze expires the release is offered again.
-      h.now = h.now.add(const Duration(hours: 25));
-      expect(
-        await h.controller.checkForUpdate(manual: false),
-        UpdateCheckResult.updateAvailable,
-      );
-      expect(h.state.promptId, 2);
-      expect(h.metadata.fetchCount, 3);
-    });
+        // After the snooze expires the release is offered again.
+        h.now = h.now.add(const Duration(hours: 25));
+        expect(
+          await h.controller.checkForUpdate(manual: false),
+          UpdateCheckResult.updateAvailable,
+        );
+        expect(h.state.promptId, 2);
+        expect(h.metadata.fetchCount, 3);
+      },
+    );
 
     test('reports no update for an equal or older release', () async {
       final _Harness h = _Harness(
@@ -131,52 +137,58 @@ void main() {
       expect(h.state.phase, UpdatePhase.upToDate);
     });
 
-    test('marks releases below minimumSupportedVersionCode as mandatory', () async {
-      final _Harness h = _Harness(
-        manifest: testManifest(minimumSupportedVersionCode: 41),
-      );
-      addTearDown(h.dispose);
+    test(
+      'marks releases below minimumSupportedVersionCode as mandatory',
+      () async {
+        final _Harness h = _Harness(
+          manifest: testManifest(minimumSupportedVersionCode: 41),
+        );
+        addTearDown(h.dispose);
 
-      expect(
-        await h.controller.checkForUpdate(manual: false),
-        UpdateCheckResult.updateAvailable,
-      );
-      expect(h.state.mandatory, isTrue);
-    });
+        expect(
+          await h.controller.checkForUpdate(manual: false),
+          UpdateCheckResult.updateAvailable,
+        );
+        expect(h.state.mandatory, isTrue);
+      },
+    );
 
-    test('handles offline metadata errors and retries on the next check', () async {
-      final _Harness h = _Harness();
-      addTearDown(h.dispose);
-      h.metadata.failure = const UpdateMetadataException(
-        UpdateFailureType.offline,
-        'offline',
-      );
+    test(
+      'handles offline metadata errors and retries on the next check',
+      () async {
+        final _Harness h = _Harness();
+        addTearDown(h.dispose);
+        h.metadata.failure = const UpdateMetadataException(
+          UpdateFailureType.offline,
+          'offline',
+        );
 
-      expect(
-        await h.controller.checkForUpdate(manual: false),
-        UpdateCheckResult.error,
-      );
-      expect(h.state.phase, UpdatePhase.idle);
-      expect(h.state.error, UpdateFailureType.offline);
-      expect(h.state.promptId, 0);
-      expect(h.store.lastCheck, isNull);
+        expect(
+          await h.controller.checkForUpdate(manual: false),
+          UpdateCheckResult.error,
+        );
+        expect(h.state.phase, UpdatePhase.idle);
+        expect(h.state.error, UpdateFailureType.offline);
+        expect(h.state.promptId, 0);
+        expect(h.store.lastCheck, isNull);
 
-      expect(
-        await h.controller.checkForUpdate(manual: true),
-        UpdateCheckResult.error,
-      );
-      expect(h.state.phase, UpdatePhase.checkFailed);
-      expect(h.state.error, UpdateFailureType.offline);
+        expect(
+          await h.controller.checkForUpdate(manual: true),
+          UpdateCheckResult.error,
+        );
+        expect(h.state.phase, UpdatePhase.checkFailed);
+        expect(h.state.error, UpdateFailureType.offline);
 
-      h.metadata.failure = null;
-      h.metadata.manifest = testManifest();
-      expect(
-        await h.controller.checkForUpdate(manual: false),
-        UpdateCheckResult.updateAvailable,
-      );
-      expect(h.metadata.fetchCount, 3);
-      expect(h.state.phase, UpdatePhase.available);
-    });
+        h.metadata.failure = null;
+        h.metadata.manifest = testManifest();
+        expect(
+          await h.controller.checkForUpdate(manual: false),
+          UpdateCheckResult.updateAvailable,
+        );
+        expect(h.metadata.fetchCount, 3);
+        expect(h.state.phase, UpdatePhase.available);
+      },
+    );
 
     test('manual check bypasses interval and snooze suppression', () async {
       final _Harness h = _Harness();
@@ -230,10 +242,7 @@ void main() {
 
     test('mandatory update uses immediate Play flow', () async {
       final _Harness h = _Harness(
-        manifest: testManifest(
-          includePlayStore: true,
-          mandatory: true,
-        ),
+        manifest: testManifest(includePlayStore: true, mandatory: true),
       );
       addTearDown(h.dispose);
       h.platform
@@ -262,7 +271,8 @@ void main() {
       h.platform
         ..installedFromPlay = true
         ..playInfo = const PlayUpdateInfo(
-          availability: PlayUpdateAvailability.developerTriggeredUpdateInProgress,
+          availability:
+              PlayUpdateAvailability.developerTriggeredUpdateInProgress,
           installStatus: PlayInstallStatus.downloaded,
           immediateAllowed: false,
           flexibleAllowed: true,
@@ -302,33 +312,36 @@ void main() {
   });
 
   group('direct APK updates', () {
-    test('downloads, requests install permission, then opens installer', () async {
-      final _Harness h = _Harness();
-      addTearDown(h.dispose);
-      h.platform
-        ..installedFromPlay = false
-        ..canInstall = false;
+    test(
+      'downloads, requests install permission, then opens installer',
+      () async {
+        final _Harness h = _Harness();
+        addTearDown(h.dispose);
+        h.platform
+          ..installedFromPlay = false
+          ..canInstall = false;
 
-      await h.controller.checkForUpdate(manual: false);
-      await h.controller.updateNow();
-      expect(h.downloader.calls, 1);
-      expect(h.downloader.lastFileName, 'muss-update-41.apk');
-      expect(h.state.phase, UpdatePhase.readyToInstall);
-      expect(h.state.requiresPermission, isTrue);
-      expect(h.state.error, UpdateFailureType.permission);
-      expect(h.state.pendingApkPath, contains('muss-update-41.apk'));
+        await h.controller.checkForUpdate(manual: false);
+        await h.controller.updateNow();
+        expect(h.downloader.calls, 1);
+        expect(h.downloader.lastFileName, 'muss-update-41.apk');
+        expect(h.state.phase, UpdatePhase.readyToInstall);
+        expect(h.state.requiresPermission, isTrue);
+        expect(h.state.error, UpdateFailureType.permission);
+        expect(h.state.pendingApkPath, contains('muss-update-41.apk'));
 
-      await h.controller.openInstallPermissionSettings();
-      expect(h.platform.permissionSettingsCalls, 1);
+        await h.controller.openInstallPermissionSettings();
+        expect(h.platform.permissionSettingsCalls, 1);
 
-      h.platform.canInstall = true;
-      h.platform.installLaunch = InstallLaunchStatus.started;
-      await h.controller.onAppResume();
-      expect(h.platform.installerPaths, hasLength(1));
-      expect(h.platform.installerPaths.single, h.state.pendingApkPath);
-      expect(h.state.phase, UpdatePhase.awaitingInstall);
-      expect(h.state.requiresPermission, isFalse);
-    });
+        h.platform.canInstall = true;
+        h.platform.installLaunch = InstallLaunchStatus.started;
+        await h.controller.onAppResume();
+        expect(h.platform.installerPaths, hasLength(1));
+        expect(h.platform.installerPaths.single, h.state.pendingApkPath);
+        expect(h.state.phase, UpdatePhase.awaitingInstall);
+        expect(h.state.requiresPermission, isFalse);
+      },
+    );
 
     test('failed download reports a meaningful error and can retry', () async {
       final _Harness h = _Harness();
@@ -353,20 +366,23 @@ void main() {
       expect(h.state.error, isNull);
     });
 
-    test('reports offline download errors without losing the release', () async {
-      final _Harness h = _Harness();
-      addTearDown(h.dispose);
-      h.downloader.failure = const ApkDownloadException(
-        UpdateFailureType.offline,
-        'connection dropped',
-      );
+    test(
+      'reports offline download errors without losing the release',
+      () async {
+        final _Harness h = _Harness();
+        addTearDown(h.dispose);
+        h.downloader.failure = const ApkDownloadException(
+          UpdateFailureType.offline,
+          'connection dropped',
+        );
 
-      await h.controller.checkForUpdate(manual: false);
-      await h.controller.updateNow();
-      expect(h.state.phase, UpdatePhase.failed);
-      expect(h.state.error, UpdateFailureType.offline);
-      expect(h.state.release?.versionCode, 41);
-    });
+        await h.controller.checkForUpdate(manual: false);
+        await h.controller.updateNow();
+        expect(h.state.phase, UpdatePhase.failed);
+        expect(h.state.error, UpdateFailureType.offline);
+        expect(h.state.release?.versionCode, 41);
+      },
+    );
 
     test('installer failure maps to installer error', () async {
       final _Harness h = _Harness();
@@ -382,22 +398,25 @@ void main() {
       expect(h.downloader.calls, 1);
     });
 
-    test('resume after in-place install clears prompt and sees latest', () async {
-      final _Harness h = _Harness();
-      addTearDown(h.dispose);
-      h.platform.installLaunch = InstallLaunchStatus.started;
+    test(
+      'resume after in-place install clears prompt and sees latest',
+      () async {
+        final _Harness h = _Harness();
+        addTearDown(h.dispose);
+        h.platform.installLaunch = InstallLaunchStatus.started;
 
-      await h.controller.checkForUpdate(manual: false);
-      await h.controller.updateNow();
-      expect(h.state.phase, UpdatePhase.awaitingInstall);
+        await h.controller.checkForUpdate(manual: false);
+        await h.controller.updateNow();
+        expect(h.state.phase, UpdatePhase.awaitingInstall);
 
-      h.installed.version = const InstalledVersion(
-        versionName: '0.3.0',
-        versionCode: 41,
-      );
-      await h.controller.onAppResume();
-      expect(h.state.phase, UpdatePhase.upToDate);
-      expect(h.state.release, isNull);
-    });
+        h.installed.version = const InstalledVersion(
+          versionName: '0.3.0',
+          versionCode: 41,
+        );
+        await h.controller.onAppResume();
+        expect(h.state.phase, UpdatePhase.upToDate);
+        expect(h.state.release, isNull);
+      },
+    );
   });
 }

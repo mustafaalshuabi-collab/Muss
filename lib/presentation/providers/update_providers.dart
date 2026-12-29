@@ -140,7 +140,8 @@ final apkDownloaderProvider = Provider<ApkDownloader>((ref) {
 });
 
 final nowProvider = Provider<DateTime Function()>(
-  (_) => () => DateTime.now().toUtc(),
+  (_) =>
+      () => DateTime.now().toUtc(),
 );
 
 final updateControllerProvider =
@@ -286,10 +287,7 @@ class UpdateController extends Notifier<UpdateState> {
     }
   }
 
-  UpdateCheckResult _handleCheckError(
-    UpdateFailureType type,
-    bool manual,
-  ) {
+  UpdateCheckResult _handleCheckError(UpdateFailureType type, bool manual) {
     if (manual) {
       state = state.copyWith(
         phase: UpdatePhase.checkFailed,
@@ -330,8 +328,7 @@ class UpdateController extends Notifier<UpdateState> {
       final UpdatePlatform platform = ref.read(updatePlatformProvider);
       if (!await platform.isInstalledFromPlayStore()) return;
       final PlayUpdateInfo? info = await platform.checkPlayUpdate();
-      if (info == null ||
-          info.installStatus != PlayInstallStatus.downloaded) {
+      if (info == null || info.installStatus != PlayInstallStatus.downloaded) {
         return;
       }
       final DateTime now = _now();
@@ -427,8 +424,7 @@ class UpdateController extends Notifier<UpdateState> {
       await _fallbackAfterPlay(release);
       return;
     }
-    final bool wantsImmediate =
-        state.mandatory || !info.flexibleAllowed;
+    final bool wantsImmediate = state.mandatory || !info.flexibleAllowed;
     if (wantsImmediate && info.immediateAllowed) {
       state = state.copyWith(
         phase: UpdatePhase.installing,
@@ -523,7 +519,9 @@ class UpdateController extends Notifier<UpdateState> {
       );
       return;
     }
-    final bool opened = await ref.read(updatePlatformProvider).openStoreUrl(url);
+    final bool opened = await ref
+        .read(updatePlatformProvider)
+        .openStoreUrl(url);
     if (opened) {
       state = state.copyWith(
         phase: UpdatePhase.awaitingInstall,

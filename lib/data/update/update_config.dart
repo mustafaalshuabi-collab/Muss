@@ -3,8 +3,7 @@
 /// Immutable client configuration for update checks and secure downloads.
 class UpdateConfig {
   const UpdateConfig({
-    this.manifestUrl =
-        'https://raw.githubusercontent.com/mustafaalshuabi-collab/Muss/updates/latest.json',
+    this.manifestUrl = 'https://raw.githubusercontent.com/mustafaalshuabi-collab/Muss/updates/latest.json',
     this.packageId = 'com.muss.app',
     this.checkInterval = const Duration(hours: 6),
     this.dedupWindow = const Duration(hours: 24),
