@@ -1,4 +1,6 @@
 // ignore_for_file: deprecated_member_use
+import 'dart:convert';
+
 import '../helpers/fixtures.dart';
 
 import 'package:flutter/material.dart';
@@ -11,6 +13,9 @@ import 'package:muss/domain/entities/organization.dart';
 import 'package:muss/domain/update/update_models.dart';
 import 'package:muss/domain/services/setup_service.dart';
 import 'package:muss/presentation/app.dart';
+import 'package:muss/presentation/features/dashboard/dashboard_screen.dart';
+import 'package:muss/presentation/features/dashboard/dashboard_widgets.dart';
+import 'package:muss/presentation/features/reports/report_usage.dart';
 import 'package:muss/presentation/providers/app_providers.dart';
 import 'package:muss/presentation/providers/update_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -177,5 +182,207 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('English dashboard orders KPI cards and quick actions exactly', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'muss_locale': 'en',
+      'muss_theme_mode': 'light',
+    });
+    tester.view.physicalSize = const Size(1400, 1300);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    final InMemoryStorage storage = await seededStorage();
+
+    await tester.pumpWidget(buildApp(storage));
+    await tester.pumpAndSettle();
+
+    final Finder dashboard = find.byType(DashboardScreen);
+    expect(dashboard, findsOneWidget);
+    const List<String> kpiLabels = <String>[
+      'Total Sales',
+      'Customer Payments',
+      'Net Profit',
+      'Total Purchases',
+      'Total Expenses',
+      'Cash and Bank Balances',
+    ];
+    final List<KpiCard> cards = tester
+        .widgetList<KpiCard>(
+          find.descendant(of: dashboard, matching: find.byType(KpiCard)),
+        )
+        .toList();
+    expect(cards.map((KpiCard card) => card.label).toList(), kpiLabels);
+    const List<String> quickActionLabels = <String>[
+      'New Sales Invoice',
+      'New Quotation',
+      'POS Screen',
+      'New Customer',
+      'Customer Payment',
+      'New Expense',
+      'New Purchase Invoice',
+      'Supplier Payment',
+      'New Journal Entry',
+    ];
+    final List<QuickActionTile> quickActions = tester
+        .widgetList<QuickActionTile>(
+          find.descendant(
+            of: dashboard,
+            matching: find.byType(QuickActionTile),
+          ),
+        )
+        .toList();
+    expect(
+      quickActions.map((QuickActionTile tile) => tile.label).toList(),
+      quickActionLabels,
+    );
+  });
+
+  testWidgets('templates module persists settings and is reachable from menu', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'muss_locale': 'en',
+      'muss_theme_mode': 'light',
+    });
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    final InMemoryStorage storage = await seededStorage();
+    final List<Map<String, Object?>> orgRows = await storage.query(
+      'organizations',
+    );
+    final String orgId = orgRows.first['id'] as String;
+
+    await tester.pumpWidget(buildApp(storage));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Templates'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Document Templates'), findsOneWidget);
+    expect(find.text('Show Logo'), findsOneWidget);
+    final SwitchListTile logoSwitchBefore = tester.widget<SwitchListTile>(
+      find.widgetWithText(SwitchListTile, 'Show Logo'),
+    );
+    expect(logoSwitchBefore.value, isTrue);
+
+    await tester.tap(find.text('Show Logo'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Template saved successfully'), findsOneWidget);
+    final List<Map<String, Object?>> savedRows = await storage.query(
+      'app_settings',
+      where: 'key = ?',
+      whereArgs: <Object?>['document_template_$orgId'],
+    );
+    expect(savedRows, hasLength(1));
+    final Object? decoded = jsonDecode(savedRows.first['value'] as String);
+    expect(decoded, isA<Map<String, Object?>>());
+    final Map<String, Object?> saved = decoded! as Map<String, Object?>;
+    expect(saved['show_logo'], isFalse);
+    final SwitchListTile logoSwitchAfter = tester.widget<SwitchListTile>(
+      find.widgetWithText(SwitchListTile, 'Show Logo'),
+    );
+    expect(logoSwitchAfter.value, isFalse);
+  });
+
+  testWidgets('performance summary and frequent report shortcut open report', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'muss_locale': 'en',
+      'muss_theme_mode': 'light',
+      reportUsagePrefKey: jsonEncode(<String, int>{'balance_sheet': 9}),
+    });
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    final InMemoryStorage storage = await seededStorage();
+
+    await tester.pumpWidget(buildApp(storage));
+    await tester.pumpAndSettle();
+
+    final Finder scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Financial Performance Summary'),
+      400,
+      scrollable: scrollable,
+    );
+    expect(find.text('Financial Performance Summary'), findsOneWidget);
+    expect(find.text('Net Profit Margin'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Frequently Used Reports'),
+      400,
+      scrollable: scrollable,
+    );
+    expect(find.text('Frequently Used Reports'), findsOneWidget);
+    expect(find.text('Balance Sheet'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Balance Sheet'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Balance Sheet'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Report Catalog'), findsOneWidget);
+    expect(find.text('Report Filters'), findsOneWidget);
+    expect(find.text('Balance Sheet'), findsWidgets);
+    await tester.runAsync(() async {
+      for (int i = 0; i < 20; i++) {
+        if ((await loadReportUsage())['balance_sheet'] == 10) break;
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+    });
+    expect((await loadReportUsage())['balance_sheet'], 10);
+  });
+
+  testWidgets('wide sidebar exposes every grouped module', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'muss_locale': 'en',
+      'muss_theme_mode': 'light',
+    });
+    tester.view.physicalSize = const Size(1400, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    final InMemoryStorage storage = await seededStorage();
+
+    await tester.pumpWidget(buildApp(storage));
+    await tester.pumpAndSettle();
+
+    const List<String> groups = <String>[
+      'DASHBOARD',
+      'SALES',
+      'POINT OF SALE',
+      'INVENTORY',
+      'PURCHASES',
+      'CUSTOMERS',
+      'SUPPLIERS',
+      'FINANCE & TREASURY',
+      'ACCOUNTING',
+      'REPORTS',
+      'HR',
+      'BRANCHES',
+      'USERS & PERMISSIONS',
+      'TEMPLATES',
+      'SETTINGS',
+    ];
+    for (final String group in groups) {
+      expect(
+        find.text(group),
+        findsOneWidget,
+        reason: 'Missing sidebar group $group',
+      );
+    }
   });
 }

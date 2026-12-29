@@ -8,6 +8,7 @@ import 'package:muss/core/security/password_hasher.dart';
 import 'package:muss/core/storage/storage.dart';
 import 'package:muss/core/utils/id.dart';
 import 'package:muss/domain/entities/organization.dart';
+import 'package:muss/presentation/features/dashboard/dashboard_workflows.dart';
 import 'package:muss/presentation/providers/app_providers.dart';
 import 'package:muss/presentation/widgets/ui_kit.dart';
 
@@ -150,6 +151,7 @@ class EmployeesScreen extends ConsumerWidget {
 
   static Future<void> _addEmployee(BuildContext context, WidgetRef ref) async {
     final AppStrings s = AppLocalizations.of(context);
+    if (!ensurePermission(context, ref, Permissions.payrollManage)) return;
     final Organization? org = await ref.read(activeOrganizationProvider.future);
     if (org == null || !context.mounted) return;
     final TextEditingController code = TextEditingController();
@@ -320,6 +322,7 @@ class CostCentersScreen extends ConsumerWidget {
     WidgetRef ref,
   ) async {
     final AppStrings s = AppLocalizations.of(context);
+    if (!ensurePermission(context, ref, Permissions.accountManage)) return;
     final Organization? org = await ref.read(activeOrganizationProvider.future);
     if (org == null || !context.mounted) return;
     final TextEditingController code = TextEditingController();
@@ -445,6 +448,7 @@ class BranchesScreen extends ConsumerWidget {
 
   static Future<void> _addBranch(BuildContext context, WidgetRef ref) async {
     final AppStrings s = AppLocalizations.of(context);
+    if (!ensurePermission(context, ref, Permissions.settingsManage)) return;
     final Organization? org = await ref.read(activeOrganizationProvider.future);
     if (org == null || !context.mounted) return;
     final TextEditingController name = TextEditingController();
@@ -574,6 +578,7 @@ class UsersPermissionsScreen extends ConsumerWidget {
 
   static Future<void> _addUser(BuildContext context, WidgetRef ref) async {
     final AppStrings s = AppLocalizations.of(context);
+    if (!ensurePermission(context, ref, Permissions.settingsManage)) return;
     final Organization? org = await ref.read(activeOrganizationProvider.future);
     if (org == null || !context.mounted) return;
     final TextEditingController name = TextEditingController();

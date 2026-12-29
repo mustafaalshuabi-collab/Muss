@@ -136,6 +136,19 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     try {
       final Storage storage = await ref.read(storageProvider.future);
       final AppUser? user = ref.read(currentUserProvider);
+      String? branchId = ref.read(dashboardFilterProvider).branchId;
+      if (branchId == null) {
+        final List<Map<String, Object?>> branchRows = await storage.query(
+          'branches',
+          where: 'organization_id = ? AND is_active = 1',
+          whereArgs: <Object?>[org.id],
+          orderBy: 'name ASC',
+          limit: 1,
+        );
+        if (branchRows.isNotEmpty) {
+          branchId = branchRows.first['id'] as String?;
+        }
+      }
       final String idempotencyKey = const IdGenerator().newId();
       await storage.transaction((StorageExecutor tx) async {
         await ref
@@ -147,7 +160,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                 kind: DocumentKind.salesInvoice,
                 contactId: customerId,
                 date: DateTime.now(),
-                branchId: null,
+                branchId: branchId,
                 warehouseId: _warehouseId,
                 lines: _cart
                     .map(
