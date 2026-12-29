@@ -279,7 +279,9 @@ jobs:
           print(f'Connection target host={host} port={port} db={db} user={user} password_len={len(password)} trimmed_len={len(password.strip())} ascii_only={password.isascii()} has_whitespace={any(c.isspace() for c in password)} candidates={len(password_candidates)} percent_escapes={raw_password.count("%")} placeholder={has_placeholder}')
           print(f'Parsed URL components: path_len={len(parsed.path)} query_len={len(parsed.query)} fragment_len={len(parsed.fragment)}')
           if has_placeholder:
-              print('SUPABASE_DB_URL contains a literal placeholder instead of the real database password. Update the GitHub Actions secret with the actual percent-encoded database password from Supabase Dashboard -> Connect.')
+              matched_placeholder = next((p for p in placeholder_values if p == password.strip('<>').lower()), 'unknown')
+              print(f'SUPABASE_DB_URL password is still a placeholder token (matched: {matched_placeholder}; length {len(password)}), not a real database password.')
+              print('Update the GitHub Actions secret SUPABASE_DB_URL with the real password from Supabase Dashboard -> Connect.')
               sys.exit(1)
           base_env = {k: v for k, v in os.environ.items() if k not in ('PGPASSWORD', 'PGPASSFILE')}
           base_env['PGSSLMODE'] = 'require'
