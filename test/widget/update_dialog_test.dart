@@ -23,7 +23,7 @@ Future<ProviderContainer> _openDialog(
 
   final FakeUpdateStore updateStore = store ?? FakeUpdateStore();
   final ProviderContainer container = ProviderContainer(
-    overrides: <Override>[
+    overrides: [
       updateStoreProvider.overrideWith((Ref ref) async => updateStore),
       installedVersionSourceProvider.overrideWithValue(
         FakeInstalledVersionSource(

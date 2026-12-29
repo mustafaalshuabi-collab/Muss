@@ -113,7 +113,7 @@ class HttpApkDownloader implements ApkDownloader {
       if (await finalFile.exists()) {
         final _FileDigest digest = await _digestFile(finalFile);
         if (digest.size == apk.sizeBytes && digest.sha256 == apk.sha256) {
-          progress(1);
+          onProgress(1);
           return DownloadedApk(
             path: finalFile.path,
             sizeBytes: digest.size,
@@ -152,7 +152,7 @@ class HttpApkDownloader implements ApkDownloader {
             metaFile: metaFile,
             finalFile: finalFile,
             apk: apk,
-            progress: progress,
+            progress: onProgress,
           );
         } on ApkDownloadException catch (error) {
           if (error.type == UpdateFailureType.integrity &&
@@ -165,9 +165,9 @@ class HttpApkDownloader implements ApkDownloader {
         }
       }
       if (existingLength > 0) {
-        progress((existingLength / apk.sizeBytes).clamp(0.0, 0.999));
+        onProgress((existingLength / apk.sizeBytes).clamp(0.0, 0.999));
       } else {
-        progress(0);
+        onProgress(0);
       }
       final http.StreamedResponse response = await _sendFollowingRedirects(
         apk.url,
@@ -222,7 +222,7 @@ class HttpApkDownloader implements ApkDownloader {
             );
           }
           sink.add(chunk);
-          progress((received / apk.sizeBytes).clamp(0.0, 0.999));
+          onProgress((received / apk.sizeBytes).clamp(0.0, 0.999));
         }
         await sink.flush();
       } on SocketException catch (error) {
@@ -250,7 +250,7 @@ class HttpApkDownloader implements ApkDownloader {
       } on IOException catch (error) {
         throw ApkDownloadException(
           UpdateFailureType.network,
-          'Download interrupted: ${error.message}',
+          'Download interrupted: $error',
         );
       } finally {
         await sink.close();
@@ -275,7 +275,7 @@ class HttpApkDownloader implements ApkDownloader {
           metaFile: metaFile,
           finalFile: finalFile,
           apk: apk,
-          progress: progress,
+          progress: onProgress,
         );
       } on ApkDownloadException catch (error) {
         if (error.type == UpdateFailureType.integrity &&

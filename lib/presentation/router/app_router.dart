@@ -16,6 +16,7 @@ import 'package:muss/presentation/features/payroll/payroll_screen.dart';
 import 'package:muss/presentation/features/reports/reports_screen.dart';
 import 'package:muss/presentation/features/settings/settings_screen.dart';
 import 'package:muss/presentation/providers/app_providers.dart';
+import 'package:muss/presentation/providers/update_providers.dart';
 import 'package:muss/presentation/shell/app_shell.dart';
 
 abstract final class AppRoutes {
@@ -72,11 +73,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   // Rebuild the router when the authenticated user changes so route guards
   // re-evaluate immediately.
   ref.watch(currentUserProvider);
-  return createAppRouter(ref);
+  return createAppRouter(
+    ref,
+    navigatorKey: ref.watch(updateNavigatorKeyProvider),
+  );
 });
 
-GoRouter createAppRouter(Ref ref) {
+GoRouter createAppRouter(
+  Ref ref, {
+  GlobalKey<NavigatorState>? navigatorKey,
+}) {
   return GoRouter(
+    navigatorKey: navigatorKey,
     initialLocation: AppRoutes.dashboard,
     routes: <RouteBase>[
       ShellRoute(

@@ -81,7 +81,6 @@ class MussApp extends ConsumerWidget {
           return MaterialApp.router(
             title: 'MUSS',
             debugShowCheckedModeBanner: false,
-            navigatorKey: navigatorKey,
             routerConfig: router,
             locale: locale,
             supportedLocales: AppLocalizations.supported,

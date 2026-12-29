@@ -23,7 +23,7 @@ class _Harness {
        downloader = FakeApkDownloader() {
     now = DateTime.utc(2026, 12, 29, 10);
     container = ProviderContainer(
-      overrides: <Override>[
+      overrides: [
         updateStoreProvider.overrideWith((Ref ref) async => store),
         installedVersionSourceProvider.overrideWithValue(this.installed),
         updateMetadataSourceProvider.overrideWithValue(metadata),
