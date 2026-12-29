@@ -196,9 +196,7 @@ void main() {
         expect(overdue.single.amount, money('40.00'));
         expect(
           all.alerts
-              .where(
-                (DashboardAlert alert) => alert.type == AlertType.lowStock,
-              )
+              .where((DashboardAlert alert) => alert.type == AlertType.lowStock)
               .single
               .count,
           1,
