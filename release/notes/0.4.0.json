@@ -1,0 +1,56 @@
+{
+  "versionName": "0.4.0",
+  "versionCode": 42,
+  "releaseDate": "2026-12-29",
+  "minimumSupportedVersionCode": 29,
+  "mandatory": false,
+  "playStoreUrl": "",
+  "releaseNotes": {
+    "en": {
+      "summary": "MUSS 0.4.0 introduces a redesigned bilingual dashboard with real-time financial insights, grouped navigation and new operational modules while preserving every existing local record and setting.",
+      "newFeatures": [
+        "Redesigned MUSS dashboard with six real GL-derived KPI cards, nine quick actions, a financial performance summary and frequently used report shortcuts.",
+        "Interactive analytics charts for sales and profit, revenue vs expenses, cash flow, and sales vs purchases with period, branch and range filters.",
+        "Smart alerts for overdue invoices, upcoming due dates, unpaid supplier bills, stock levels, expiring lots, pending journals and period closing.",
+        "New POS screen, Expenses & Revenue workflow, Warehouses overview, Accounting hub and directory screens for employees, cost centers, branches and users.",
+        "Persisted document Templates module with live invoice preview, style selection, footer and default terms saved per organization.",
+        "Grouped sidebar navigation covering 15 professional modules with Arabic RTL and English LTR, light/dark themes and responsive phone and tablet layouts."
+      ],
+      "improvements": [
+        "Customer Payments KPI and recent customer payments are period-filtered, branch-aware and derived from posted receipt transactions.",
+        "Quotation, customer and supplier payment, expense, journal entry and invoice workflows are available directly from dashboard quick actions.",
+        "Sidebar organization and branding updated to the MUSS blue identity while preserving the compact navigation rail for accessibility.",
+        "Report usage is persisted locally so the dashboard surfaces the reports each team uses most."
+      ],
+      "bugFixes": [
+        "POS sales invoices now inherit the selected branch or default active branch so branch reports stay consistent.",
+        "Directory and template write actions enforce the same permission checks as the rest of the application.",
+        "Dashboard KPI cards remain readable without overflow at narrow widths and the mobile module menu keeps every entry reachable.",
+        "All existing update management, release signing, database behavior and modules are preserved with no schema change or data migration required."
+      ]
+    },
+    "ar": {
+      "summary": "يقدّم مُسّ 0.4.0 لوحة تحكم مُعاد تصميمها باللغتين العربية والإنجليزية مع مؤشرات مالية فورية وتنقل مُجمّع ووحدات تشغيلية جديدة مع الحفاظ على جميع السجلات والإعدادات المحلية الحالية.",
+      "newFeatures": [
+        "لوحة تحكم جديدة بست بطاقات مؤشرات مأخوذة من دفتر الأستاذ وتسعة إجراءات سريعة وملخص للأداء المالي واختصارات لأكثر التقارير استخدامًا.",
+        "رسوم بيانية تفاعلية للمبيعات والأرباح والإيرادات مقابل المصروفات والتدفق النقدي ومقارنة المبيعات بالمشتريات مع فلاتر الفترة والفرع والنطاق.",
+        "تنبيهات ذكية للفواتير المتأخرة والاستحقاقات القريبة وفواتير الموردين غير المسددة ومستويات المخزون والدفعات القريبة من الانتهاء والقيود المعلقة وإغلاق الفترة.",
+        "شاشة نقطة بيع جديدة وسير عمل للمصروفات والإيرادات ونظرة عامة على المستودعات ومركز للمحاسبة وشاشات دليل للموظفين ومراكز التكلفة والفروع والمستخدمين.",
+        "وحدة قوالب مستندات محفوظة مع معاينة مباشرة للفاتورة واختيار النمط والتذييل والشروط الافتراضية لكل منشأة.",
+        "قائمة جانبية مُجمّعة تغطي 15 وحدة احترافية مع دعم العربية من اليمين لليسار والإنجليزية من اليسار لليمين والوضعين الفاتح والداكن وتصميم متجاوب للهاتف والجهاز اللوحي."
+      ],
+      "improvements": [
+        "مؤشر مدفوعات العملاء وأحدث المدفوعات تُحسب حسب الفترة والفرع من قيود التحصيل المرحّلة.",
+        "عروض الأسعار ومدفوعات العملاء والموردين والمصروفات والقيود والفواتير متاحة مباشرة من الإجراءات السريعة في لوحة التحكم.",
+        "تحديث تنظيم القائمة الجانبية والهوية البصرية بألوان مُسّ الزرقاء مع الإبقاء على شريط التنقل المدمج لإمكانية الوصول.",
+        "حفظ عدد مرات استخدام التقارير محليًا لعرض التقارير الأكثر أهمية للفريق في لوحة التحكم."
+      ],
+      "bugFixes": [
+        "فواتير نقطة البيع ترث الفرع المحدد أو الفرع النشط الافتراضي لضمان اتساق تقارير الفروع.",
+        "إجراءات الإضافة في الشاشات الإدارية والقوالب تطبّق نفس فحوص الصلاحيات المستخدمة في بقية التطبيق.",
+        "بطاقات المؤشرات تبقى مقروءة دون تجاوز في الشاشات الضيقة وقائمة الوحدات على الهاتف تتيح الوصول إلى كل العناصر.",
+        "الحفاظ على نظام التحديثات والتوقيع وقاعدة البيانات وجميع الوحدات الحالية دون تغيير في المخطط أو ترحيل للبيانات."
+      ]
+    }
+  }
+}

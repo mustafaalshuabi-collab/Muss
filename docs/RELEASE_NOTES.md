@@ -4,7 +4,7 @@
 
 - Application id: `com.muss.app` (fixed across every release).
 - Every build uses a monotonically increasing `versionCode` from `pubspec.yaml` (`version: X.Y.Z+CODE`); CI validates the tag against `v<versionName>`, validates `release/notes/<versionName>.json`, and refuses to publish a version code that is not greater than the existing manifest, so a new APK installs over an older one as an in-place update and keeps all local data.
-- `versionName` and `versionCode` follow `version: X.Y.Z+CODE` in `pubspec.yaml` (current release `0.3.0+41`).
+- `versionName` and `versionCode` follow `version: X.Y.Z+CODE` in `pubspec.yaml` (current release `0.4.0+42`).
 - Every release from `v0.2.1` onward is signed with the persistent MUSS upload key (`CN=MUSS`, certificate SHA-256 `04c9b913dfcd74c264830bee0baec232bc34833d3130a88944fd6fe33f6aabe8`), provided through repository secrets and verified by CI with `apksigner`. Main and tag builds fail rather than publish a differently signed artifact.
 - **Older builds**: `v0.1.0` and `v0.2.0` were debug-signed with ephemeral runner keys. If one of those is installed, remove it once (export a backup from Settings first) and clean-install `v0.2.1`. After that, updates install in place and keep all data.
 
@@ -14,7 +14,18 @@
 2. Download `app-release.apk` from the release assets (or from the workflow artifact `muss-android-release`).
 3. Open the file on the Android device and confirm the update. The existing app and its data are preserved.
 
-## What's included in 0.3.0
+## What's included in 0.4.0
+
+- Redesigned MUSS dashboard inspired by professional accounting workspaces: six real GL-derived KPI cards (Total Sales, Customer Payments, Net Profit, Total Purchases, Total Expenses, Cash and Bank Balances), nine quick actions, financial performance summary, frequently used report shortcuts and recent activity tables.
+- Interactive analytics charts for sales and profit, revenue vs expenses, cash flow, and sales vs purchases, with period, branch and chart-range filters.
+- Smart alerts for overdue invoices, upcoming due dates, unpaid supplier bills, stock levels, expiring lots, pending journals and period closing.
+- New POS screen, Expenses & Revenue workflow, Warehouses overview, Accounting hub and directory screens for employees, cost centers, branches and users.
+- Persisted document Templates module with live invoice preview, style selection, footer and default terms saved per organization.
+- Grouped bilingual sidebar covering 15 professional modules, MUSS blue branding, Arabic RTL and English LTR, light/dark modes and responsive phone/tablet layouts.
+- Customer Payments KPI and recent customer payments computed from posted receipts with period and branch filtering.
+- POS invoices inherit the selected or default active branch; directory and template write actions enforce permissions; existing update management, signing and data remain unchanged (no schema migration).
+
+## Previous release: 0.3.0
 
 - Automatic update checks on app launch and resume, with a bilingual Arabic/English dialog (English title: “A New MUSS Update Is Available!”), current/latest versions, what's new, new features, improvements, bug fixes, **Update** and **Remind Me Later**.
 - Google Play Core in-app updates (`in_app_update`) for copies installed from Google Play: flexible background download with restart/install prompt, immediate flow for mandatory releases, and recovery of a downloaded update after process restart.

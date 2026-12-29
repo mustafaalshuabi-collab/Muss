@@ -41,14 +41,14 @@ The manifest is also attached to each GitHub Release as `update-manifest.json`. 
   "generatedAt": "2026-12-29T10:00:00Z",
   "packageId": "com.muss.app",
   "release": {
-    "versionName": "0.3.0",
-    "versionCode": 41,
+    "versionName": "0.4.0",
+    "versionCode": 42,
     "releaseDate": "2026-12-29",
     "minimumSupportedVersionCode": 29,
     "mandatory": false,
     "distribution": "direct",
     "apk": {
-      "url": "https://github.com/mustafaalshuabi-collab/Muss/releases/download/v0.3.0/app-release.apk",
+      "url": "https://github.com/mustafaalshuabi-collab/Muss/releases/download/v0.4.0/app-release.apk",
       "sha256": "…64 lowercase hex characters…",
       "sizeBytes": 12345678
     },
