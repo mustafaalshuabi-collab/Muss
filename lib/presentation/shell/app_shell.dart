@@ -424,6 +424,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                 for (final _NavItem item in moreItems)
                   PopupMenuItem<String>(
                     value: item.path,
+                    height: 40,
                     child: Row(
                       children: <Widget>[
                         Icon(
@@ -491,31 +492,33 @@ class _AppShellState extends ConsumerState<AppShell> {
       body: isWide
           ? Row(
               children: <Widget>[
-                // Retain a NavigationRail for accessibility/legacy navigation
-                // affordances while the grouped sidebar drives the UI.
-                Offstage(
-                  child: NavigationRail(
-                    selectedIndex: railIndex == -1 ? 0 : railIndex,
-                    onDestinationSelected: (int index) =>
-                        context.go(mobileItems[index].path),
-                    destinations: mobileItems
-                        .map(
-                          (_NavItem item) => NavigationRailDestination(
-                            icon: Icon(item.icon),
-                            selectedIcon: Icon(
-                              item.icon,
-                              color: AppColors.primaryBlueLight,
-                            ),
-                            label: Text(item.label(s)),
+                // Compact primary-module rail complements the grouped sidebar
+                // with one-tap access to the most frequent destinations.
+                NavigationRail(
+                  selectedIndex: railIndex == -1 ? 0 : railIndex,
+                  onDestinationSelected: (int index) =>
+                      context.go(mobileItems[index].path),
+                  labelType: NavigationRailLabelType.none,
+                  minWidth: 64,
+                  backgroundColor: theme.colorScheme.surface,
+                  destinations: mobileItems
+                      .map(
+                        (_NavItem item) => NavigationRailDestination(
+                          icon: Icon(item.icon),
+                          selectedIcon: Icon(
+                            item.icon,
+                            color: AppColors.primaryBlueLight,
                           ),
-                        )
-                        .toList(growable: false),
-                  ),
+                          label: Text(item.label(s)),
+                        ),
+                      )
+                      .toList(growable: false),
                 ),
+                VerticalDivider(width: 1, color: theme.dividerColor),
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
                   curve: Curves.easeOutCubic,
-                  width: _collapsed ? 82 : 268,
+                  width: _collapsed ? 76 : 248,
                   decoration: BoxDecoration(
                     color: theme.colorScheme.surface,
                     border: BorderDirectional(
