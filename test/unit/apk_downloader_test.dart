@@ -68,7 +68,7 @@ UpdateRelease _releaseFor(List<int> expectedBytes, {String? url}) {
 
 void main() {
   late Directory temp;
-  final UpdateConfig config = const UpdateConfig();
+  const UpdateConfig config = UpdateConfig();
 
   setUp(() async {
     temp = await Directory.systemTemp.createTemp('muss_apk_download_');

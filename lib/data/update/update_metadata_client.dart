@@ -26,21 +26,17 @@ class UpdateMetadataException implements Exception {
 /// validation so a redirect can never downgrade transport or escape trusted
 /// GitHub origins.
 class HttpUpdateMetadataSource implements UpdateMetadataSource {
-  HttpUpdateMetadataSource({
-    required http.Client client,
-    required UpdateConfig config,
-  }) : _client = client,
-       _config = config;
+  HttpUpdateMetadataSource({required this.client, required this.config});
 
   static const int _maxRedirects = 5;
 
-  final http.Client _client;
-  final UpdateConfig _config;
+  final http.Client client;
+  final UpdateConfig config;
 
   @override
   Future<UpdateManifest> fetch() async {
-    final Uri uri = _config.manifestUri;
-    if (!_isTrusted(uri, _config.allowedMetadataHosts)) {
+    final Uri uri = config.manifestUri;
+    if (!_isTrusted(uri, config.allowedMetadataHosts)) {
       throw const UpdateMetadataException(
         UpdateFailureType.metadata,
         'Update manifest URL must use HTTPS on a trusted host',
@@ -51,8 +47,8 @@ class HttpUpdateMetadataSource implements UpdateMetadataSource {
       final String body = utf8.decode(bytes);
       return UpdateManifest.parse(
         body,
-        expectedPackageId: _config.packageId,
-        allowedHosts: _config.allowedDownloadHosts,
+        expectedPackageId: config.packageId,
+        allowedHosts: config.allowedDownloadHosts,
       );
     } on UpdateMetadataException {
       rethrow;
@@ -87,7 +83,7 @@ class HttpUpdateMetadataSource implements UpdateMetadataSource {
   Future<Uint8List> _downloadManifestBytes(Uri initial) async {
     Uri current = initial;
     for (int redirect = 0; redirect <= _maxRedirects; redirect++) {
-      if (!_isTrusted(current, _config.allowedMetadataHosts)) {
+      if (!_isTrusted(current, config.allowedMetadataHosts)) {
         throw const UpdateMetadataException(
           UpdateFailureType.metadata,
           'Refused untrusted update manifest redirect',
@@ -96,9 +92,9 @@ class HttpUpdateMetadataSource implements UpdateMetadataSource {
       final http.Request request = http.Request('GET', current)
         ..followRedirects = false
         ..headers['Accept'] = 'application/json';
-      final http.StreamedResponse response = await _client
+      final http.StreamedResponse response = await client
           .send(request)
-          .timeout(_config.metadataTimeout);
+          .timeout(config.metadataTimeout);
       if (response.isRedirect ||
           (response.statusCode >= 300 && response.statusCode < 400)) {
         final String? location = response.headers['location'];
@@ -130,10 +126,10 @@ class HttpUpdateMetadataSource implements UpdateMetadataSource {
       int total = 0;
       try {
         await for (final List<int> chunk in response.stream.timeout(
-          _config.metadataTimeout,
+          config.metadataTimeout,
         )) {
           total += chunk.length;
-          if (total > _config.maxMetadataBytes) {
+          if (total > config.maxMetadataBytes) {
             throw const UpdateMetadataException(
               UpdateFailureType.metadata,
               'Update manifest is larger than allowed',

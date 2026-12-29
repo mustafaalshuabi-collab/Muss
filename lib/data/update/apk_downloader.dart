@@ -55,17 +55,15 @@ abstract interface class ApkDownloader {
 /// verified release manifest.
 class HttpApkDownloader implements ApkDownloader {
   HttpApkDownloader({
-    required http.Client client,
-    required UpdateConfig config,
+    required this.client,
+    required this.config,
     Future<Directory> Function()? directoryProvider,
-  }) : _client = client,
-       _config = config,
-       _directoryProvider = directoryProvider ?? getApplicationSupportDirectory;
+  }) : _directoryProvider = directoryProvider ?? getApplicationSupportDirectory;
 
   static const int _maxRedirects = 5;
 
-  final http.Client _client;
-  final UpdateConfig _config;
+  final http.Client client;
+  final UpdateConfig config;
   final Future<Directory> Function() _directoryProvider;
 
   @override
@@ -206,7 +204,7 @@ class HttpApkDownloader implements ApkDownloader {
       );
       try {
         await for (final List<int> chunk in response.stream.timeout(
-          _config.downloadTimeout,
+          config.downloadTimeout,
         )) {
           if (cancelToken?.isCancelled ?? false) {
             throw const ApkDownloadException(
@@ -309,7 +307,7 @@ class HttpApkDownloader implements ApkDownloader {
       }
       final http.StreamedResponse response;
       try {
-        response = await _client.send(request).timeout(_config.downloadTimeout);
+        response = await client.send(request).timeout(config.downloadTimeout);
       } on SocketException catch (error) {
         throw ApkDownloadException(
           UpdateFailureType.offline,
@@ -460,7 +458,7 @@ class HttpApkDownloader implements ApkDownloader {
         uri.host.isNotEmpty &&
         (!uri.hasPort || uri.port == 443) &&
         uri.userInfo.isEmpty &&
-        _config.allowedDownloadHosts.contains(uri.host.toLowerCase());
+        config.allowedDownloadHosts.contains(uri.host.toLowerCase());
   }
 }
 
