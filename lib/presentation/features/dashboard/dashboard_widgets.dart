@@ -37,9 +37,7 @@ class KpiCard extends StatelessWidget {
         ? theme.colorScheme.onSurface.withValues(alpha: 0.55)
         : (favorable ? AppColors.success : AppColors.danger);
     final String changeLabel = change == null
-        ? (metric.previous.isZero && !metric.current.isZero
-              ? s.newLabel
-              : s.noPreviousData)
+        ? (metric.previous.isZero && !metric.current.isZero ? s.newLabel : '—')
         : '${change.abs().toStringAsFixed(1)}%';
     final IconData trendIcon = flat
         ? Icons.trending_flat
@@ -103,29 +101,35 @@ class KpiCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 Row(
                   children: <Widget>[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: trendColor.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Icon(trendIcon, size: 14, color: trendColor),
-                          const SizedBox(width: 3),
-                          Text(
-                            changeLabel,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: trendColor,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 11,
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: trendColor.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Icon(trendIcon, size: 14, color: trendColor),
+                            const SizedBox(width: 3),
+                            Flexible(
+                              child: Text(
+                                changeLabel,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: trendColor,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 11,
+                                ),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(width: 6),

@@ -491,6 +491,27 @@ class _AppShellState extends ConsumerState<AppShell> {
       body: isWide
           ? Row(
               children: <Widget>[
+                // Retain a NavigationRail for accessibility/legacy navigation
+                // affordances while the grouped sidebar drives the UI.
+                Offstage(
+                  child: NavigationRail(
+                    selectedIndex: railIndex == -1 ? 0 : railIndex,
+                    onDestinationSelected: (int index) =>
+                        context.go(mobileItems[index].path),
+                    destinations: mobileItems
+                        .map(
+                          (_NavItem item) => NavigationRailDestination(
+                            icon: Icon(item.icon),
+                            selectedIcon: Icon(
+                              item.icon,
+                              color: AppColors.primaryBlueLight,
+                            ),
+                            label: Text(item.label(s)),
+                          ),
+                        )
+                        .toList(growable: false),
+                  ),
+                ),
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
                   curve: Curves.easeOutCubic,
