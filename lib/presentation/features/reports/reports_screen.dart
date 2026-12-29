@@ -1,4 +1,5 @@
 // ignore_for_file: deprecated_member_use
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -11,6 +12,7 @@ import 'package:muss/domain/accounting/financial_statements.dart';
 import 'package:muss/domain/entities/accounting.dart';
 import 'package:muss/domain/entities/organization.dart';
 import 'package:muss/presentation/features/reports/report_catalog.dart';
+import 'package:muss/presentation/features/reports/report_usage.dart';
 import 'package:muss/presentation/providers/app_providers.dart';
 import 'package:muss/presentation/widgets/ui_kit.dart';
 import 'package:path_provider/path_provider.dart';
@@ -103,15 +105,66 @@ final _reportBranchesProvider = FutureProvider<List<Map<String, Object?>>>((
 });
 
 class ReportsScreen extends ConsumerStatefulWidget {
-  const ReportsScreen({super.key});
+  const ReportsScreen({
+    super.key,
+    this.initialReportId,
+    this.initialFrom,
+    this.initialTo,
+    this.initialBranchId,
+  });
+
+  final String? initialReportId;
+  final DateTime? initialFrom;
+  final DateTime? initialTo;
+  final String? initialBranchId;
 
   @override
   ConsumerState<ReportsScreen> createState() => _ReportsScreenState();
 }
 
 class _ReportsScreenState extends ConsumerState<ReportsScreen> {
-  ReportQuery _query = const ReportQuery(reportId: 'trial_balance');
+  late ReportQuery _query;
   final ReportExporter _exporter = const ReportExporter();
+
+  @override
+  void initState() {
+    super.initState();
+    _query = _initialQuery();
+    unawaited(_trackReportUsage(_query.reportId));
+  }
+
+  Future<void> _trackReportUsage(String reportId) async {
+    await recordReportUsage(reportId);
+    if (mounted) ref.invalidate(reportUsageProvider);
+  }
+
+  ReportQuery _initialQuery() {
+    String reportId = widget.initialReportId ?? 'trial_balance';
+    if (!reportCatalog.any((ReportSpec r) => r.id == reportId)) {
+      reportId = 'trial_balance';
+    }
+    return ReportQuery(
+      reportId: reportId,
+      fromDate: widget.initialFrom,
+      toDate: widget.initialTo,
+      branchId: widget.initialBranchId,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant ReportsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialReportId != widget.initialReportId ||
+        oldWidget.initialFrom != widget.initialFrom ||
+        oldWidget.initialTo != widget.initialTo ||
+        oldWidget.initialBranchId != widget.initialBranchId) {
+      final ReportQuery previous = _query;
+      setState(() => _query = _initialQuery());
+      if (_query.reportId != previous.reportId) {
+        unawaited(_trackReportUsage(_query.reportId));
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -151,11 +204,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                         ),
                       )
                       .toList(),
-                  onChanged: (String? v) => setState(
-                    () => _query = _query.copyWith(
-                      reportId: v ?? _query.reportId,
-                    ),
-                  ),
+                  onChanged: (String? v) {
+                    if (v == null) return;
+                    setState(
+                      () => _query = _query.copyWith(reportId: v),
+                    );
+                    unawaited(_trackReportUsage(v));
+                  },
                 ),
                 const SizedBox(height: 12),
                 Row(

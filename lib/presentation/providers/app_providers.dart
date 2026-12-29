@@ -18,9 +18,12 @@ import 'package:muss/domain/accounting/financial_statements.dart';
 import 'package:muss/domain/accounting/inventory_service.dart';
 import 'package:muss/domain/accounting/journal_engine.dart';
 import 'package:muss/domain/accounting/tax_engine.dart';
+import 'package:muss/domain/dashboard/dashboard_service.dart';
+import 'package:muss/domain/entities/commerce.dart';
 import 'package:muss/domain/entities/organization.dart';
 import 'package:muss/domain/services/budget_service.dart';
 import 'package:muss/domain/services/document_service.dart';
+import 'package:muss/domain/services/expense_service.dart';
 import 'package:muss/domain/services/fixed_asset_service.dart';
 import 'package:muss/domain/services/payment_service.dart';
 import 'package:muss/domain/services/payroll_service.dart';
@@ -69,6 +72,25 @@ final paymentServiceProvider = Provider<PaymentService>(
   ),
 );
 
+final expenseServiceProvider = Provider<ExpenseService>(
+  (ref) => ExpenseService(
+    ref.watch(idGeneratorProvider),
+    journalEngine: ref.watch(journalEngineProvider),
+  ),
+);
+
+/// Bumped after any local mutation so feature lists and the dashboard refresh.
+class DataRevisionNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state = state + 1;
+}
+
+final dataRevisionProvider = NotifierProvider<DataRevisionNotifier, int>(
+  DataRevisionNotifier.new,
+);
+
 final payrollServiceProvider = Provider<PayrollService>(
   (ref) => PayrollService(
     ref.watch(idGeneratorProvider),
@@ -92,6 +114,82 @@ final taxEngineProvider = Provider<TaxEngine>((_) => const TaxEngine());
 final statementsProvider = Provider<FinancialStatementService>(
   (_) => const FinancialStatementService(),
 );
+
+final dashboardServiceProvider = Provider<DashboardService>(
+  (ref) => DashboardService(ref.watch(statementsProvider)),
+);
+
+class DashboardFilterNotifier extends Notifier<DashboardFilter> {
+  @override
+  DashboardFilter build() => const DashboardFilter();
+
+  void setPreset(DashboardPeriodPreset preset) =>
+      state = DashboardFilter(
+        preset: preset,
+        branchId: state.branchId,
+        chartRange: state.chartRange,
+      );
+
+  void setBranch(String? branchId) =>
+      state = DashboardFilter(
+        preset: state.preset,
+        branchId: branchId,
+        chartRange: state.chartRange,
+      );
+
+  void setChartRange(ChartRange range) =>
+      state = DashboardFilter(
+        preset: state.preset,
+        branchId: state.branchId,
+        chartRange: range,
+      );
+}
+
+final dashboardFilterProvider =
+    NotifierProvider<DashboardFilterNotifier, DashboardFilter>(
+      DashboardFilterNotifier.new,
+    );
+
+final dashboardSnapshotProvider = FutureProvider<DashboardSnapshot?>((ref) async {
+  final Storage storage = await ref.watch(storageProvider.future);
+  final Organization? org = await ref.watch(activeOrganizationProvider.future);
+  if (org == null) return null;
+  // Any local mutation bumps this revision so dashboard figures refresh.
+  ref.watch(dataRevisionProvider);
+  final DashboardFilter filter = ref.watch(dashboardFilterProvider);
+  return ref
+      .watch(dashboardServiceProvider)
+      .build(storage, organization: org, filter: filter);
+});
+
+final dashboardSearchProvider =
+    FutureProvider.family<List<DashboardSearchResult>, String>((
+      ref,
+      query,
+    ) async {
+      if (query.trim().length < 2) return const <DashboardSearchResult>[];
+      final Storage storage = await ref.watch(storageProvider.future);
+      final Organization? org = await ref.watch(
+        activeOrganizationProvider.future,
+      );
+      if (org == null) return const <DashboardSearchResult>[];
+      return ref
+          .read(dashboardServiceProvider)
+          .search(storage, organization: org, query: query);
+    });
+
+final branchesProvider = FutureProvider<List<Branch>>((ref) async {
+  final Storage storage = await ref.watch(storageProvider.future);
+  final Organization? org = await ref.watch(activeOrganizationProvider.future);
+  if (org == null) return const <Branch>[];
+  final List<Map<String, Object?>> rows = await storage.query(
+    'branches',
+    where: 'organization_id = ? AND is_active = 1',
+    whereArgs: <Object?>[org.id],
+    orderBy: 'name ASC',
+  );
+  return rows.map(Branch.fromMap).toList(growable: false);
+});
 
 final budgetServiceProvider = Provider<BudgetService>(
   (ref) => BudgetService(

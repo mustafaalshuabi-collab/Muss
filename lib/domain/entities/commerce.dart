@@ -139,6 +139,7 @@ class Product {
     this.purchasePrice,
     this.taxRateId,
     this.trackInventory = true,
+    this.reorderLevel = '5',
     this.isActive = true,
   });
 
@@ -154,6 +155,7 @@ class Product {
   final Money? purchasePrice;
   final String? taxRateId;
   final bool trackInventory;
+  final String reorderLevel;
   final bool isActive;
 
   Map<String, Object?> toMap() => <String, Object?>{
@@ -169,6 +171,7 @@ class Product {
     'purchase_price': purchasePrice?.toString(),
     'tax_rate_id': taxRateId,
     'track_inventory': trackInventory ? 1 : 0,
+    'reorder_level': reorderLevel,
     'is_active': isActive ? 1 : 0,
   };
 
@@ -187,6 +190,7 @@ class Product {
       purchasePrice: Money.tryParse(map['purchase_price'] as String?, currency),
       taxRateId: map['tax_rate_id'] as String?,
       trackInventory: (map['track_inventory'] as int?) != 0,
+      reorderLevel: (map['reorder_level'] as String?) ?? '5',
       isActive: (map['is_active'] as int?) != 0,
     );
   }

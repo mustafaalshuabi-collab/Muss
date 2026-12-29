@@ -23,7 +23,9 @@ final _contactsProvider = FutureProvider<List<Contact>>((ref) async {
 });
 
 class ContactsScreen extends ConsumerStatefulWidget {
-  const ContactsScreen({super.key});
+  const ContactsScreen({super.key, this.kindFilter});
+
+  final ContactKind? kindFilter;
 
   @override
   ConsumerState<ContactsScreen> createState() => _ContactsScreenState();
@@ -50,14 +52,25 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
         final List<Contact> filtered = data
             .where(
               (Contact c) =>
-                  query.isEmpty ||
-                  c.name.toLowerCase().contains(query) ||
-                  c.code.toLowerCase().contains(query),
+                  (widget.kindFilter == null || c.kind == widget.kindFilter) &&
+                  (query.isEmpty ||
+                      c.name.toLowerCase().contains(query) ||
+                      c.code.toLowerCase().contains(query) ||
+                      c.phone.contains(query)),
             )
             .toList();
         return ListView(
           padding: const EdgeInsets.all(18),
           children: <Widget>[
+            Text(
+              widget.kindFilter == ContactKind.supplier
+                  ? s.suppliers
+                  : widget.kindFilter == ContactKind.customer
+                  ? s.customers
+                  : s.contacts,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 12),
             Row(
               children: <Widget>[
                 Expanded(
@@ -117,7 +130,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
     final AppStrings s = AppLocalizations.of(context);
     final Organization? org = await ref.read(activeOrganizationProvider.future);
     if (org == null || !context.mounted) return;
-    ContactKind kind = ContactKind.customer;
+    ContactKind kind = widget.kindFilter ?? ContactKind.customer;
     final TextEditingController name = TextEditingController();
     final TextEditingController code = TextEditingController();
     final TextEditingController phone = TextEditingController();
@@ -133,22 +146,24 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        SegmentedButton<ContactKind>(
-                          segments: <ButtonSegment<ContactKind>>[
-                            ButtonSegment<ContactKind>(
-                              value: ContactKind.customer,
-                              label: Text(s.customer),
-                            ),
-                            ButtonSegment<ContactKind>(
-                              value: ContactKind.supplier,
-                              label: Text(s.supplier),
-                            ),
-                          ],
-                          selected: <ContactKind>{kind},
-                          onSelectionChanged: (Set<ContactKind> v) =>
-                              setDialogState(() => kind = v.first),
-                        ),
-                        const SizedBox(height: 12),
+                        if (widget.kindFilter == null) ...<Widget>[
+                          SegmentedButton<ContactKind>(
+                            segments: <ButtonSegment<ContactKind>>[
+                              ButtonSegment<ContactKind>(
+                                value: ContactKind.customer,
+                                label: Text(s.customer),
+                              ),
+                              ButtonSegment<ContactKind>(
+                                value: ContactKind.supplier,
+                                label: Text(s.supplier),
+                              ),
+                            ],
+                            selected: <ContactKind>{kind},
+                            onSelectionChanged: (Set<ContactKind> v) =>
+                                setDialogState(() => kind = v.first),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
                         TextField(
                           controller: name,
                           decoration: InputDecoration(labelText: s.name),
@@ -203,7 +218,10 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
       await storage.transaction((StorageExecutor tx) async {
         await tx.insert('contacts', contact.toMap());
       });
-      if (context.mounted) ref.invalidate(_contactsProvider);
+      if (context.mounted) {
+        ref.invalidate(_contactsProvider);
+        ref.read(dataRevisionProvider.notifier).bump();
+      }
     } catch (error) {
       if (context.mounted) showFailure(context, error);
     }

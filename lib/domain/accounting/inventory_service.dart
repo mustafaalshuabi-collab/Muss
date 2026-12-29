@@ -73,6 +73,7 @@ class InventoryService {
     required DateTime date,
     String referenceType = '',
     String? referenceId,
+    DateTime? expiryDate,
   }) async {
     if (quantity == Decimal.zero) {
       throw const ValidationFailure('Stock movement quantity cannot be zero');
@@ -108,6 +109,9 @@ class InventoryService {
           'quantity_remaining': signed.toString(),
           'unit_cost': unitCost.toString(),
           'reference_id': referenceId,
+          'expiry_date': expiryDate == null
+              ? null
+              : _dateText(expiryDate),
         });
       }
       averageBefore = await averageCost(
@@ -219,6 +223,60 @@ class InventoryService {
       quantityOnHand: next,
       valuation: newAverage * next,
     );
+  }
+
+  /// Transfers stock between two warehouses at the source average cost without
+  /// changing total inventory valuation or posting a ledger entry.
+  Future<Money> transfer(
+    StorageExecutor tx, {
+    required Organization organization,
+    required String fromWarehouseId,
+    required String toWarehouseId,
+    required String productId,
+    required Decimal quantity,
+    required DateTime date,
+    String? referenceId,
+  }) async {
+    if (fromWarehouseId == toWarehouseId) {
+      throw const ValidationFailure(
+        'Source and destination warehouses must be different',
+      );
+    }
+    if (quantity <= Decimal.zero) {
+      throw const ValidationFailure('Transfer quantity must be positive');
+    }
+    final Money unitCost = await averageCost(
+      tx,
+      organizationId: organization.id,
+      warehouseId: fromWarehouseId,
+      productId: productId,
+      currency: organization.functionalCurrency,
+    );
+    await recordMovement(
+      tx,
+      organization: organization,
+      warehouseId: fromWarehouseId,
+      productId: productId,
+      quantity: -quantity,
+      unitCost: unitCost,
+      type: StockMovementType.transferOut,
+      date: date,
+      referenceType: 'transfer',
+      referenceId: referenceId,
+    );
+    await recordMovement(
+      tx,
+      organization: organization,
+      warehouseId: toWarehouseId,
+      productId: productId,
+      quantity: quantity,
+      unitCost: unitCost,
+      type: StockMovementType.transferIn,
+      date: date,
+      referenceType: 'transfer',
+      referenceId: referenceId,
+    );
+    return unitCost;
   }
 
   Future<Money> _fifoLotsValuation(
