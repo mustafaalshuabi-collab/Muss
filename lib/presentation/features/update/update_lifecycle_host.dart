@@ -63,7 +63,9 @@ class _UpdateLifecycleHostState extends ConsumerState<UpdateLifecycleHost>
     if (_dialogOpen || !mounted) return;
     final BuildContext? navigatorContext = ref
         .read(updateNavigatorKeyProvider)
-        .currentContext;
+        .currentState
+        ?.overlay
+        ?.context;
     if (navigatorContext == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) unawaited(_presentPrompt());

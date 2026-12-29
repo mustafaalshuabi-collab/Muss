@@ -48,6 +48,7 @@ class MussApp extends ConsumerWidget {
     }
 
     Widget app({required Widget home}) => MaterialApp(
+      key: const ValueKey<String>('muss-home-app'),
       title: 'MUSS',
       debugShowCheckedModeBanner: false,
       navigatorKey: navigatorKey,
@@ -79,6 +80,7 @@ class MussApp extends ConsumerWidget {
           }
           final GoRouter router = ref.watch(appRouterProvider);
           return MaterialApp.router(
+            key: const ValueKey<String>('muss-router-app'),
             title: 'MUSS',
             debugShowCheckedModeBanner: false,
             routerConfig: router,

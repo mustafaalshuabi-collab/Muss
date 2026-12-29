@@ -41,6 +41,7 @@ jobs:
         run: |
           flutter create --platforms=android --org=com.muss --project-name=muss .
           rm -f android/build.gradle.kts android/settings.gradle.kts android/app/build.gradle.kts
+          rm -f test/widget_test.dart
           git checkout -- android/ || true
 
       - name: Verify stable application id

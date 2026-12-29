@@ -706,7 +706,7 @@ class UpdateController extends Notifier<UpdateState> {
         // Snooze persistence failures must not block dismissing the dialog.
       }
     }
-    state = const UpdateState();
+    state = UpdateState(promptId: state.promptId);
   }
 
   Future<void> openInstallPermissionSettings() async {
