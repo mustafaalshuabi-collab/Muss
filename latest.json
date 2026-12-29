@@ -1,54 +1,64 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T13:57:23Z",
+  "generatedAt": "2026-12-29T15:29:50Z",
   "packageId": "com.muss.app",
   "release": {
-    "versionName": "0.3.0",
-    "versionCode": 41,
+    "versionName": "0.4.0",
+    "versionCode": 42,
     "releaseDate": "2026-12-29",
     "minimumSupportedVersionCode": 29,
     "mandatory": false,
     "distribution": "direct",
     "apk": {
-      "url": "https://github.com/mustafaalshuabi-collab/Muss/releases/download/v0.3.0/app-release.apk",
-      "sha256": "57a2d280f0e1a1526b0821dc2e10926962f5f9f5714474753a791c3d83d2d73c",
-      "sizeBytes": 69543274
+      "url": "https://github.com/mustafaalshuabi-collab/Muss/releases/download/v0.4.0/app-release.apk",
+      "sha256": "b6421a4ffe211ea7f439be312e74a507c94e128bfad0e9270f23fbb755ea2fcc",
+      "sizeBytes": 72181098
     },
     "releaseNotes": {
       "en": {
-        "summary": "MUSS 0.3.0 introduces automatic update checks and stronger release management while preserving all existing local data and settings.",
+        "summary": "MUSS 0.4.0 introduces a redesigned bilingual dashboard with real-time financial insights, grouped navigation and new operational modules while preserving every existing local record and setting.",
         "newFeatures": [
-          "Automatic update checks on app launch and resume, with a clear bilingual Arabic and English update dialog.",
-          "Google Play flexible and immediate in-app updates for copies installed from Google Play.",
-          "Secure direct APK updates with resumable HTTPS downloads, SHA-256 verification and the Android system installer.",
-          "App Updates section in Settings showing the installed version and a manual Check for Updates action."
+          "Redesigned MUSS dashboard with six real GL-derived KPI cards, nine quick actions, a financial performance summary and frequently used report shortcuts.",
+          "Interactive analytics charts for sales and profit, revenue vs expenses, cash flow, and sales vs purchases with period, branch and range filters.",
+          "Smart alerts for overdue invoices, upcoming due dates, unpaid supplier bills, stock levels, expiring lots, pending journals and period closing.",
+          "New POS screen, Expenses & Revenue workflow, Warehouses overview, Accounting hub and directory screens for employees, cost centers, branches and users.",
+          "Persisted document Templates module with live invoice preview, style selection, footer and default terms saved per organization.",
+          "Grouped sidebar navigation covering 15 professional modules with Arabic RTL and English LTR, light/dark themes and responsive phone and tablet layouts."
         ],
         "improvements": [
-          "Release automation now validates version codes, runs tests, generates bilingual release notes and publishes a signed update manifest with checksums.",
-          "SQLite schema upgrades are applied incrementally without removing organizations, journals, documents, stock records or balances.",
-          "Clear localized messages and recovery behavior for offline checks, interrupted downloads and installer permission steps."
+          "Customer Payments KPI and recent customer payments are period-filtered, branch-aware and derived from posted receipt transactions.",
+          "Quotation, customer and supplier payment, expense, journal entry and invoice workflows are available directly from dashboard quick actions.",
+          "Sidebar organization and branding updated to the MUSS blue identity while preserving the compact navigation rail for accessibility.",
+          "Report usage is persisted locally so the dashboard surfaces the reports each team uses most."
         ],
         "bugFixes": [
-          "Version metadata and build numbering now stay aligned so every release installs in place over the previous signed release.",
-          "Interrupted APK downloads resume safely instead of restarting or leaving an unverified file behind."
+          "POS sales invoices now inherit the selected branch or default active branch so branch reports stay consistent.",
+          "Directory and template write actions enforce the same permission checks as the rest of the application.",
+          "Dashboard KPI cards remain readable without overflow at narrow widths and the mobile module menu keeps every entry reachable.",
+          "All existing update management, release signing, database behavior and modules are preserved with no schema change or data migration required."
         ]
       },
       "ar": {
-        "summary": "يقدّم مُسّ 0.3.0 التحقق التلقائي من التحديثات وإدارة إصدارات أكثر موثوقية مع الحفاظ الكامل على بياناتك وإعداداتك المحلية الحالية.",
+        "summary": "يقدّم مُسّ 0.4.0 لوحة تحكم مُعاد تصميمها باللغتين العربية والإنجليزية مع مؤشرات مالية فورية وتنقل مُجمّع ووحدات تشغيلية جديدة مع الحفاظ على جميع السجلات والإعدادات المحلية الحالية.",
         "newFeatures": [
-          "التحقق التلقائي من التحديثات عند فتح التطبيق أو العودة إليه، مع نافذة تحديث واضحة بالعربية والإنجليزية.",
-          "تحديثات Google Play المرنة والفورية داخل التطبيق للنسخ المثبتة من متجر Google Play.",
-          "تحديث آمن عبر ملف APK مباشر مع تنزيل HTTPS قابل للاستكمال والتحقق من بصمة SHA-256 واستخدام مثبّت أندرويد الرسمي.",
-          "قسم تحديثات التطبيق في الإعدادات يعرض الإصدار المثبت ويتيح التحقق اليدوي من التحديثات."
+          "لوحة تحكم جديدة بست بطاقات مؤشرات مأخوذة من دفتر الأستاذ وتسعة إجراءات سريعة وملخص للأداء المالي واختصارات لأكثر التقارير استخدامًا.",
+          "رسوم بيانية تفاعلية للمبيعات والأرباح والإيرادات مقابل المصروفات والتدفق النقدي ومقارنة المبيعات بالمشتريات مع فلاتر الفترة والفرع والنطاق.",
+          "تنبيهات ذكية للفواتير المتأخرة والاستحقاقات القريبة وفواتير الموردين غير المسددة ومستويات المخزون والدفعات القريبة من الانتهاء والقيود المعلقة وإغلاق الفترة.",
+          "شاشة نقطة بيع جديدة وسير عمل للمصروفات والإيرادات ونظرة عامة على المستودعات ومركز للمحاسبة وشاشات دليل للموظفين ومراكز التكلفة والفروع والمستخدمين.",
+          "وحدة قوالب مستندات محفوظة مع معاينة مباشرة للفاتورة واختيار النمط والتذييل والشروط الافتراضية لكل منشأة.",
+          "قائمة جانبية مُجمّعة تغطي 15 وحدة احترافية مع دعم العربية من اليمين لليسار والإنجليزية من اليسار لليمين والوضعين الفاتح والداكن وتصميم متجاوب للهاتف والجهاز اللوحي."
         ],
         "improvements": [
-          "أتمتة الإصدارات تتحقق الآن من أرقام الإصدار وتشغّل الاختبارات وتولّد ملاحظات الإصدار باللغتين وتنشر بيان تحديث موقّعًا مع بصمات التحقق.",
-          "ترقيات قاعدة بيانات SQLite تُطبّق تدريجيًا دون حذف المنشآت أو القيود أو المستندات أو سجلات المخزون أو الأرصدة.",
-          "رسائل واضحة ومترجمة وسلوك استرداد أفضل عند انقطاع الاتصال أو مقاطعة التنزيل أو الحاجة إلى إذن التثبيت."
+          "مؤشر مدفوعات العملاء وأحدث المدفوعات تُحسب حسب الفترة والفرع من قيود التحصيل المرحّلة.",
+          "عروض الأسعار ومدفوعات العملاء والموردين والمصروفات والقيود والفواتير متاحة مباشرة من الإجراءات السريعة في لوحة التحكم.",
+          "تحديث تنظيم القائمة الجانبية والهوية البصرية بألوان مُسّ الزرقاء مع الإبقاء على شريط التنقل المدمج لإمكانية الوصول.",
+          "حفظ عدد مرات استخدام التقارير محليًا لعرض التقارير الأكثر أهمية للفريق في لوحة التحكم."
         ],
         "bugFixes": [
-          "أصبحت بيانات الإصدار وأرقام البناء متوافقة دائمًا بحيث يُثبّت كل إصدار فوق الإصدار الموقّع السابق دون حذف التطبيق.",
-          "تنزيلات APK المنقطعة تُستكمل بأمان بدل إعادة البدء أو ترك ملف غير موثّق."
+          "فواتير نقطة البيع ترث الفرع المحدد أو الفرع النشط الافتراضي لضمان اتساق تقارير الفروع.",
+          "إجراءات الإضافة في الشاشات الإدارية والقوالب تطبّق نفس فحوص الصلاحيات المستخدمة في بقية التطبيق.",
+          "بطاقات المؤشرات تبقى مقروءة دون تجاوز في الشاشات الضيقة وقائمة الوحدات على الهاتف تتيح الوصول إلى كل العناصر.",
+          "الحفاظ على نظام التحديثات والتوقيع وقاعدة البيانات وجميع الوحدات الحالية دون تغيير في المخطط أو ترحيل للبيانات."
         ]
       }
     }
