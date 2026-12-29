@@ -66,10 +66,10 @@ final posDataProvider = FutureProvider<PosData>((ref) async {
 });
 
 class _PosCartLine {
-  _PosCartLine({required this.product, this.quantity = 1});
+  _PosCartLine({required this.product});
 
   final Product product;
-  int quantity;
+  int quantity = 1;
 }
 
 class PosScreen extends ConsumerStatefulWidget {

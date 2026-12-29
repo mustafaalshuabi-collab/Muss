@@ -19,7 +19,6 @@ import 'package:muss/domain/accounting/inventory_service.dart';
 import 'package:muss/domain/accounting/journal_engine.dart';
 import 'package:muss/domain/accounting/tax_engine.dart';
 import 'package:muss/domain/dashboard/dashboard_service.dart';
-import 'package:muss/domain/entities/commerce.dart';
 import 'package:muss/domain/entities/organization.dart';
 import 'package:muss/domain/services/budget_service.dart';
 import 'package:muss/domain/services/document_service.dart';

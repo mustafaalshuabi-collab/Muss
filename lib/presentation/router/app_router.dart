@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:muss/domain/entities/commerce.dart';
 import 'package:muss/domain/entities/organization.dart';
 import 'package:muss/presentation/features/accounting/accounting_hub_screen.dart';
 import 'package:muss/presentation/features/accounts/accounts_screen.dart';

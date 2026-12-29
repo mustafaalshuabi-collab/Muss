@@ -51,7 +51,7 @@ final warehousesOverviewProvider = FutureProvider<List<WarehouseSummary>>((
     final String warehouseId = row['warehouse_id'] as String;
     final Decimal quantity =
         Decimal.tryParse((row['quantity'] as String?) ?? '0') ?? Decimal.zero;
-    if (!quantity.isZero) {
+    if (quantity != Decimal.zero) {
       counts[warehouseId] = (counts[warehouseId] ?? 0) + 1;
     }
     quantities[warehouseId] =

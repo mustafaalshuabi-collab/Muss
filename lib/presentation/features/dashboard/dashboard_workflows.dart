@@ -10,6 +10,7 @@ import 'package:muss/core/utils/id.dart';
 import 'package:muss/domain/entities/accounting.dart';
 import 'package:muss/domain/entities/commerce.dart';
 import 'package:muss/domain/entities/organization.dart';
+import 'package:muss/domain/services/document_service.dart';
 import 'package:muss/presentation/providers/app_providers.dart';
 import 'package:muss/presentation/widgets/ui_kit.dart';
 
@@ -361,7 +362,7 @@ Future<void> showNewDocumentWorkflow(
     ),
   );
   if (ok != true || !context.mounted || contactId == null) return;
-  final String selectedContactId = contactId;
+  final String selectedContactId = contactId!;
   final List<DocumentLineInput> lines = <DocumentLineInput>[];
   for (final _DocumentLineDraft draft in lineDrafts) {
     final Money price =
@@ -770,8 +771,8 @@ Future<void> showPaymentWorkflow(
   if (ok != true || !context.mounted || contactId == null || cashId == null) {
     return;
   }
-  final String selectedContactId = contactId;
-  final String selectedCashId = cashId;
+  final String selectedContactId = contactId!;
+  final String selectedCashId = cashId!;
   final String? selectedDocumentId = documentId;
   final Money? parsed = Money.tryParse(
     amount.text.trim(),
@@ -960,8 +961,8 @@ Future<void> showExpenseWorkflow(
   if (ok != true || !context.mounted || accountId == null || cashId == null) {
     return;
   }
-  final String selectedAccount = accountId;
-  final String selectedCash = cashId;
+  final String selectedAccount = accountId!;
+  final String selectedCash = cashId!;
   final Money? parsed = Money.tryParse(
     amount.text.trim(),
     org.functionalCurrency,

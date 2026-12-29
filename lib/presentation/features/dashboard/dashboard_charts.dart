@@ -139,8 +139,8 @@ class RevenueExpenseChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppStrings s = AppLocalizations.of(context);
-    final Color revenueColor = AppColors.primaryBlueLight;
-    final Color expenseColor = AppColors.amber;
+    const Color revenueColor = AppColors.primaryBlueLight;
+    const Color expenseColor = AppColors.amber;
     final double maxX = points.length > 1 ? (points.length - 1).toDouble() : 1;
     final List<double> values = <double>[
       ...points.map((ChartPoint p) => p.revenue.amount.toDouble()),
@@ -248,8 +248,7 @@ class SalesPerformanceChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppStrings s = AppLocalizations.of(context);
-    final Color color = AppColors.primaryBlueLight;
+    const Color color = AppColors.primaryBlueLight;
     final double maxY = _maxOf(
       points.map((ChartPoint p) => p.sales.amount.toDouble()),
     );
@@ -325,8 +324,8 @@ class ProfitTrendChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppStrings s = AppLocalizations.of(context);
-    final Color profitColor = AppColors.success;
-    final Color lossColor = AppColors.danger;
+    const Color profitColor = AppColors.success;
+    const Color lossColor = AppColors.danger;
     final double maxX = points.length > 1 ? (points.length - 1).toDouble() : 1;
     final double maxY = _maxOf(
       points.map((ChartPoint p) => p.netProfit.amount.toDouble()),
@@ -338,7 +337,7 @@ class ProfitTrendChart extends StatelessWidget {
       children: <Widget>[
         Positioned(
           top: 6,
-          insetInlineEnd: 4,
+          right: 4,
           child: ChartLegend(
             items: <ChartLegendItem>[
               ChartLegendItem(color: profitColor, label: s.netProfitShort),
@@ -441,8 +440,8 @@ class CashFlowChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppStrings s = AppLocalizations.of(context);
-    final Color inColor = AppColors.primaryBlueLight;
-    final Color outColor = AppColors.amber;
+    const Color inColor = AppColors.primaryBlueLight;
+    const Color outColor = AppColors.amber;
     final double maxY = _maxOf(<double>[
       ...points.map((ChartPoint p) => p.cashIn.amount.toDouble()),
       ...points.map((ChartPoint p) => p.cashOut.amount.toDouble()),
@@ -529,8 +528,8 @@ class SalesPurchasesChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppStrings s = AppLocalizations.of(context);
-    final Color salesColor = AppColors.primaryBlue;
-    final Color purchasesColor = AppColors.sky;
+    const Color salesColor = AppColors.primaryBlue;
+    const Color purchasesColor = AppColors.sky;
     final double maxY = _maxOf(<double>[
       ...points.map((ChartPoint p) => p.sales.amount.toDouble()),
       ...points.map((ChartPoint p) => p.purchases.amount.toDouble()),

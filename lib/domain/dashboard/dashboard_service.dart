@@ -349,15 +349,15 @@ class DashboardService {
     );
   }
 
-  static List<_ChartBucket> chartBuckets(ChartRange range, DateTime now) {
+  static List<ChartBucket> chartBuckets(ChartRange range, DateTime now) {
     final DateTime today = dateOnly(now);
-    final List<_ChartBucket> buckets = <_ChartBucket>[];
+    final List<ChartBucket> buckets = <ChartBucket>[];
     switch (range) {
       case ChartRange.week:
         for (int offset = 6; offset >= 0; offset--) {
           final DateTime day = today.subtract(Duration(days: offset));
           buckets.add(
-            _ChartBucket(
+            ChartBucket(
               start: day,
               end: day,
               label:
@@ -371,7 +371,7 @@ class DashboardService {
           final DateTime start = DateTime(today.year, today.month - offset, 1);
           final DateTime naturalEnd = DateTime(start.year, start.month + 1, 0);
           buckets.add(
-            _ChartBucket(
+            ChartBucket(
               start: start,
               end: offset == 0
                   ? (today.isBefore(naturalEnd) ? today : naturalEnd)
@@ -392,7 +392,7 @@ class DashboardService {
           final DateTime naturalEnd = DateTime(start.year, start.month + 3, 0);
           final int quarter = ((start.month - 1) ~/ 3) + 1;
           buckets.add(
-            _ChartBucket(
+            ChartBucket(
               start: start,
               end: offset == 0
                   ? (today.isBefore(naturalEnd) ? today : naturalEnd)
@@ -407,7 +407,7 @@ class DashboardService {
           final DateTime start = DateTime(today.year - offset, 1, 1);
           final DateTime naturalEnd = DateTime(today.year - offset, 12, 31);
           buckets.add(
-            _ChartBucket(
+            ChartBucket(
               start: start,
               end: offset == 0
                   ? (today.isBefore(naturalEnd) ? today : naturalEnd)
@@ -774,7 +774,7 @@ class DashboardService {
     );
 
     // Analytics series across the selected chart range.
-    final List<_ChartBucket> buckets = chartBuckets(filter.chartRange, today);
+    final List<ChartBucket> buckets = chartBuckets(filter.chartRange, today);
     final int count = buckets.length;
     final List<Money> seriesRevenue = List<Money>.filled(count, zero);
     final List<Money> seriesExpenses = List<Money>.filled(count, zero);
@@ -1401,8 +1401,8 @@ class DashboardService {
   }
 }
 
-class _ChartBucket {
-  const _ChartBucket({
+class ChartBucket {
+  const ChartBucket({
     required this.start,
     required this.end,
     required this.label,

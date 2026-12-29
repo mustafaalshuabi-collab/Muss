@@ -343,7 +343,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     final _NavItem current = allItems.firstWhere(
       (_NavItem item) => item.path == widget.location,
       orElse: () => allItems.isEmpty
-          ? _NavItem(
+          ? const _NavItem(
               AppRoutes.dashboard,
               Icons.dashboard_outlined,
               _dashboardLabel,

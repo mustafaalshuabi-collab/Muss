@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:muss/core/errors/failures.dart';
 import 'package:muss/core/l10n/app_localizations.dart';
+import 'package:muss/core/money/money.dart';
 import 'package:muss/core/security/password_hasher.dart';
 import 'package:muss/core/storage/storage.dart';
 import 'package:muss/core/theme/app_theme.dart';
@@ -579,7 +580,7 @@ class _QuickActionsSection extends ConsumerWidget {
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
           final int columns = (constraints.maxWidth / 200).floor().clamp(1, 5);
-          final double spacing = 10;
+          const double spacing = 10;
           final double width =
               (constraints.maxWidth - spacing * (columns - 1)) / columns;
           return Wrap(
@@ -1019,7 +1020,7 @@ class _InsightsSection extends StatelessWidget {
                 1,
                 3,
               );
-              final double spacing = 10;
+              const double spacing = 10;
               final double width =
                   (constraints.maxWidth - spacing * (columns - 1)) / columns;
               return Wrap(
@@ -1116,7 +1117,7 @@ class _AlertsSection extends StatelessWidget {
                   1,
                   2,
                 );
-                final double spacing = 12;
+                const double spacing = 12;
                 final double width =
                     (constraints.maxWidth - spacing * (columns - 1)) / columns;
                 return Wrap(
@@ -1292,7 +1293,7 @@ class _FinancialPerformanceSection extends StatelessWidget {
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
           final int columns = (constraints.maxWidth / 250).floor().clamp(1, 3);
-          final double spacing = 10;
+          const double spacing = 10;
           final double width =
               (constraints.maxWidth - spacing * (columns - 1)) / columns;
           return Wrap(
@@ -1344,7 +1345,7 @@ class _ReportShortcutsSection extends ConsumerWidget {
     final Map<String, ReportSpec> catalog = <String, ReportSpec>{
       for (final ReportSpec spec in reportCatalog) spec.id: spec,
     };
-    final List<String> sortedByUsage =
+    final List<MapEntry<String, int>> sortedByUsage =
         usage.entries
             .where(
               (MapEntry<String, int> e) =>
@@ -1375,7 +1376,7 @@ class _ReportShortcutsSection extends ConsumerWidget {
     final List<Widget> tiles = ids
         .map((String id) {
           final ReportSpec spec = catalog[id]!;
-          final Color color = AppColors.primaryBlue;
+          const Color color = AppColors.primaryBlue;
           return Material(
             color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(14),
@@ -1440,7 +1441,7 @@ class _ReportShortcutsSection extends ConsumerWidget {
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
           final int columns = (constraints.maxWidth / 250).floor().clamp(1, 3);
-          final double spacing = 10;
+          const double spacing = 10;
           final double width =
               (constraints.maxWidth - spacing * (columns - 1)) / columns;
           return Wrap(
