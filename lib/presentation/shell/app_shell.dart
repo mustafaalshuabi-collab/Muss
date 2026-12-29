@@ -28,11 +28,7 @@ class _NavGroup {
 const List<_NavItem> _mobileNav = <_NavItem>[
   _NavItem(AppRoutes.dashboard, Icons.dashboard_outlined, _dashboardLabel),
   _NavItem(AppRoutes.sales, Icons.receipt_long_outlined, _salesLabel),
-  _NavItem(
-    AppRoutes.purchases,
-    Icons.shopping_cart_outlined,
-    _purchasesLabel,
-  ),
+  _NavItem(AppRoutes.purchases, Icons.shopping_cart_outlined, _purchasesLabel),
   _NavItem(AppRoutes.inventory, Icons.inventory_2_outlined, _inventoryLabel),
   _NavItem(AppRoutes.reports, Icons.bar_chart_outlined, _reportsLabel),
 ];
@@ -684,7 +680,11 @@ class _SidebarBody extends StatelessWidget {
                         ),
                         child: Row(
                           children: <Widget>[
-                            Icon(group.icon, size: 16, color: AppColors.mutedLight),
+                            Icon(
+                              group.icon,
+                              size: 16,
+                              color: AppColors.mutedLight,
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(

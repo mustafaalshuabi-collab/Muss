@@ -11,7 +11,9 @@ import 'package:muss/domain/entities/organization.dart';
 import 'package:muss/presentation/providers/app_providers.dart';
 import 'package:muss/presentation/widgets/ui_kit.dart';
 
-final employeesProvider = FutureProvider<List<Map<String, Object?>>>((ref) async {
+final employeesProvider = FutureProvider<List<Map<String, Object?>>>((
+  ref,
+) async {
   final Storage storage = await ref.watch(storageProvider.future);
   final Organization? org = await ref.watch(activeOrganizationProvider.future);
   ref.watch(dataRevisionProvider);
@@ -24,7 +26,9 @@ final employeesProvider = FutureProvider<List<Map<String, Object?>>>((ref) async
   );
 });
 
-final costCentersProvider = FutureProvider<List<Map<String, Object?>>>((ref) async {
+final costCentersProvider = FutureProvider<List<Map<String, Object?>>>((
+  ref,
+) async {
   final Storage storage = await ref.watch(storageProvider.future);
   final Organization? org = await ref.watch(activeOrganizationProvider.future);
   ref.watch(dataRevisionProvider);
@@ -37,21 +41,20 @@ final costCentersProvider = FutureProvider<List<Map<String, Object?>>>((ref) asy
   );
 });
 
-final directoryBranchesProvider =
-    FutureProvider<List<Map<String, Object?>>>((ref) async {
-      final Storage storage = await ref.watch(storageProvider.future);
-      final Organization? org = await ref.watch(
-        activeOrganizationProvider.future,
-      );
-      ref.watch(dataRevisionProvider);
-      if (org == null) return const <Map<String, Object?>>[];
-      return storage.query(
-        'branches',
-        where: 'organization_id = ?',
-        whereArgs: <Object?>[org.id],
-        orderBy: 'name ASC',
-      );
-    });
+final directoryBranchesProvider = FutureProvider<List<Map<String, Object?>>>((
+  ref,
+) async {
+  final Storage storage = await ref.watch(storageProvider.future);
+  final Organization? org = await ref.watch(activeOrganizationProvider.future);
+  ref.watch(dataRevisionProvider);
+  if (org == null) return const <Map<String, Object?>>[];
+  return storage.query(
+    'branches',
+    where: 'organization_id = ?',
+    whereArgs: <Object?>[org.id],
+    orderBy: 'name ASC',
+  );
+});
 
 final usersListProvider = FutureProvider<List<AppUser>>((ref) async {
   final Storage storage = await ref.watch(storageProvider.future);
@@ -78,9 +81,8 @@ class EmployeesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings s = AppLocalizations.of(context);
-    final String locale = AppLocalizations.isArabic(
-      Localizations.localeOf(context),
-    )
+    final String locale =
+        AppLocalizations.isArabic(Localizations.localeOf(context))
         ? 'ar'
         : 'en';
     final AsyncValue<List<Map<String, Object?>>> employees = ref.watch(
@@ -146,10 +148,7 @@ class EmployeesScreen extends ConsumerWidget {
     );
   }
 
-  static Future<void> _addEmployee(
-    BuildContext context,
-    WidgetRef ref,
-  ) async {
+  static Future<void> _addEmployee(BuildContext context, WidgetRef ref) async {
     final AppStrings s = AppLocalizations.of(context);
     final Organization? org = await ref.read(activeOrganizationProvider.future);
     if (org == null || !context.mounted) return;
@@ -249,9 +248,8 @@ class EmployeesScreen extends ConsumerWidget {
       if (!context.mounted) return;
       await _refreshData(ref);
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(s.saveSuccess)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(s.saveSuccess)));
       }
     } catch (error) {
       if (context.mounted) showFailure(context, error);
@@ -378,9 +376,8 @@ class CostCentersScreen extends ConsumerWidget {
       if (!context.mounted) return;
       await _refreshData(ref);
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(s.saveSuccess)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(s.saveSuccess)));
       }
     } catch (error) {
       if (context.mounted) showFailure(context, error);
@@ -504,9 +501,8 @@ class BranchesScreen extends ConsumerWidget {
       if (!context.mounted) return;
       await _refreshData(ref);
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(s.branchSaved)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(s.branchSaved)));
       }
     } catch (error) {
       if (context.mounted) showFailure(context, error);
@@ -630,9 +626,8 @@ class UsersPermissionsScreen extends ConsumerWidget {
                                   ),
                                 )
                                 .toList(),
-                            onChanged: (AppRole? value) => setDialogState(
-                              () => role = value ?? role,
-                            ),
+                            onChanged: (AppRole? value) =>
+                                setDialogState(() => role = value ?? role),
                           ),
                         ],
                       ),
@@ -677,9 +672,8 @@ class UsersPermissionsScreen extends ConsumerWidget {
       if (!context.mounted) return;
       await _refreshData(ref);
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(s.userSaved)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(s.userSaved)));
       }
     } catch (error) {
       if (context.mounted) showFailure(context, error);
@@ -731,9 +725,8 @@ class HelpScreen extends ConsumerWidget {
               Text(
                 s.appName,
                 textAlign: TextAlign.center,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w800),
               ),
               Text(
                 s.tagline,
@@ -752,10 +745,7 @@ class HelpScreen extends ConsumerWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Icon(
-                    item.$1,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
+                  Icon(item.$1, color: Theme.of(context).colorScheme.primary),
                   const SizedBox(width: 12),
                   Expanded(child: Text(item.$3)),
                 ],

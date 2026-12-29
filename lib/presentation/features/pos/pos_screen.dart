@@ -124,7 +124,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       return;
     }
     final String? customerId =
-        _customerId ?? (data.customers.isEmpty ? null : data.customers.first.id);
+        _customerId ??
+        (data.customers.isEmpty ? null : data.customers.first.id);
     if (customerId == null) {
       showFailure(context, Exception(s.noCustomersHint));
       return;
@@ -173,9 +174,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         _busy = false;
       });
       bumpDashboardData(ref);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(s.saveSuccess)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.saveSuccess)));
     } catch (error) {
       if (!mounted) return;
       setState(() => _busy = false);
@@ -186,9 +186,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   @override
   Widget build(BuildContext context) {
     final AppStrings s = AppLocalizations.of(context);
-    final String locale = AppLocalizations.isArabic(
-      Localizations.localeOf(context),
-    )
+    final String locale =
+        AppLocalizations.isArabic(Localizations.localeOf(context))
         ? 'ar'
         : 'en';
     final AsyncValue<PosData> asyncData = ref.watch(posDataProvider);
@@ -235,9 +234,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                                           product.trackInventory
                                               ? Icons.inventory_2_outlined
                                               : Icons.design_services_outlined,
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.primary,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .primary,
                                         ),
                                         const SizedBox(height: 8),
                                         Text(
@@ -255,9 +254,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                                               : product.salePrice!.format(
                                                   locale: locale,
                                                 ),
-                                          style: Theme.of(
-                                            context,
-                                          ).textTheme.bodySmall,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall,
                                         ),
                                       ],
                                     ),
@@ -283,7 +282,10 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                         .map(
                           (Contact c) => DropdownMenuItem<String>(
                             value: c.id,
-                            child: Text(c.name, overflow: TextOverflow.ellipsis),
+                            child: Text(
+                              c.name,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         )
                         .toList(),
@@ -333,8 +335,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                           overflow: TextOverflow.ellipsis,
                         ),
                         subtitle: Text(
-                          (line.product.salePrice ??
-                                  Money.zero(data.currency))
+                          (line.product.salePrice ?? Money.zero(data.currency))
                               .format(locale: locale),
                         ),
                         trailing: Row(
@@ -409,11 +410,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                       Expanded(flex: 2, child: cart),
                     ],
                   )
-                else ...<Widget>[
-                  cart,
-                  const SizedBox(height: 14),
-                  products,
-                ],
+                else ...<Widget>[cart, const SizedBox(height: 14), products],
               ],
             );
           },

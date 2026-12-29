@@ -123,26 +123,23 @@ class DashboardFilterNotifier extends Notifier<DashboardFilter> {
   @override
   DashboardFilter build() => const DashboardFilter();
 
-  void setPreset(DashboardPeriodPreset preset) =>
-      state = DashboardFilter(
-        preset: preset,
-        branchId: state.branchId,
-        chartRange: state.chartRange,
-      );
+  void setPreset(DashboardPeriodPreset preset) => state = DashboardFilter(
+    preset: preset,
+    branchId: state.branchId,
+    chartRange: state.chartRange,
+  );
 
-  void setBranch(String? branchId) =>
-      state = DashboardFilter(
-        preset: state.preset,
-        branchId: branchId,
-        chartRange: state.chartRange,
-      );
+  void setBranch(String? branchId) => state = DashboardFilter(
+    preset: state.preset,
+    branchId: branchId,
+    chartRange: state.chartRange,
+  );
 
-  void setChartRange(ChartRange range) =>
-      state = DashboardFilter(
-        preset: state.preset,
-        branchId: state.branchId,
-        chartRange: range,
-      );
+  void setChartRange(ChartRange range) => state = DashboardFilter(
+    preset: state.preset,
+    branchId: state.branchId,
+    chartRange: range,
+  );
 }
 
 final dashboardFilterProvider =
@@ -150,7 +147,9 @@ final dashboardFilterProvider =
       DashboardFilterNotifier.new,
     );
 
-final dashboardSnapshotProvider = FutureProvider<DashboardSnapshot?>((ref) async {
+final dashboardSnapshotProvider = FutureProvider<DashboardSnapshot?>((
+  ref,
+) async {
   final Storage storage = await ref.watch(storageProvider.future);
   final Organization? org = await ref.watch(activeOrganizationProvider.future);
   if (org == null) return null;

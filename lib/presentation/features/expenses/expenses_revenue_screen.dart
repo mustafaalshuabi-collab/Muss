@@ -37,8 +37,7 @@ final operatingEntriesProvider = FutureProvider<List<OperatingEntry>>((
   final String currency = org.functionalCurrency;
   final List<Map<String, Object?>> entries = await storage.query(
     'journal_entries',
-    where:
-        "organization_id = ? AND status = 'posted' AND reference_type IN ('expense', 'income')",
+    where: "organization_id = ? AND status = 'posted' AND reference_type IN ('expense', 'income')",
     whereArgs: <Object?>[org.id],
     orderBy: 'date DESC, number DESC',
     limit: 100,
@@ -83,9 +82,8 @@ class _ExpensesRevenueScreenState extends ConsumerState<ExpensesRevenueScreen> {
   @override
   Widget build(BuildContext context) {
     final AppStrings s = AppLocalizations.of(context);
-    final String locale = AppLocalizations.isArabic(
-      Localizations.localeOf(context),
-    )
+    final String locale =
+        AppLocalizations.isArabic(Localizations.localeOf(context))
         ? 'ar'
         : 'en';
     final AsyncValue<List<OperatingEntry>> asyncEntries = ref.watch(
@@ -127,11 +125,8 @@ class _ExpensesRevenueScreenState extends ConsumerState<ExpensesRevenueScreen> {
                   runSpacing: 8,
                   children: <Widget>[
                     OutlinedButton.icon(
-                      onPressed: () => showExpenseWorkflow(
-                        context,
-                        ref,
-                        isRevenue: true,
-                      ),
+                      onPressed: () =>
+                          showExpenseWorkflow(context, ref, isRevenue: true),
                       icon: const Icon(Icons.trending_up_outlined),
                       label: Text(s.addRevenue),
                     ),

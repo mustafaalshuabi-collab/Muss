@@ -39,9 +39,7 @@ void _openReport(
   if (snapshot.filter.branchId != null) {
     params['branch'] = snapshot.filter.branchId!;
   }
-  context.go(
-    Uri(path: AppRoutes.reports, queryParameters: params).toString(),
-  );
+  context.go(Uri(path: AppRoutes.reports, queryParameters: params).toString());
 }
 
 Future<void> _gotoBranch(
@@ -149,8 +147,7 @@ List<_QuickActionSpec> _quickActions(AppStrings s) => <_QuickActionSpec>[
     icon: Icons.point_of_sale_outlined,
     color: const Color(0xFF0D9488),
     permission: Permissions.salesCreate,
-    run: (BuildContext context, WidgetRef ref) =>
-        context.go(AppRoutes.pos),
+    run: (BuildContext context, WidgetRef ref) => context.go(AppRoutes.pos),
   ),
   _QuickActionSpec(
     id: 'customer',
@@ -248,11 +245,7 @@ class DashboardScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildInitialSetup(
-    BuildContext context,
-    WidgetRef ref,
-    AppStrings s,
-  ) {
+  Widget _buildInitialSetup(BuildContext context, WidgetRef ref, AppStrings s) {
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -298,7 +291,9 @@ class DashboardScreen extends ConsumerWidget {
     AppStrings s,
     DashboardSnapshot snap,
   ) {
-    final bool arabic = AppLocalizations.isArabic(Localizations.localeOf(context));
+    final bool arabic = AppLocalizations.isArabic(
+      Localizations.localeOf(context),
+    );
     final String locale = arabic ? 'ar' : 'en';
     final AppUser? user = ref.watch(currentUserProvider);
     final bool compact = MediaQuery.sizeOf(context).width < 640;
@@ -307,7 +302,10 @@ class DashboardScreen extends ConsumerWidget {
       _DashboardHeader(snapshot: snap),
       if (snap.isEmpty) ...<Widget>[
         SizedBox(height: gap),
-        _EmptyBanner(onQuickAction: () => showNewDocumentWorkflow(context, ref, isSales: true)),
+        _EmptyBanner(
+          onQuickAction: () =>
+              showNewDocumentWorkflow(context, ref, isSales: true),
+        ),
       ],
       SizedBox(height: gap),
       _QuickActionsSection(user: user),
@@ -504,7 +502,9 @@ class _EmptyBanner extends StatelessWidget {
               : AppColors.softBlueGradient,
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.18)),
+        border: Border.all(
+          color: theme.colorScheme.primary.withValues(alpha: 0.18),
+        ),
       ),
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
@@ -548,11 +548,7 @@ class _EmptyBanner extends StatelessWidget {
           if (constraints.maxWidth < 520) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                text,
-                const SizedBox(height: 12),
-                button,
-              ],
+              children: <Widget>[text, const SizedBox(height: 12), button],
             );
           }
           return Row(
@@ -679,7 +675,10 @@ class _KpiGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final double minWidth = constraints.maxWidth < 560 ? 156 : 205;
-        final int columns = (constraints.maxWidth / minWidth).floor().clamp(1, 4);
+        final int columns = (constraints.maxWidth / minWidth).floor().clamp(
+          1,
+          4,
+        );
         return GridView.count(
           crossAxisCount: columns,
           shrinkWrap: true,
@@ -819,11 +818,7 @@ class _AnalyticsSection extends ConsumerWidget {
             if (narrow) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  heading,
-                  const SizedBox(height: 10),
-                  toggle,
-                ],
+                children: <Widget>[heading, const SizedBox(height: 10), toggle],
               );
             }
             return Row(
@@ -927,16 +922,24 @@ class _InsightsSection extends StatelessWidget {
         value: insights.totalAssets.format(locale: locale),
         icon: Icons.account_balance_outlined,
         color: AppColors.primaryBlue,
-        onTap: () =>
-            _openReport(context, snapshot, 'balance_sheet', includeDates: false),
+        onTap: () => _openReport(
+          context,
+          snapshot,
+          'balance_sheet',
+          includeDates: false,
+        ),
       ),
       InsightTile(
         label: s.totalLiabilitiesLabel,
         value: insights.totalLiabilities.format(locale: locale),
         icon: Icons.credit_card_outlined,
         color: AppColors.danger,
-        onTap: () =>
-            _openReport(context, snapshot, 'balance_sheet', includeDates: false),
+        onTap: () => _openReport(
+          context,
+          snapshot,
+          'balance_sheet',
+          includeDates: false,
+        ),
       ),
       InsightTile(
         label: s.totalEquityLabel,
@@ -969,14 +972,16 @@ class _InsightsSection extends StatelessWidget {
         value: insights.customerBalances.format(locale: locale),
         icon: Icons.call_received_outlined,
         color: AppColors.info,
-        onTap: () => _openReport(context, snapshot, 'ar_aging', includeDates: false),
+        onTap: () =>
+            _openReport(context, snapshot, 'ar_aging', includeDates: false),
       ),
       InsightTile(
         label: s.outstandingSupplierBalances,
         value: insights.supplierBalances.format(locale: locale),
         icon: Icons.call_made_outlined,
         color: AppColors.amber,
-        onTap: () => _openReport(context, snapshot, 'ap_aging', includeDates: false),
+        onTap: () =>
+            _openReport(context, snapshot, 'ap_aging', includeDates: false),
       ),
       InsightTile(
         label: s.cashPosition,
@@ -1010,7 +1015,10 @@ class _InsightsSection extends StatelessWidget {
         children: <Widget>[
           LayoutBuilder(
             builder: (BuildContext context, BoxConstraints constraints) {
-              final int columns = (constraints.maxWidth / 240).floor().clamp(1, 3);
+              final int columns = (constraints.maxWidth / 240).floor().clamp(
+                1,
+                3,
+              );
               final double spacing = 10;
               final double width =
                   (constraints.maxWidth - spacing * (columns - 1)) / columns;
@@ -1052,9 +1060,8 @@ class _InsightsSection extends StatelessWidget {
                     Expanded(
                       child: Text(
                         s.trialBalanceStatus,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                     ),
                     StatusPill(
@@ -1124,8 +1131,7 @@ class _AlertsSection extends StatelessWidget {
                             subtitle: alert.amount == null
                                 ? s.alertTapHint
                                 : alert.amount!.format(locale: locale),
-                            countLabel:
-                                '${alert.count} ${s.alertCountSuffix}',
+                            countLabel: '${alert.count} ${s.alertCountSuffix}',
                             icon: _alertIcon(alert.type),
                             severityColor: _alertColor(alert.type),
                             onTap: () => context.go(_alertRoute(alert.type)),
@@ -1162,9 +1168,7 @@ class _FinancialPerformanceSection extends StatelessWidget {
     final Money revenue = snapshot.kpi(KpiId.revenue).current;
     final Money expenses = snapshot.kpi(KpiId.expenses).current;
     final Money netProfit = snapshot.kpi(KpiId.netProfit).current;
-    final Money customerPayments = snapshot
-        .kpi(KpiId.customerPayment)
-        .current;
+    final Money customerPayments = snapshot.kpi(KpiId.customerPayment).current;
     final KpiMetric salesMetric = snapshot.kpi(KpiId.sales);
     final String status = netProfit.isPositive
         ? s.profitablePeriod
@@ -1219,8 +1223,12 @@ class _FinancialPerformanceSection extends StatelessWidget {
         value: _percentText(netProfit, revenue),
         icon: Icons.percent_outlined,
         color: AppColors.primaryBlue,
-        onTap: () =>
-            _openReport(context, snapshot, 'financial_ratios', includeDates: false),
+        onTap: () => _openReport(
+          context,
+          snapshot,
+          'financial_ratios',
+          includeDates: false,
+        ),
       ),
       Tooltip(
         message: s.performanceCollectionsNote,
@@ -1245,9 +1253,7 @@ class _FinancialPerformanceSection extends StatelessWidget {
         icon: salesMetric.isIncrease
             ? Icons.trending_up_outlined
             : Icons.trending_flat_outlined,
-        color: salesMetric.isFavorable
-            ? AppColors.success
-            : AppColors.danger,
+        color: salesMetric.isFavorable ? AppColors.success : AppColors.danger,
         onTap: () => _openReport(context, snapshot, 'revenue_by_account'),
       ),
       Tooltip(
@@ -1338,13 +1344,17 @@ class _ReportShortcutsSection extends ConsumerWidget {
     final Map<String, ReportSpec> catalog = <String, ReportSpec>{
       for (final ReportSpec spec in reportCatalog) spec.id: spec,
     };
-    final List<String> sortedByUsage = usage.entries
-        .where((MapEntry<String, int> e) => e.value > 0 && catalog.containsKey(e.key))
-        .toList()
-      ..sort(
-        (MapEntry<String, int> a, MapEntry<String, int> b) =>
-            b.value.compareTo(a.value),
-      );
+    final List<String> sortedByUsage =
+        usage.entries
+            .where(
+              (MapEntry<String, int> e) =>
+                  e.value > 0 && catalog.containsKey(e.key),
+            )
+            .toList()
+          ..sort(
+            (MapEntry<String, int> a, MapEntry<String, int> b) =>
+                b.value.compareTo(a.value),
+          );
     final List<String> ids = <String>[];
     for (final String id in <String>[
       ...sortedByUsage.map((MapEntry<String, int> e) => e.key),
@@ -1403,9 +1413,8 @@ class _ReportShortcutsSection extends ConsumerWidget {
                         spec.label(s),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -1569,10 +1578,7 @@ class _RecentActivitySection extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(
-              s.overview,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            Text(s.overview, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 12),
             Wrap(
               spacing: 14,
@@ -1643,7 +1649,9 @@ class _DashboardHeaderState extends ConsumerState<_DashboardHeader> {
   @override
   Widget build(BuildContext context) {
     final AppStrings s = AppLocalizations.of(context);
-    final bool arabic = AppLocalizations.isArabic(Localizations.localeOf(context));
+    final bool arabic = AppLocalizations.isArabic(
+      Localizations.localeOf(context),
+    );
     final String locale = arabic ? 'ar' : 'en';
     final DashboardSnapshot snap = widget.snapshot;
     final Organization? org = snap.organization;
@@ -1840,7 +1848,9 @@ class _DashboardHeaderState extends ConsumerState<_DashboardHeader> {
                             ? Icons.light_mode_outlined
                             : Icons.dark_mode_outlined,
                       ),
-                      title: Text(themeMode == ThemeMode.dark ? s.lightMode : s.darkMode),
+                      title: Text(
+                        themeMode == ThemeMode.dark ? s.lightMode : s.darkMode,
+                      ),
                     ),
                   ),
                   if (user != null) ...<PopupMenuEntry<String>>[
@@ -1871,10 +1881,7 @@ class _DashboardHeaderState extends ConsumerState<_DashboardHeader> {
                 tooltip: s.selectedBranch,
                 value: snap.filter.branchId ?? '',
                 items: <PopupMenuItem<String>>[
-                  PopupMenuItem<String>(
-                    value: '',
-                    child: Text(s.allBranches),
-                  ),
+                  PopupMenuItem<String>(value: '', child: Text(s.allBranches)),
                   ...branches.map(
                     (Branch branch) => PopupMenuItem<String>(
                       value: branch.id,
@@ -1882,11 +1889,8 @@ class _DashboardHeaderState extends ConsumerState<_DashboardHeader> {
                     ),
                   ),
                 ],
-                onSelected: (String value) => _gotoBranch(
-                  context,
-                  ref,
-                  value.isEmpty ? null : value,
-                ),
+                onSelected: (String value) =>
+                    _gotoBranch(context, ref, value.isEmpty ? null : value),
               ),
               _HeaderMenuPill<DashboardPeriodPreset>(
                 icon: Icons.event_outlined,
@@ -1911,9 +1915,8 @@ class _DashboardHeaderState extends ConsumerState<_DashboardHeader> {
                     child: Text(s.thisYear),
                   ),
                 ],
-                onSelected: (DashboardPeriodPreset value) => ref
-                    .read(dashboardFilterProvider.notifier)
-                    .setPreset(value),
+                onSelected: (DashboardPeriodPreset value) =>
+                    ref.read(dashboardFilterProvider.notifier).setPreset(value),
               ),
               PopupMenuButton<String>(
                 tooltip: s.quickAccess,
@@ -2075,7 +2078,9 @@ class _DashboardHeaderState extends ConsumerState<_DashboardHeader> {
   ) async {
     final AppStrings s = AppLocalizations.of(context);
     final String locale =
-        AppLocalizations.isArabic(Localizations.localeOf(context)) ? 'ar' : 'en';
+        AppLocalizations.isArabic(Localizations.localeOf(context))
+        ? 'ar'
+        : 'en';
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -2154,9 +2159,7 @@ class _DashboardHeaderState extends ConsumerState<_DashboardHeader> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        tileColor: read
-                            ? null
-                            : color.withValues(alpha: 0.07),
+                        tileColor: read ? null : color.withValues(alpha: 0.07),
                         leading: Stack(
                           clipBehavior: Clip.none,
                           children: <Widget>[
@@ -2270,11 +2273,7 @@ class _HeaderMenuPill<T> extends StatelessWidget {
                   ),
                 ),
               ),
-              const Icon(
-                Icons.arrow_drop_down,
-                size: 18,
-                color: Colors.white,
-              ),
+              const Icon(Icons.arrow_drop_down, size: 18, color: Colors.white),
             ],
           ),
         ),
@@ -2375,9 +2374,8 @@ class _GlobalSearchDialogState extends ConsumerState<_GlobalSearchDialog> {
                             child: CircularProgressIndicator(),
                           ),
                         ),
-                        error: (Object error, StackTrace _) => Center(
-                          child: Text(error.toString()),
-                        ),
+                        error: (Object error, StackTrace _) =>
+                            Center(child: Text(error.toString())),
                         data: (List<DashboardSearchResult> items) {
                           if (items.isEmpty) {
                             return Center(
@@ -2389,7 +2387,8 @@ class _GlobalSearchDialogState extends ConsumerState<_GlobalSearchDialog> {
                           }
                           return ListView.separated(
                             itemCount: items.length,
-                            separatorBuilder: (_, _) => const Divider(height: 1),
+                            separatorBuilder: (_, _) =>
+                                const Divider(height: 1),
                             itemBuilder: (BuildContext context, int index) {
                               final DashboardSearchResult item = items[index];
                               final IconData icon = switch (item.kind) {

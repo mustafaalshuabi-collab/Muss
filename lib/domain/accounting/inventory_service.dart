@@ -109,9 +109,7 @@ class InventoryService {
           'quantity_remaining': signed.toString(),
           'unit_cost': unitCost.toString(),
           'reference_id': referenceId,
-          'expiry_date': expiryDate == null
-              ? null
-              : _dateText(expiryDate),
+          'expiry_date': expiryDate == null ? null : _dateText(expiryDate),
         });
       }
       averageBefore = await averageCost(

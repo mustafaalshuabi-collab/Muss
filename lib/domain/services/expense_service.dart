@@ -116,7 +116,9 @@ class ExpenseService {
       throw const ValidationFailure('Selected revenue account is not postable');
     }
     if (revenue.type != AccountType.revenue) {
-      throw const ValidationFailure('Selected account is not a revenue account');
+      throw const ValidationFailure(
+        'Selected account is not a revenue account',
+      );
     }
     final List<Map<String, Object?>> cashRows = await tx.query(
       'cash_accounts',

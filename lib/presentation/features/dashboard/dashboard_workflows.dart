@@ -15,14 +15,13 @@ import 'package:muss/presentation/widgets/ui_kit.dart';
 
 const IdGenerator workflowIds = IdGenerator();
 
-bool ensurePermission(
-  BuildContext context,
-  WidgetRef ref,
-  String permission,
-) {
+bool ensurePermission(BuildContext context, WidgetRef ref, String permission) {
   final AppUser? user = ref.read(currentUserProvider);
   if (user != null && !user.has(permission)) {
-    showFailure(context, PermissionFailure(AppLocalizations.of(context).noPermission));
+    showFailure(
+      context,
+      PermissionFailure(AppLocalizations.of(context).noPermission),
+    );
     return false;
   }
   return true;
@@ -34,9 +33,7 @@ void bumpDashboardData(WidgetRef ref) {
 
 void _showSaved(BuildContext context, String message) {
   if (!context.mounted) return;
-  ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(SnackBar(content: Text(message)));
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 }
 
 Future<void> showNewDocumentWorkflow(
@@ -109,8 +106,10 @@ Future<void> showNewDocumentWorkflow(
       : warehouseRows.first['id'] as String;
   String? branchId = branchRows.isEmpty
       ? null
-      : (ref.read(dashboardFilterProvider).branchId ?? branchRows.first['id'] as String);
-  if (branchId != null && !branchRows.any((Map<String, Object?> b) => b['id'] == branchId)) {
+      : (ref.read(dashboardFilterProvider).branchId ??
+            branchRows.first['id'] as String);
+  if (branchId != null &&
+      !branchRows.any((Map<String, Object?> b) => b['id'] == branchId)) {
     branchId = null;
   }
   final List<_DocumentLineDraft> lineDrafts = <_DocumentLineDraft>[
@@ -151,8 +150,7 @@ Future<void> showNewDocumentWorkflow(
                         ),
                       )
                       .toList(),
-                  onChanged: (String? v) =>
-                      setDialogState(() => contactId = v),
+                  onChanged: (String? v) => setDialogState(() => contactId = v),
                 ),
                 const SizedBox(height: 10),
                 Row(
@@ -162,9 +160,7 @@ Future<void> showNewDocumentWorkflow(
                         child: DropdownButtonFormField<String>(
                           initialValue: warehouseId,
                           isExpanded: true,
-                          decoration: InputDecoration(
-                            labelText: s.warehouse,
-                          ),
+                          decoration: InputDecoration(labelText: s.warehouse),
                           items: warehouseRows
                               .map(
                                 (Map<String, Object?> w) =>
@@ -197,9 +193,7 @@ Future<void> showNewDocumentWorkflow(
                               (Map<String, Object?> b) =>
                                   DropdownMenuItem<String?>(
                                     value: b['id'] as String,
-                                    child: Text(
-                                      (b['name'] as String?) ?? '',
-                                    ),
+                                    child: Text((b['name'] as String?) ?? ''),
                                   ),
                             ),
                           ],
@@ -276,9 +270,7 @@ Future<void> showNewDocumentWorkflow(
                         const SizedBox(height: 8),
                         TextField(
                           controller: entry.value.description,
-                          decoration: InputDecoration(
-                            labelText: s.description,
-                          ),
+                          decoration: InputDecoration(labelText: s.description),
                         ),
                         const SizedBox(height: 8),
                         Row(
@@ -330,9 +322,7 @@ Future<void> showNewDocumentWorkflow(
                               (Map<String, Object?> t) =>
                                   DropdownMenuItem<String?>(
                                     value: t['id'] as String,
-                                    child: Text(
-                                      '${t['name']} (${t['rate']}%)',
-                                    ),
+                                    child: Text('${t['name']} (${t['rate']}%)'),
                                   ),
                             ),
                           ],
@@ -347,9 +337,7 @@ Future<void> showNewDocumentWorkflow(
                   alignment: AlignmentDirectional.centerStart,
                   child: TextButton.icon(
                     onPressed: () => setDialogState(
-                      () => lineDrafts.add(
-                        _DocumentLineDraft(),
-                      ),
+                      () => lineDrafts.add(_DocumentLineDraft()),
                     ),
                     icon: const Icon(Icons.add),
                     label: Text(s.addLine),
@@ -435,15 +423,13 @@ Future<void> showNewDocumentWorkflow(
   }
 }
 
-Future<void> showQuotationWorkflow(
-  BuildContext context,
-  WidgetRef ref,
-) => showNewDocumentWorkflow(
-  context,
-  ref,
-  isSales: true,
-  kind: DocumentKind.quotation,
-);
+Future<void> showQuotationWorkflow(BuildContext context, WidgetRef ref) =>
+    showNewDocumentWorkflow(
+      context,
+      ref,
+      isSales: true,
+      kind: DocumentKind.quotation,
+    );
 
 class _DocumentLineDraft {
   String? productId;
@@ -679,11 +665,10 @@ Future<void> showPaymentWorkflow(
                     ),
                     items: contactRows
                         .map(
-                          (Map<String, Object?> c) =>
-                              DropdownMenuItem<String>(
-                                value: c['id'] as String,
-                                child: Text((c['name'] as String?) ?? ''),
-                              ),
+                          (Map<String, Object?> c) => DropdownMenuItem<String>(
+                            value: c['id'] as String,
+                            child: Text((c['name'] as String?) ?? ''),
+                          ),
                         )
                         .toList(),
                     onChanged: (String? value) => setDialogState(() {
@@ -718,8 +703,9 @@ Future<void> showPaymentWorkflow(
                       if (value != null) {
                         for (final BusinessDocument d in contactDocs) {
                           if (d.id == value) {
-                            amount.text = d.outstanding.amount
-                                .toStringAsFixed(2);
+                            amount.text = d.outstanding.amount.toStringAsFixed(
+                              2,
+                            );
                           }
                         }
                       }
@@ -738,11 +724,10 @@ Future<void> showPaymentWorkflow(
                     decoration: InputDecoration(labelText: s.selectCashAccount),
                     items: cashRows
                         .map(
-                          (Map<String, Object?> c) =>
-                              DropdownMenuItem<String>(
-                                value: c['id'] as String,
-                                child: Text((c['name'] as String?) ?? ''),
-                              ),
+                          (Map<String, Object?> c) => DropdownMenuItem<String>(
+                            value: c['id'] as String,
+                            child: Text((c['name'] as String?) ?? ''),
+                          ),
                         )
                         .toList(),
                     onChanged: (String? value) =>
@@ -833,9 +818,7 @@ Future<void> showExpenseWorkflow(
   if (!ensurePermission(
     context,
     ref,
-    isRevenue
-        ? Permissions.journalCreate
-        : Permissions.expenseCreate,
+    isRevenue ? Permissions.journalCreate : Permissions.expenseCreate,
   )) {
     return;
   }
@@ -907,14 +890,13 @@ Future<void> showExpenseWorkflow(
                   ),
                   items: selectableAccounts
                       .map(
-                        (Map<String, Object?> a) =>
-                            DropdownMenuItem<String>(
-                              value: a['id'] as String,
-                              child: Text(
-                                '${a['code']} · ${a['name']}',
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
+                        (Map<String, Object?> a) => DropdownMenuItem<String>(
+                          value: a['id'] as String,
+                          child: Text(
+                            '${a['code']} · ${a['name']}',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                       )
                       .toList(),
                   onChanged: (String? value) =>
@@ -944,11 +926,10 @@ Future<void> showExpenseWorkflow(
                   decoration: InputDecoration(labelText: s.selectCashAccount),
                   items: cashRows
                       .map(
-                        (Map<String, Object?> c) =>
-                            DropdownMenuItem<String>(
-                              value: c['id'] as String,
-                              child: Text((c['name'] as String?) ?? ''),
-                            ),
+                        (Map<String, Object?> c) => DropdownMenuItem<String>(
+                          value: c['id'] as String,
+                          child: Text((c['name'] as String?) ?? ''),
+                        ),
                       )
                       .toList(),
                   onChanged: (String? value) =>
@@ -976,10 +957,7 @@ Future<void> showExpenseWorkflow(
       ),
     ),
   );
-  if (ok != true ||
-      !context.mounted ||
-      accountId == null ||
-      cashId == null) {
+  if (ok != true || !context.mounted || accountId == null || cashId == null) {
     return;
   }
   final String selectedAccount = accountId;
@@ -1039,10 +1017,7 @@ Future<void> showExpenseWorkflow(
   }
 }
 
-Future<void> showJournalWorkflow(
-  BuildContext context,
-  WidgetRef ref,
-) async {
+Future<void> showJournalWorkflow(BuildContext context, WidgetRef ref) async {
   final AppStrings s = AppLocalizations.of(context);
   if (!ensurePermission(context, ref, Permissions.journalView)) return;
   final AppUser? permissionUser = ref.read(currentUserProvider);
@@ -1144,7 +1119,9 @@ Future<void> showJournalWorkflow(
                           icon: const Icon(Icons.remove_circle_outline),
                           onPressed: lines.length <= 2
                               ? null
-                              : () => setDialogState(() => lines.removeAt(entry.key)),
+                              : () => setDialogState(
+                                  () => lines.removeAt(entry.key),
+                                ),
                         ),
                       ],
                     ),
@@ -1153,8 +1130,9 @@ Future<void> showJournalWorkflow(
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: TextButton.icon(
-                    onPressed: () =>
-                        setDialogState(() => lines.add(_JournalDraftLine(accountRows))),
+                    onPressed: () => setDialogState(
+                      () => lines.add(_JournalDraftLine(accountRows)),
+                    ),
                     icon: const Icon(Icons.add),
                     label: Text(s.addLine),
                   ),
@@ -1240,10 +1218,7 @@ class _JournalDraftLine {
   final TextEditingController credit = TextEditingController();
 }
 
-Future<void> showProductWorkflow(
-  BuildContext context,
-  WidgetRef ref,
-) async {
+Future<void> showProductWorkflow(BuildContext context, WidgetRef ref) async {
   final AppStrings s = AppLocalizations.of(context);
   if (!ensurePermission(context, ref, Permissions.inventoryManage)) return;
   final Organization? org = await ref.read(activeOrganizationProvider.future);
@@ -1251,7 +1226,9 @@ Future<void> showProductWorkflow(
   final TextEditingController sku = TextEditingController();
   final TextEditingController name = TextEditingController();
   final TextEditingController salePrice = TextEditingController(text: '0.00');
-  final TextEditingController purchasePrice = TextEditingController(text: '0.00');
+  final TextEditingController purchasePrice = TextEditingController(
+    text: '0.00',
+  );
   final TextEditingController reorder = TextEditingController(text: '5');
   bool trackInventory = true;
   final bool? ok = await showDialog<bool>(
@@ -1409,11 +1386,10 @@ Future<void> showStockTransferWorkflow(
                     decoration: InputDecoration(labelText: s.fromWarehouse),
                     items: warehouseRows
                         .map(
-                          (Map<String, Object?> w) =>
-                              DropdownMenuItem<String>(
-                                value: w['id'] as String,
-                                child: Text((w['name'] as String?) ?? ''),
-                              ),
+                          (Map<String, Object?> w) => DropdownMenuItem<String>(
+                            value: w['id'] as String,
+                            child: Text((w['name'] as String?) ?? ''),
+                          ),
                         )
                         .toList(),
                     onChanged: (String? value) =>
@@ -1426,11 +1402,10 @@ Future<void> showStockTransferWorkflow(
                     decoration: InputDecoration(labelText: s.toWarehouse),
                     items: warehouseRows
                         .map(
-                          (Map<String, Object?> w) =>
-                              DropdownMenuItem<String>(
-                                value: w['id'] as String,
-                                child: Text((w['name'] as String?) ?? ''),
-                              ),
+                          (Map<String, Object?> w) => DropdownMenuItem<String>(
+                            value: w['id'] as String,
+                            child: Text((w['name'] as String?) ?? ''),
+                          ),
                         )
                         .toList(),
                     onChanged: (String? value) =>
@@ -1443,14 +1418,13 @@ Future<void> showStockTransferWorkflow(
                     decoration: InputDecoration(labelText: s.product),
                     items: productRows
                         .map(
-                          (Map<String, Object?> p) =>
-                              DropdownMenuItem<String>(
-                                value: p['id'] as String,
-                                child: Text(
-                                  '${p['sku']} · ${p['name']}',
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
+                          (Map<String, Object?> p) => DropdownMenuItem<String>(
+                            value: p['id'] as String,
+                            child: Text(
+                              '${p['sku']} · ${p['name']}',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         )
                         .toList(),
                     onChanged: (String? value) =>

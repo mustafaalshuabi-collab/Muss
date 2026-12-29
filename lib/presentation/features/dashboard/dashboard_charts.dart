@@ -57,9 +57,8 @@ FlTitlesData _titles(BuildContext context, List<ChartPoint> points) {
 }
 
 FlGridData _grid(BuildContext context) {
-  final Color color = Theme.of(
-    context,
-  ).colorScheme.onSurface.withValues(alpha: 0.08);
+  final Color color = Theme.of(context).colorScheme.onSurface
+      .withValues(alpha: 0.08);
   return FlGridData(
     show: true,
     drawVerticalLine: false,
@@ -69,11 +68,7 @@ FlGridData _grid(BuildContext context) {
 }
 
 class ChartLegendItem {
-  const ChartLegendItem({
-    required this.color,
-    required this.label,
-    this.value,
-  });
+  const ChartLegendItem({required this.color, required this.label, this.value});
 
   final Color color;
   final String label;
@@ -262,9 +257,7 @@ class SalesPerformanceChart extends StatelessWidget {
       padding: const EdgeInsets.only(top: 8),
       child: BarChart(
         BarChartData(
-          minY: _minOf(
-            points.map((ChartPoint p) => p.sales.amount.toDouble()),
-          ),
+          minY: _minOf(points.map((ChartPoint p) => p.sales.amount.toDouble())),
           maxY: maxY,
           gridData: _grid(context),
           borderData: FlBorderData(show: false),
@@ -281,10 +274,7 @@ class SalesPerformanceChart extends StatelessWidget {
                     BarChartRodData rod,
                     int rodIndex,
                   ) {
-                    final int index = groupIndex.clamp(
-                      0,
-                      points.length - 1,
-                    );
+                    final int index = groupIndex.clamp(0, points.length - 1);
                     return BarTooltipItem(
                       '${points[index].label}\n'
                       '${points[index].sales.format(locale: locale)}',
@@ -477,10 +467,7 @@ class CashFlowChart extends StatelessWidget {
                     BarChartRodData rod,
                     int rodIndex,
                   ) {
-                    final int index = groupIndex.clamp(
-                      0,
-                      points.length - 1,
-                    );
+                    final int index = groupIndex.clamp(0, points.length - 1);
                     final bool isIn = rod.color == inColor;
                     return BarTooltipItem(
                       '${points[index].label}\n'
@@ -672,8 +659,8 @@ class ExpenseBreakdownChart extends StatelessWidget {
         _ExpenseLegend(
           label: s.otherLabel,
           amount: other,
-          color:
-              AppColors.chartPalette[(top.length) % AppColors.chartPalette.length],
+          color: AppColors
+              .chartPalette[(top.length) % AppColors.chartPalette.length],
         ),
     ];
     final double total = legend.fold<double>(

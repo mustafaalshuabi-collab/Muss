@@ -256,11 +256,7 @@ class DashboardTableCard extends StatelessWidget {
                     color: theme.colorScheme.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(
-                    icon,
-                    size: 18,
-                    color: theme.colorScheme.primary,
-                  ),
+                  child: Icon(icon, size: 18, color: theme.colorScheme.primary),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -273,10 +269,7 @@ class DashboardTableCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                TextButton(
-                  onPressed: onViewAll,
-                  child: Text(viewAllLabel),
-                ),
+                TextButton(onPressed: onViewAll, child: Text(viewAllLabel)),
               ],
             ),
             const SizedBox(height: 6),
@@ -327,11 +320,12 @@ class DashboardTableCard extends StatelessWidget {
                                       cell,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: theme.textTheme.bodySmall?.copyWith(
-                                        fontFeatures: const <FontFeature>[
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ),
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                            fontFeatures: const <FontFeature>[
+                                              FontFeature.tabularFigures(),
+                                            ],
+                                          ),
                                     ),
                                   ),
                                 ),
@@ -493,10 +487,7 @@ class AlertTile extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 9,
-                  vertical: 5,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(20),

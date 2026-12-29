@@ -84,138 +84,123 @@ class WarehousesScreen extends ConsumerWidget {
     return AsyncView<List<WarehouseSummary>>(
       value: warehouses,
       onRetry: () => ref.invalidate(warehousesOverviewProvider),
-      builder: (BuildContext context, List<WarehouseSummary> data) =>
-          ListView(
-            padding: const EdgeInsets.all(18),
+      builder: (BuildContext context, List<WarehouseSummary> data) => ListView(
+        padding: const EdgeInsets.all(18),
+        children: <Widget>[
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
+              Text(s.warehouses, style: Theme.of(context).textTheme.titleLarge),
               Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
                 children: <Widget>[
-                  Text(
-                    s.warehouses,
-                    style: Theme.of(context).textTheme.titleLarge,
+                  OutlinedButton.icon(
+                    onPressed: () => showStockTransferWorkflow(context, ref),
+                    icon: const Icon(Icons.swap_horiz_outlined),
+                    label: Text(s.stockTransfer),
                   ),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: <Widget>[
-                      OutlinedButton.icon(
-                        onPressed: () =>
-                            showStockTransferWorkflow(context, ref),
-                        icon: const Icon(Icons.swap_horiz_outlined),
-                        label: Text(s.stockTransfer),
-                      ),
-                      FilledButton.icon(
-                        onPressed: () =>
-                            showNewWarehouseWorkflow(context, ref),
-                        icon: const Icon(Icons.add),
-                        label: Text(s.addWarehouse),
-                      ),
-                    ],
+                  FilledButton.icon(
+                    onPressed: () => showNewWarehouseWorkflow(context, ref),
+                    icon: const Icon(Icons.add),
+                    label: Text(s.addWarehouse),
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
-              if (data.isEmpty)
-                Card(
-                  child: EmptyState(
-                    title: s.noWarehouses,
-                    message: s.noWarehousesHint,
-                  ),
-                )
-              else ...<Widget>[
-                SectionCard(
-                  title: s.warehouseSummary,
-                  child: Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: data
-                        .map(
-                          (WarehouseSummary w) => SizedBox(
-                            width: 240,
-                            child: Card(
-                              margin: EdgeInsets.zero,
-                              child: Padding(
-                                padding: const EdgeInsets.all(14),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
+            ],
+          ),
+          const SizedBox(height: 14),
+          if (data.isEmpty)
+            Card(
+              child: EmptyState(
+                title: s.noWarehouses,
+                message: s.noWarehousesHint,
+              ),
+            )
+          else ...<Widget>[
+            SectionCard(
+              title: s.warehouseSummary,
+              child: Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: data
+                    .map(
+                      (WarehouseSummary w) => SizedBox(
+                        width: 240,
+                        child: Card(
+                          margin: EdgeInsets.zero,
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                Row(
                                   children: <Widget>[
-                                    Row(
-                                      children: <Widget>[
-                                        Icon(
-                                          Icons.warehouse_outlined,
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.primary,
+                                    Icon(
+                                      Icons.warehouse_outlined,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primary,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        w.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w800,
                                         ),
-                                        const SizedBox(width: 8),
-                                        Expanded(
-                                          child: Text(
-                                            w.name,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.w800,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      w.code.isEmpty ? w.id : w.code,
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.bodySmall,
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      '${s.product}: ${w.productCount}',
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.bodySmall,
-                                    ),
-                                    Text(
-                                      '${s.stockByWarehouse}: ${w.totalQuantity}',
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.bodySmall,
+                                      ),
                                     ),
                                   ],
                                 ),
-                              ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  w.code.isEmpty ? w.id : w.code,
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  '${s.product}: ${w.productCount}',
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                                Text(
+                                  '${s.stockByWarehouse}: ${w.totalQuantity}',
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ],
                             ),
                           ),
-                        )
-                        .toList(),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                SectionCard(
-                  title: s.stockByWarehouse,
-                  child: Column(
-                    children: data
-                        .map(
-                          (WarehouseSummary w) => ListTile(
-                            dense: true,
-                            leading: const Icon(Icons.warehouse_outlined),
-                            title: Text(w.name),
-                            subtitle: Text(
-                              w.code.isEmpty ? s.warehouse : w.code,
-                            ),
-                            trailing: Text('${w.totalQuantity}'),
-                          ),
-                        )
-                        .toList(),
-                  ),
-                ),
-              ],
-            ],
-          ),
+                        ),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+            const SizedBox(height: 14),
+            SectionCard(
+              title: s.stockByWarehouse,
+              child: Column(
+                children: data
+                    .map(
+                      (WarehouseSummary w) => ListTile(
+                        dense: true,
+                        leading: const Icon(Icons.warehouse_outlined),
+                        title: Text(w.name),
+                        subtitle: Text(w.code.isEmpty ? s.warehouse : w.code),
+                        trailing: Text('${w.totalQuantity}'),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

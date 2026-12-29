@@ -53,9 +53,8 @@ class DocumentTemplateSettings {
 
   factory DocumentTemplateSettings.fromJson(Map<String, Object?> json) {
     final Object? styleValue = json['style'];
-    final String style = const <String>{'classic', 'modern', 'compact'}.contains(
-      styleValue,
-    )
+    final String style =
+        const <String>{'classic', 'modern', 'compact'}.contains(styleValue)
         ? styleValue! as String
         : DocumentTemplateSettings.defaults.style;
     return DocumentTemplateSettings(
@@ -75,33 +74,32 @@ class DocumentTemplateSettings {
 String templateSettingsKey(String organizationId) =>
     'document_template_$organizationId';
 
-final templateSettingsProvider =
-    FutureProvider<DocumentTemplateSettings>((Ref ref) async {
-      final Storage storage = await ref.watch(storageProvider.future);
-      final Organization? org = await ref.watch(
-        activeOrganizationProvider.future,
-      );
-      ref.watch(dataRevisionProvider);
-      if (org == null) return DocumentTemplateSettings.defaults;
-      final List<Map<String, Object?>> rows = await storage.query(
-        'app_settings',
-        where: 'key = ?',
-        whereArgs: <Object?>[templateSettingsKey(org.id)],
-        limit: 1,
-      );
-      if (rows.isEmpty) return DocumentTemplateSettings.defaults;
-      final String raw = (rows.first['value'] as String?) ?? '';
-      if (raw.trim().isEmpty) return DocumentTemplateSettings.defaults;
-      try {
-        final Object? decoded = jsonDecode(raw);
-        if (decoded is Map<String, Object?>) {
-          return DocumentTemplateSettings.fromJson(decoded);
-        }
-      } on FormatException {
-        return DocumentTemplateSettings.defaults;
-      }
-      return DocumentTemplateSettings.defaults;
-    });
+final templateSettingsProvider = FutureProvider<DocumentTemplateSettings>((
+  Ref ref,
+) async {
+  final Storage storage = await ref.watch(storageProvider.future);
+  final Organization? org = await ref.watch(activeOrganizationProvider.future);
+  ref.watch(dataRevisionProvider);
+  if (org == null) return DocumentTemplateSettings.defaults;
+  final List<Map<String, Object?>> rows = await storage.query(
+    'app_settings',
+    where: 'key = ?',
+    whereArgs: <Object?>[templateSettingsKey(org.id)],
+    limit: 1,
+  );
+  if (rows.isEmpty) return DocumentTemplateSettings.defaults;
+  final String raw = (rows.first['value'] as String?) ?? '';
+  if (raw.trim().isEmpty) return DocumentTemplateSettings.defaults;
+  try {
+    final Object? decoded = jsonDecode(raw);
+    if (decoded is Map<String, Object?>) {
+      return DocumentTemplateSettings.fromJson(decoded);
+    }
+  } on FormatException {
+    return DocumentTemplateSettings.defaults;
+  }
+  return DocumentTemplateSettings.defaults;
+});
 
 class TemplatesScreen extends ConsumerWidget {
   const TemplatesScreen({super.key});
@@ -128,24 +126,21 @@ class TemplatesScreen extends ConsumerWidget {
       children: <Widget>[
         Text(s.templates, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 4),
-        Text(
-          s.templatesSubtitle,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
+        Text(s.templatesSubtitle, style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 14),
         AsyncView<DocumentTemplateSettings>(
           value: settings,
           onRetry: () => ref.invalidate(templateSettingsProvider),
-          builder:
-              (
-                BuildContext context,
-                DocumentTemplateSettings data,
-              ) => organization.when(
+          builder: (BuildContext context, DocumentTemplateSettings data) =>
+              organization.when(
                 loading: () => const LoadingView(),
                 error: (Object error, StackTrace _) =>
                     ErrorView(message: '$error'),
                 data: (Organization? org) => org == null
-                    ? EmptyState(title: s.noDataYet, message: s.initialSetupHint)
+                    ? EmptyState(
+                        title: s.noDataYet,
+                        message: s.initialSetupHint,
+                      )
                     : _TemplateEditor(
                         key: ValueKey<String>(org.id),
                         organization: org,
@@ -234,9 +229,8 @@ class _TemplateEditorState extends ConsumerState<_TemplateEditor> {
       await _persist(_current);
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(s.templateSaved)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.templateSaved)));
     } catch (error) {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -259,9 +253,8 @@ class _TemplateEditorState extends ConsumerState<_TemplateEditor> {
       await _persist(DocumentTemplateSettings.defaults);
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(s.templateReset)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.templateReset)));
     } catch (error) {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -311,8 +304,7 @@ class _TemplateEditorState extends ConsumerState<_TemplateEditor> {
             contentPadding: EdgeInsets.zero,
             title: Text(s.showTaxNumber),
             value: _showTaxNumber,
-            onChanged: (bool value) =>
-                setState(() => _showTaxNumber = value),
+            onChanged: (bool value) => setState(() => _showTaxNumber = value),
           ),
           const SizedBox(height: 6),
           TextField(
@@ -381,11 +373,7 @@ class _TemplateEditorState extends ConsumerState<_TemplateEditor> {
         }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            form,
-            const SizedBox(height: 14),
-            preview,
-          ],
+          children: <Widget>[form, const SizedBox(height: 14), preview],
         );
       },
     );
@@ -404,7 +392,9 @@ class _TemplatePreview extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final bool modern = settings.style == 'modern';
     final bool compact = settings.style == 'compact';
-    final Color accent = modern ? AppColors.primaryBlue : theme.colorScheme.onSurface;
+    final Color accent = modern
+        ? AppColors.primaryBlue
+        : theme.colorScheme.onSurface;
     final Color border = modern
         ? AppColors.primaryBlue.withValues(alpha: 0.35)
         : theme.dividerColor;
@@ -493,8 +483,9 @@ class _TemplatePreview extends StatelessWidget {
                       Text(
                         s.invoice,
                         style: TextStyle(
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.7),
+                          color: theme.colorScheme.onSurface.withValues(
+                            alpha: 0.7,
+                          ),
                           fontSize: baseSize,
                         ),
                       ),
@@ -512,10 +503,7 @@ class _TemplatePreview extends StatelessWidget {
             ),
           ],
           SizedBox(height: compact ? 10 : 14),
-          Text(
-            '${s.customer}: —',
-            style: TextStyle(fontSize: baseSize),
-          ),
+          Text('${s.customer}: —', style: TextStyle(fontSize: baseSize)),
           const SizedBox(height: 8),
           Table(
             border: TableBorder.all(color: border),

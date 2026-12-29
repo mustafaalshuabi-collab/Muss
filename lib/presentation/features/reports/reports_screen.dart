@@ -206,9 +206,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       .toList(),
                   onChanged: (String? v) {
                     if (v == null) return;
-                    setState(
-                      () => _query = _query.copyWith(reportId: v),
-                    );
+                    setState(() => _query = _query.copyWith(reportId: v));
                     unawaited(_trackReportUsage(v));
                   },
                 ),

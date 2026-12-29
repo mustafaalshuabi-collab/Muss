@@ -92,10 +92,7 @@ class AccountingHubScreen extends ConsumerWidget {
       children: <Widget>[
         Text(s.accounting, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 4),
-        Text(
-          s.accountingHubHint,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
+        Text(s.accountingHubHint, style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 14),
         SectionCard(
           title: s.accountingOverview,
@@ -130,9 +127,8 @@ class AccountingHubScreen extends ConsumerWidget {
                                 width: 40,
                                 height: 40,
                                 decoration: BoxDecoration(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.primary.withValues(alpha: 0.1),
+                                  color: Theme.of(context).colorScheme.primary
+                                      .withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Icon(
@@ -159,9 +155,9 @@ class AccountingHubScreen extends ConsumerWidget {
                                       link.subtitle,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.bodySmall,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
                                     ),
                                   ],
                                 ),

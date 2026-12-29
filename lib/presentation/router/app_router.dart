@@ -243,10 +243,7 @@ GoRouter createAppRouter(Ref ref, {GlobalKey<NavigatorState>? navigatorKey}) {
             path: AppRoutes.settings,
             builder: (_, _) => const SettingsScreen(),
           ),
-          GoRoute(
-            path: AppRoutes.help,
-            builder: (_, _) => const HelpScreen(),
-          ),
+          GoRoute(path: AppRoutes.help, builder: (_, _) => const HelpScreen()),
         ],
       ),
     ],

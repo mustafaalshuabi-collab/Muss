@@ -302,7 +302,9 @@ class DashboardSnapshot {
 /// expense measures come from posted GL lines; balance measures are cumulative
 /// through the period end; purchase figures come from persisted bills.
 class DashboardService {
-  const DashboardService([this._statements = const FinancialStatementService()]);
+  const DashboardService([
+    this._statements = const FinancialStatementService(),
+  ]);
 
   final FinancialStatementService _statements;
 
@@ -332,10 +334,7 @@ class DashboardService {
           to: today,
         );
       case DashboardPeriodPreset.thisYear:
-        return DashboardWindow(
-          from: DateTime(today.year, 1, 1),
-          to: today,
-        );
+        return DashboardWindow(from: DateTime(today.year, 1, 1), to: today);
     }
   }
 
@@ -369,24 +368,15 @@ class DashboardService {
         break;
       case ChartRange.month:
         for (int offset = 5; offset >= 0; offset--) {
-          final DateTime start = DateTime(
-            today.year,
-            today.month - offset,
-            1,
-          );
-          final DateTime naturalEnd = DateTime(
-            start.year,
-            start.month + 1,
-            0,
-          );
+          final DateTime start = DateTime(today.year, today.month - offset, 1);
+          final DateTime naturalEnd = DateTime(start.year, start.month + 1, 0);
           buckets.add(
             _ChartBucket(
               start: start,
               end: offset == 0
                   ? (today.isBefore(naturalEnd) ? today : naturalEnd)
                   : naturalEnd,
-              label:
-                  '${start.year}-${start.month.toString().padLeft(2, '0')}',
+              label: '${start.year}-${start.month.toString().padLeft(2, '0')}',
             ),
           );
         }
@@ -535,7 +525,9 @@ class DashboardService {
     for (final Map<String, Object?> line in allLines) {
       final String? entryId = line['journal_entry_id'] as String?;
       if (entryId == null || !journalIds.contains(entryId)) continue;
-      linesByJournal.putIfAbsent(entryId, () => <Map<String, Object?>>[]).add(line);
+      linesByJournal
+          .putIfAbsent(entryId, () => <Map<String, Object?>>[])
+          .add(line);
     }
     final Map<String, String?> documentBranchById = <String, String?>{
       for (final Map<String, Object?> row in allDocs)
@@ -578,9 +570,7 @@ class DashboardService {
 
     Money salesFromIncome(IncomeStatement statement) {
       return statement.revenue
-          .where(
-            (TrialBalanceRow row) => row.account.subType != 'other',
-          )
+          .where((TrialBalanceRow row) => row.account.subType != 'other')
           .fold<Money>(zero, (Money sum, TrialBalanceRow row) => sum + row.net);
     }
 
@@ -727,12 +717,7 @@ class DashboardService {
         previousNetProfit,
         positiveIsGood: true,
       ),
-      KpiId.cash: _metric(
-        KpiId.cash,
-        cash,
-        previousCash,
-        positiveIsGood: true,
-      ),
+      KpiId.cash: _metric(KpiId.cash, cash, previousCash, positiveIsGood: true),
       KpiId.receivables: _metric(
         KpiId.receivables,
         receivables,
@@ -820,8 +805,7 @@ class DashboardService {
       int bucketIndex(DateTime date) {
         final DateTime day = dateOnly(date);
         for (int i = 0; i < buckets.length; i++) {
-          if (!day.isBefore(buckets[i].start) &&
-              !day.isAfter(buckets[i].end)) {
+          if (!day.isBefore(buckets[i].start) && !day.isAfter(buckets[i].end)) {
             return i;
           }
         }
@@ -925,8 +909,7 @@ class DashboardService {
           RecentDocumentRow(
             id: document.id,
             number: document.number,
-            contactName:
-                contactNames[document.contactId] ?? document.contactId,
+            contactName: contactNames[document.contactId] ?? document.contactId,
             date: document.date,
             total: document.total ?? zero,
             status: document.status.name,
@@ -1014,7 +997,8 @@ class DashboardService {
       if (!_matchesBranch(row, filter.branchId)) continue;
       if (status == DocumentStatus.cancelled.name) continue;
       final String kind = (row['kind'] as String?) ?? '';
-      final Money total = Money.tryParse(row['total'] as String?, currency) ?? zero;
+      final Money total =
+          Money.tryParse(row['total'] as String?, currency) ?? zero;
       final Money paid =
           Money.tryParse(row['amount_paid'] as String?, currency) ?? zero;
       final Money outstanding = total - paid;
@@ -1092,7 +1076,8 @@ class DashboardService {
       final String productId = row['product_id'] as String;
       final Decimal quantity =
           Decimal.tryParse((row['quantity'] as String?) ?? '0') ?? Decimal.zero;
-      stockTotals[productId] = (stockTotals[productId] ?? Decimal.zero) + quantity;
+      stockTotals[productId] =
+          (stockTotals[productId] ?? Decimal.zero) + quantity;
       if (quantity < Decimal.zero) negativeProducts.add(productId);
     }
     int lowStock = 0;
@@ -1163,10 +1148,7 @@ class DashboardService {
     }
     if (pendingJournals > 0) {
       alerts.add(
-        DashboardAlert(
-          type: AlertType.pendingJournals,
-          count: pendingJournals,
-        ),
+        DashboardAlert(type: AlertType.pendingJournals, count: pendingJournals),
       );
     }
     if (unbalancedJournals > 0) {
@@ -1184,9 +1166,7 @@ class DashboardService {
       whereArgs: <Object?>[organization.id],
     );
     final int unreconciledBank = reconciliations
-        .where(
-          (Map<String, Object?> row) => row['status'] != 'completed',
-        )
+        .where((Map<String, Object?> row) => row['status'] != 'completed')
         .length;
     if (unreconciledBank > 0) {
       alerts.add(
@@ -1301,8 +1281,8 @@ class DashboardService {
         lines: const <DocumentLine>[],
       );
       final String contact = contactNames[document.contactId] ?? '';
-      final String haystack =
-          '${document.number} $contact ${document.notes}'.toLowerCase();
+      final String haystack = '${document.number} $contact ${document.notes}'
+          .toLowerCase();
       if (!haystack.contains(needle)) continue;
       final bool sales = document.kind.isSales;
       results.add(
@@ -1325,8 +1305,8 @@ class DashboardService {
     );
     for (final Map<String, Object?> row in products) {
       final Product product = Product.fromMap(row);
-      final String haystack = '${product.sku} ${product.name} ${product.barcode}'
-          .toLowerCase();
+      final String haystack =
+          '${product.sku} ${product.name} ${product.barcode}'.toLowerCase();
       if (!haystack.contains(needle)) continue;
       results.add(
         DashboardSearchResult(

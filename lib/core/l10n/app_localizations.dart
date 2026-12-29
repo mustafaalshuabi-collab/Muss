@@ -294,9 +294,9 @@ class AppStrings {
   String get employees => isArabic ? 'الموظفون' : 'Employees';
   String get costCenters => isArabic ? 'مراكز التكلفة' : 'Cost Centers';
   String get helpSupport => isArabic ? 'المساعدة والدعم' : 'Help & Support';
-  String get cashAndBanks =>
-      isArabic ? 'النقدية والبنوك' : 'Cash & Banks';
-  String get chartOfAccounts => isArabic ? 'دليل الحسابات' : 'Chart of Accounts';
+  String get cashAndBanks => isArabic ? 'النقدية والبنوك' : 'Cash & Banks';
+  String get chartOfAccounts =>
+      isArabic ? 'دليل الحسابات' : 'Chart of Accounts';
   String get journalEntries => isArabic ? 'القيود اليومية' : 'Journal Entries';
   String get groupOverview => isArabic ? 'نظرة عامة' : 'Overview';
   String get groupSalesCustomers =>
@@ -316,7 +316,8 @@ class AppStrings {
   String get dashboardSubtitle => isArabic
       ? 'نظرة شاملة على أداء منشأتك المالي'
       : 'A complete view of your financial performance';
-  String get financialPeriod => isArabic ? 'الفترة المالية' : 'Financial Period';
+  String get financialPeriod =>
+      isArabic ? 'الفترة المالية' : 'Financial Period';
   String get thisMonth => isArabic ? 'هذا الشهر' : 'This Month';
   String get last30Days => isArabic ? 'آخر 30 يومًا' : 'Last 30 Days';
   String get thisQuarter => isArabic ? 'هذا الربع' : 'This Quarter';
@@ -325,7 +326,8 @@ class AppStrings {
   String get monthly => isArabic ? 'شهري' : 'Monthly';
   String get quarterly => isArabic ? 'ربع سنوي' : 'Quarterly';
   String get yearly => isArabic ? 'سنوي' : 'Yearly';
-  String get analytics => isArabic ? 'التحليلات المالية' : 'Financial Analytics';
+  String get analytics =>
+      isArabic ? 'التحليلات المالية' : 'Financial Analytics';
   String get analyticsSubtitle => isArabic
       ? 'مؤشرات الأداء والاتجاهات من القيود المرحّلة'
       : 'Performance indicators and trends from posted entries';
@@ -356,27 +358,28 @@ class AppStrings {
 
   // KPI labels & trends
   String get totalSales => isArabic ? 'إجمالي المبيعات' : 'Total Sales';
-  String get totalPurchases => isArabic ? 'إجمالي المشتريات' : 'Total Purchases';
+  String get totalPurchases =>
+      isArabic ? 'إجمالي المشتريات' : 'Total Purchases';
   String get totalRevenueLabel =>
       isArabic ? 'إجمالي الإيرادات' : 'Total Revenue';
   String get totalExpensesLabel =>
       isArabic ? 'إجمالي المصروفات' : 'Total Expenses';
   String get netProfitLoss =>
       isArabic ? 'صافي الربح / الخسارة' : 'Net Profit / Loss';
-  String get vsPrevious => isArabic ? 'مقارنة بالفترة السابقة' : 'vs previous period';
-  String get noPreviousData => isArabic ? 'لا توجد فترة مقارنة' : 'No prior data';
+  String get vsPrevious =>
+      isArabic ? 'مقارنة بالفترة السابقة' : 'vs previous period';
+  String get noPreviousData =>
+      isArabic ? 'لا توجد فترة مقارنة' : 'No prior data';
   String get newLabel => isArabic ? 'جديد' : 'New';
   String get trendUp => isArabic ? 'ارتفاع' : 'Up';
   String get trendDown => isArabic ? 'انخفاض' : 'Down';
   String get trendFlat => isArabic ? 'ثابت' : 'Flat';
   String get netWorkingCapital =>
       isArabic ? 'رأس المال العامل' : 'Net Working Capital';
-  String get outstandingCustomerBalances => isArabic
-      ? 'أرصدة العملاء المستحقة'
-      : 'Outstanding Customer Balances';
-  String get outstandingSupplierBalances => isArabic
-      ? 'أرصدة الموردين المستحقة'
-      : 'Outstanding Supplier Balances';
+  String get outstandingCustomerBalances =>
+      isArabic ? 'أرصدة العملاء المستحقة' : 'Outstanding Customer Balances';
+  String get outstandingSupplierBalances =>
+      isArabic ? 'أرصدة الموردين المستحقة' : 'Outstanding Supplier Balances';
   String get cashPosition => isArabic ? 'المركز النقدي' : 'Cash Position';
   String get currentPeriodProfit =>
       isArabic ? 'ربح الفترة الحالية' : 'Current Period Profit';
@@ -389,29 +392,24 @@ class AppStrings {
   String get allClear => isArabic
       ? 'كل الأمور تحت السيطرة، لا توجد تنبيهات تتطلب إجراءً.'
       : 'All clear. No alerts require attention.';
-  String get alertOverdueInvoices => isArabic
-      ? 'فواتير مبيعات متأخرة'
-      : 'Overdue sales invoices';
-  String get alertUpcomingDeadlines => isArabic
-      ? 'مواعيد استحقاق قريبة'
-      : 'Upcoming payment deadlines';
+  String get alertOverdueInvoices =>
+      isArabic ? 'فواتير مبيعات متأخرة' : 'Overdue sales invoices';
+  String get alertUpcomingDeadlines =>
+      isArabic ? 'مواعيد استحقاق قريبة' : 'Upcoming payment deadlines';
   String get alertLowStock => isArabic ? 'مخزون منخفض' : 'Low stock items';
   String get alertNegativeStock =>
       isArabic ? 'مخزون سالب' : 'Negative stock items';
-  String get alertUnpaidSupplierBills => isArabic
-      ? 'فواتير موردين غير مسددة'
-      : 'Unpaid supplier bills';
+  String get alertUnpaidSupplierBills =>
+      isArabic ? 'فواتير موردين غير مسددة' : 'Unpaid supplier bills';
   String get alertPendingJournals => isArabic
       ? 'قيود في انتظار الاعتماد أو الترحيل'
       : 'Pending journal entries';
-  String get alertUnbalancedJournals => isArabic
-      ? 'قيود مرحّلة غير متوازنة'
-      : 'Unbalanced posted journals';
+  String get alertUnbalancedJournals =>
+      isArabic ? 'قيود مرحّلة غير متوازنة' : 'Unbalanced posted journals';
   String get alertExpiringProducts =>
       isArabic ? 'منتجات قاربت على الانتهاء' : 'Expiring products';
-  String get alertUnreconciledBank => isArabic
-      ? 'تسويات بنكية غير مكتملة'
-      : 'Unreconciled bank transactions';
+  String get alertUnreconciledBank =>
+      isArabic ? 'تسويات بنكية غير مكتملة' : 'Unreconciled bank transactions';
   String get alertPeriodClosing => isArabic
       ? 'تذكير بإغلاق الفترة المالية'
       : 'Financial period closing reminder';
@@ -419,8 +417,9 @@ class AppStrings {
   String get alertPeriodEndingSoon => isArabic
       ? 'فترات مالية مفتوحة تقترب من نهايتها أو تجاوزتها'
       : 'Open periods nearing or past their end date';
-  String get alertTapHint =>
-      isArabic ? 'اضغط للانتقال إلى القسم المختص' : 'Tap to open the relevant module';
+  String get alertTapHint => isArabic
+      ? 'اضغط للانتقال إلى القسم المختص'
+      : 'Tap to open the relevant module';
 
   // Quick actions & workflows
   String get newSalesInvoice =>
@@ -441,8 +440,7 @@ class AppStrings {
   String get expenseAmount => isArabic ? 'مبلغ المصروف' : 'Expense Amount';
   String get expenseDescription =>
       isArabic ? 'وصف المصروف' : 'Expense Description';
-  String get selectContact =>
-      isArabic ? 'اختر جهة الاتصال' : 'Select Contact';
+  String get selectContact => isArabic ? 'اختر جهة الاتصال' : 'Select Contact';
   String get optionalInvoice =>
       isArabic ? 'فاتورة (اختياري)' : 'Invoice (optional)';
   String get withoutInvoice =>
@@ -463,8 +461,7 @@ class AppStrings {
   String get employeeCode => isArabic ? 'الرقم الوظيفي' : 'Employee Code';
   String get basicSalary => isArabic ? 'الراتب الأساسي' : 'Basic Salary';
   String get hireDate => isArabic ? 'تاريخ التعيين' : 'Hire Date';
-  String get addCostCenter =>
-      isArabic ? 'إضافة مركز تكلفة' : 'Add Cost Center';
+  String get addCostCenter => isArabic ? 'إضافة مركز تكلفة' : 'Add Cost Center';
   String get costCenterName =>
       isArabic ? 'اسم مركز التكلفة' : 'Cost Center Name';
   String get branchName => isArabic ? 'اسم الفرع' : 'Branch Name';
@@ -493,18 +490,20 @@ class AppStrings {
       isArabic ? 'ملخص المستودعات' : 'Warehouse Summary';
   String get stockByWarehouse =>
       isArabic ? 'المخزون حسب المستودع' : 'Stock by Warehouse';
-  String get expenseAccounts => isArabic ? 'حسابات المصروفات' : 'Expense Accounts';
-  String get revenueAccounts => isArabic ? 'حسابات الإيرادات' : 'Revenue Accounts';
+  String get expenseAccounts =>
+      isArabic ? 'حسابات المصروفات' : 'Expense Accounts';
+  String get revenueAccounts =>
+      isArabic ? 'حسابات الإيرادات' : 'Revenue Accounts';
   String get recentExpenses => isArabic ? 'أحدث المصروفات' : 'Recent Expenses';
   String get accountingHubHint => isArabic
       ? 'انتقل سريعًا إلى الأدوات المحاسبية ومتابعة القيود والتقارير.'
       : 'Jump to accounting tools, entries and financial reports.';
-  String get openLedger => isArabic ? 'فتح دفتر الأستاذ' : 'Open General Ledger';
+  String get openLedger =>
+      isArabic ? 'فتح دفتر الأستاذ' : 'Open General Ledger';
   String get openJournal => isArabic ? 'فتح القيود' : 'Open Journal Entries';
   String get openAccounts =>
       isArabic ? 'فتح دليل الحسابات' : 'Open Chart of Accounts';
-  String get openReports =>
-      isArabic ? 'فتح التقارير' : 'Open Reports';
+  String get openReports => isArabic ? 'فتح التقارير' : 'Open Reports';
   String get openBudgets => isArabic ? 'فتح الموازنات' : 'Open Budgets';
   String get openCostCenters =>
       isArabic ? 'فتح مراكز التكلفة' : 'Open Cost Centers';
@@ -551,8 +550,9 @@ class AppStrings {
       isArabic ? 'لا توجد حركات مخزون' : 'No stock movements yet';
   String get currentMonthLabel => isArabic ? 'الشهر الحالي' : 'Current Month';
   String get otherLabel => isArabic ? 'أخرى' : 'Other';
-  String get expenseSaved =>
-      isArabic ? 'تم تسجيل المصروف وترحيل القيد' : 'Expense recorded and posted';
+  String get expenseSaved => isArabic
+      ? 'تم تسجيل المصروف وترحيل القيد'
+      : 'Expense recorded and posted';
   String get paymentSaved =>
       isArabic ? 'تم تسجيل الدفعة وترحيل القيد' : 'Payment recorded and posted';
   String get viewAll => isArabic ? 'عرض الكل' : 'View All';
@@ -635,16 +635,18 @@ class AppStrings {
       isArabic ? 'إجمالي حقوق الملكية' : 'Total Equity';
   String get periodNotClosed =>
       isArabic ? 'الفترة المالية مفتوحة' : 'Period is open';
-  String get noExpenseAccount =>
-      isArabic ? 'لا يوجد حساب مصروفات قابل للترحيل' : 'No postable expense account';
-  String get noRevenueAccount =>
-      isArabic ? 'لا يوجد حساب إيرادات قابل للترحيل' : 'No postable revenue account';
-  String get noCashAccount =>
-      isArabic ? 'أضف حساب نقدية أو بنك أولًا' : 'Add a cash or bank account first';
+  String get noExpenseAccount => isArabic
+      ? 'لا يوجد حساب مصروفات قابل للترحيل'
+      : 'No postable expense account';
+  String get noRevenueAccount => isArabic
+      ? 'لا يوجد حساب إيرادات قابل للترحيل'
+      : 'No postable revenue account';
+  String get noCashAccount => isArabic
+      ? 'أضف حساب نقدية أو بنك أولًا'
+      : 'Add a cash or bank account first';
   String get salePrice => isArabic ? 'سعر البيع' : 'Sale Price';
   String get purchasePrice => isArabic ? 'سعر الشراء' : 'Purchase Price';
-  String get reorderLevel =>
-      isArabic ? 'حد إعادة الطلب' : 'Reorder Level';
+  String get reorderLevel => isArabic ? 'حد إعادة الطلب' : 'Reorder Level';
   String get expiryDate => isArabic ? 'تاريخ الانتهاء' : 'Expiry Date';
   String get loadDemoDataNo =>
       isArabic ? 'لا توجد بيانات' : 'No data available';
@@ -744,29 +746,24 @@ class AppStrings {
   String get newQuotation => isArabic ? 'عرض سعر جديد' : 'New Quotation';
   String get quotations => isArabic ? 'عروض الأسعار' : 'Quotations';
   String get posScreen => isArabic ? 'شاشة نقطة البيع' : 'POS Screen';
-  String get customerPayment =>
-      isArabic ? 'دفعة عميل' : 'Customer Payment';
-  String get supplierPayment =>
-      isArabic ? 'دفعة مورد' : 'Supplier Payment';
+  String get customerPayment => isArabic ? 'دفعة عميل' : 'Customer Payment';
+  String get supplierPayment => isArabic ? 'دفعة مورد' : 'Supplier Payment';
   String get newExpense => isArabic ? 'مصروف جديد' : 'New Expense';
   String get recentCustomerPayments =>
       isArabic ? 'أحدث مدفوعات العملاء' : 'Recent Customer Payments';
-  String get financialPerformanceSummary => isArabic
-      ? 'ملخص الأداء المالي'
-      : 'Financial Performance Summary';
+  String get financialPerformanceSummary =>
+      isArabic ? 'ملخص الأداء المالي' : 'Financial Performance Summary';
   String get financialPerformanceHint => isArabic
       ? 'قراءة سريعة لأداء الفترة من القيود المرحّلة'
       : 'A quick read of period performance from posted entries';
   String get profitablePeriod =>
       isArabic ? 'الفترة مربحة' : 'Profitable period';
-  String get lossPeriod =>
-      isArabic ? 'الفترة تسجل خسارة' : 'Period in loss';
+  String get lossPeriod => isArabic ? 'الفترة تسجل خسارة' : 'Period in loss';
   String get breakEvenPeriod =>
       isArabic ? 'الفترة متعادلة' : 'Break-even period';
   String get netProfitMargin =>
       isArabic ? 'هامش صافي الربح' : 'Net Profit Margin';
-  String get collectionRatio =>
-      isArabic ? 'نسبة التحصيل' : 'Collection Ratio';
+  String get collectionRatio => isArabic ? 'نسبة التحصيل' : 'Collection Ratio';
   String get topExpenseCategory =>
       isArabic ? 'أكبر بند مصروف' : 'Top Expense Category';
   String get performanceSalesTrend =>
@@ -782,14 +779,12 @@ class AppStrings {
       : 'Supplier balances outstanding at period end';
   String get performanceTopExpenseEmpty =>
       isArabic ? 'لا توجد مصروفات' : 'No expenses';
-  String get frequentlyUsedReports => isArabic
-      ? 'التقارير الأكثر استخدامًا'
-      : 'Frequently Used Reports';
+  String get frequentlyUsedReports =>
+      isArabic ? 'التقارير الأكثر استخدامًا' : 'Frequently Used Reports';
   String get reportShortcutsHint => isArabic
       ? 'انتقل مباشرة إلى أهم التقارير المالية'
       : 'Jump straight to key financial reports';
-  String get viewAllReports =>
-      isArabic ? 'كل التقارير' : 'All Reports';
+  String get viewAllReports => isArabic ? 'كل التقارير' : 'All Reports';
 
   // Templates module
   String get templates => isArabic ? 'القوالب' : 'Templates';
@@ -805,10 +800,8 @@ class AppStrings {
   String get showLogo => isArabic ? 'إظهار الشعار' : 'Show Logo';
   String get showTaxNumber =>
       isArabic ? 'إظهار الرقم الضريبي' : 'Show Tax Number';
-  String get footerNote =>
-      isArabic ? 'ملاحظة التذييل' : 'Footer Note';
-  String get defaultTerms =>
-      isArabic ? 'الشروط الافتراضية' : 'Default Terms';
+  String get footerNote => isArabic ? 'ملاحظة التذييل' : 'Footer Note';
+  String get defaultTerms => isArabic ? 'الشروط الافتراضية' : 'Default Terms';
   String get editTemplate => isArabic ? 'تعديل القالب' : 'Edit Template';
   String get resetTemplate =>
       isArabic ? 'استعادة الافتراضي' : 'Reset to Default';
