@@ -41,7 +41,7 @@ void main() {
   test(
     'document template settings sanitize and persist per organization',
     () async {
-      expect(const DocumentTemplateSettings().toJson()['style'], 'classic');
+      expect(DocumentTemplateSettings.defaults.style, 'classic');
       final DocumentTemplateSettings parsed = DocumentTemplateSettings.fromJson(
         <String, Object?>{
           'style': 'unknown',
