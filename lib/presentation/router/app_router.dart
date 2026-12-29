@@ -79,10 +79,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   );
 });
 
-GoRouter createAppRouter(
-  Ref ref, {
-  GlobalKey<NavigatorState>? navigatorKey,
-}) {
+GoRouter createAppRouter(Ref ref, {GlobalKey<NavigatorState>? navigatorKey}) {
   return GoRouter(
     navigatorKey: navigatorKey,
     initialLocation: AppRoutes.dashboard,
