@@ -1,4 +1,4 @@
-# Database Schema (SQLite, version 1)
+# Database Schema (SQLite, version 2)
 
 All financial amounts are stored as **TEXT** decimal strings (never REAL/FLOAT). Dates and timestamps are ISO-8601 UTC strings. Every row has `id TEXT PRIMARY KEY` (UUID v4) unless noted. `organization_id TEXT NOT NULL` is present on every tenant-scoped table; every query filters by `organization_id`.
 
@@ -34,9 +34,10 @@ Indexes: `journal_entries(organization_id, date, status)`, `journal_entries(orga
 | --- | --- | --- |
 | `contacts` | `organization_id`, `kind` (`customer`/`supplier`), `name`, `code`, `email`, `phone`, `address`, `tax_number`, `currency_code`, `opening_balance` TEXT, `credit_limit` TEXT, `payment_terms_days`, `notes`, `is_active` | Unified customer/supplier master |
 | `product_categories` | `organization_id`, `name`, `parent_id` | |
-| `products` | `organization_id`, `sku`, `barcode`, `name`, `category_id`, `unit`, `type` (`goods`/`service`), `sale_price` TEXT, `purchase_price` TEXT, `tax_rate_id`, `is_active`, `track_inventory` | Unique `(organization_id, sku)` |
+| `products` | `organization_id`, `sku`, `barcode`, `name`, `category_id`, `unit`, `type` (`goods`/`service`), `sale_price` TEXT, `purchase_price` TEXT, `tax_rate_id`, `is_active`, `track_inventory`, `reorder_level` TEXT (default `5`) | Unique `(organization_id, sku)` |
 | `warehouses` | `organization_id`, `branch_id`, `name`, `code`, `is_active` | |
 | `stock_balances` | `organization_id`, `warehouse_id`, `product_id`, `quantity` TEXT, `average_cost` TEXT | Unique `(organization_id, warehouse_id, product_id)` |
+| `stock_lots` | `organization_id`, `warehouse_id`, `product_id`, `received_date`, `quantity_remaining` TEXT, `unit_cost` TEXT, `reference_id`, `expiry_date` | FIFO cost layers |
 | `stock_movements` | `organization_id`, `warehouse_id`, `product_id`, `movement_type` (`opening`/`purchase`/`sale`/`transfer_in`/`transfer_out`/`adjustment`/`return`), `quantity` TEXT, `unit_cost` TEXT, `total_cost` TEXT, `reference_type`, `reference_id`, `date`, `created_at` | Append-only; source of inventory valuation |
 | `tax_rates` | `organization_id`, `name`, `rate` TEXT, `is_inclusive`, `is_active`, `jurisdiction` | Configurable, no unverified legal compliance claims |
 | `documents` | `organization_id`, `kind` (`sales_invoice`/`quotation`/`sales_order`/`credit_note`/`purchase_bill`/`purchase_order`/`debit_note`), `number`, `contact_id`, `date`, `due_date`, `status` (`draft`/`confirmed`/`paid`/`cancelled`), `currency_code`, `exchange_rate` TEXT, `subtotal` TEXT, `discount_amount` TEXT, `tax_amount` TEXT, `total` TEXT, `amount_paid` TEXT, `warehouse_id`, `branch_id`, `journal_entry_id`, `notes`, `idempotency_key`, `created_by`, `created_at` | Unique `(organization_id, kind, number)` and `(organization_id, idempotency_key)` |
@@ -62,6 +63,16 @@ Indexes: `journal_entries(organization_id, date, status)`, `journal_entries(orga
 | `outbox_events` | `event_id`, `idempotency_key`, `entity_type`, `entity_id`, `operation`, `payload_json`, `status`, `attempts`, `last_error`, `server_version`, `created_at`, `updated_at` | Unique `idempotency_key`; `status` in `pending/syncing/synced/conflict/failed` |
 | `sync_conflicts` | `event_id`, `local_payload_json`, `remote_payload_json`, `reason`, `resolved_at`, `resolution` | Never auto-resolved |
 | `app_settings` | `key` PRIMARY KEY, `value` | Active org, locale, theme, backend URL, last sync cursor |
+
+
+## Migrations
+
+Schema migrations are additive and run inside SQLite's upgrade transaction; posted history is never removed or rewritten.
+
+| Version | Changes |
+| --- | --- |
+| 1 | Initial schema, indexes, currencies seed and outbox/conflict tables |
+| 2 | `products.reorder_level TEXT NOT NULL DEFAULT '5'`; `stock_lots.expiry_date TEXT` |
 
 ## Server-side PostgreSQL / RLS
 

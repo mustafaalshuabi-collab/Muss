@@ -1,7 +1,14 @@
 /// Versioned SQLite schema. All monetary columns are TEXT decimal strings.
 /// Every tenant-scoped table carries organization_id and a covering index.
 abstract final class DatabaseSchema {
-  static const int version = 1;
+  static const int version = 2;
+
+  /// Incremental migration from v1 to v2. Only additive changes are allowed so
+  /// posted historical accounting rows are preserved byte-for-byte.
+  static const List<String> migrationsV2 = <String>[
+    "ALTER TABLE products ADD COLUMN reorder_level TEXT NOT NULL DEFAULT '5'",
+    'ALTER TABLE stock_lots ADD COLUMN expiry_date TEXT',
+  ];
 
   static const List<String> statements = <String>[
     'PRAGMA foreign_keys = ON;',
@@ -227,6 +234,7 @@ abstract final class DatabaseSchema {
       tax_rate_id TEXT REFERENCES tax_rates(id),
       currency TEXT NOT NULL DEFAULT 'SAR',
       track_inventory INTEGER NOT NULL DEFAULT 1,
+      reorder_level TEXT NOT NULL DEFAULT '5',
       is_active INTEGER NOT NULL DEFAULT 1,
       UNIQUE (organization_id, sku)
     )
@@ -262,7 +270,8 @@ abstract final class DatabaseSchema {
       received_date TEXT NOT NULL,
       quantity_remaining TEXT NOT NULL,
       unit_cost TEXT NOT NULL,
-      reference_id TEXT
+      reference_id TEXT,
+      expiry_date TEXT
     )
     ''',
     '''

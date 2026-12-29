@@ -1,0 +1,46 @@
+{
+  "versionName": "0.3.0",
+  "versionCode": 41,
+  "releaseDate": "2026-12-29",
+  "minimumSupportedVersionCode": 29,
+  "mandatory": false,
+  "playStoreUrl": "",
+  "releaseNotes": {
+    "en": {
+      "summary": "MUSS 0.3.0 introduces automatic update checks and stronger release management while preserving all existing local data and settings.",
+      "newFeatures": [
+        "Automatic update checks on app launch and resume, with a clear bilingual Arabic and English update dialog.",
+        "Google Play flexible and immediate in-app updates for copies installed from Google Play.",
+        "Secure direct APK updates with resumable HTTPS downloads, SHA-256 verification and the Android system installer.",
+        "App Updates section in Settings showing the installed version and a manual Check for Updates action."
+      ],
+      "improvements": [
+        "Release automation now validates version codes, runs tests, generates bilingual release notes and publishes a signed update manifest with checksums.",
+        "SQLite schema upgrades are applied incrementally without removing organizations, journals, documents, stock records or balances.",
+        "Clear localized messages and recovery behavior for offline checks, interrupted downloads and installer permission steps."
+      ],
+      "bugFixes": [
+        "Version metadata and build numbering now stay aligned so every release installs in place over the previous signed release.",
+        "Interrupted APK downloads resume safely instead of restarting or leaving an unverified file behind."
+      ]
+    },
+    "ar": {
+      "summary": "يقدّم مُسّ 0.3.0 التحقق التلقائي من التحديثات وإدارة إصدارات أكثر موثوقية مع الحفاظ الكامل على بياناتك وإعداداتك المحلية الحالية.",
+      "newFeatures": [
+        "التحقق التلقائي من التحديثات عند فتح التطبيق أو العودة إليه، مع نافذة تحديث واضحة بالعربية والإنجليزية.",
+        "تحديثات Google Play المرنة والفورية داخل التطبيق للنسخ المثبتة من متجر Google Play.",
+        "تحديث آمن عبر ملف APK مباشر مع تنزيل HTTPS قابل للاستكمال والتحقق من بصمة SHA-256 واستخدام مثبّت أندرويد الرسمي.",
+        "قسم تحديثات التطبيق في الإعدادات يعرض الإصدار المثبت ويتيح التحقق اليدوي من التحديثات."
+      ],
+      "improvements": [
+        "أتمتة الإصدارات تتحقق الآن من أرقام الإصدار وتشغّل الاختبارات وتولّد ملاحظات الإصدار باللغتين وتنشر بيان تحديث موقّعًا مع بصمات التحقق.",
+        "ترقيات قاعدة بيانات SQLite تُطبّق تدريجيًا دون حذف المنشآت أو القيود أو المستندات أو سجلات المخزون أو الأرصدة.",
+        "رسائل واضحة ومترجمة وسلوك استرداد أفضل عند انقطاع الاتصال أو مقاطعة التنزيل أو الحاجة إلى إذن التثبيت."
+      ],
+      "bugFixes": [
+        "أصبحت بيانات الإصدار وأرقام البناء متوافقة دائمًا بحيث يُثبّت كل إصدار فوق الإصدار الموقّع السابق دون حذف التطبيق.",
+        "تنزيلات APK المنقطعة تُستكمل بأمان بدل إعادة البدء أو ترك ملف غير موثّق."
+      ]
+    }
+  }
+}

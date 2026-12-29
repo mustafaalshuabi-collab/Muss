@@ -6,7 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:muss/core/l10n/app_localizations.dart';
 import 'package:muss/core/theme/app_theme.dart';
 import 'package:muss/presentation/features/auth/login_screen.dart';
+import 'package:muss/presentation/features/update/update_lifecycle_host.dart';
 import 'package:muss/presentation/providers/app_providers.dart';
+import 'package:muss/presentation/providers/update_providers.dart';
 import 'package:muss/presentation/router/app_router.dart';
 import 'package:muss/presentation/widgets/ui_kit.dart';
 
@@ -37,17 +39,25 @@ class MussApp extends ConsumerWidget {
         ? TextDirection.rtl
         : TextDirection.ltr;
     final AsyncValue<bool> gate = ref.watch(authGateProvider);
+    final GlobalKey<NavigatorState> navigatorKey = ref.watch(
+      updateNavigatorKeyProvider,
+    );
+
+    Widget buildContent(BuildContext context, Widget? child) {
+      return UpdateLifecycleHost(child: _scaleText(context, child));
+    }
 
     Widget app({required Widget home}) => MaterialApp(
       title: 'MUSS',
       debugShowCheckedModeBanner: false,
+      navigatorKey: navigatorKey,
       locale: locale,
       supportedLocales: AppLocalizations.supported,
       localizationsDelegates: _delegates,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
-      builder: _scaleText,
+      builder: buildContent,
       home: home,
     );
 
@@ -71,6 +81,7 @@ class MussApp extends ConsumerWidget {
           return MaterialApp.router(
             title: 'MUSS',
             debugShowCheckedModeBanner: false,
+            navigatorKey: navigatorKey,
             routerConfig: router,
             locale: locale,
             supportedLocales: AppLocalizations.supported,
@@ -78,7 +89,7 @@ class MussApp extends ConsumerWidget {
             theme: AppTheme.light(),
             darkTheme: AppTheme.dark(),
             themeMode: themeMode,
-            builder: _scaleText,
+            builder: buildContent,
           );
         },
       ),

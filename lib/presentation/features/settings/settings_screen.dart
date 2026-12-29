@@ -18,7 +18,10 @@ import 'package:muss/data/storage/sqlite_storage.dart';
 import 'package:muss/data/sync/outbox_service.dart';
 import 'package:muss/domain/entities/organization.dart';
 import 'package:muss/domain/services/setup_service.dart';
+import 'package:muss/domain/update/update_models.dart';
+import 'package:muss/presentation/features/update/update_error_text.dart';
 import 'package:muss/presentation/providers/app_providers.dart';
+import 'package:muss/presentation/providers/update_providers.dart';
 import 'package:muss/presentation/widgets/ui_kit.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -132,6 +135,107 @@ final _settingsProvider = FutureProvider<SettingsOverview>((ref) async {
   );
 });
 
+class _UpdateSettingsCard extends ConsumerWidget {
+  const _UpdateSettingsCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppStrings s = AppLocalizations.of(context);
+    final AsyncValue<InstalledVersion> installed = ref.watch(
+      installedVersionProvider,
+    );
+    final UpdateState update = ref.watch(updateControllerProvider);
+    final bool checking = update.phase == UpdatePhase.checking;
+    final String versionText = installed.when(
+      data: (InstalledVersion value) =>
+          '${value.versionName} (${value.versionCode})',
+      loading: () => '…',
+      error: (Object _, StackTrace _) => s.notConfigured,
+    );
+    String? status;
+    if (checking) {
+      status = s.checkingForUpdates;
+    } else if (update.phase == UpdatePhase.upToDate) {
+      status = s.upToDate;
+    } else if (update.phase == UpdatePhase.checkFailed &&
+        update.error != null) {
+      status = updateFailureMessage(s, update.error!);
+    } else if (update.phase == UpdatePhase.available) {
+      status = s.updateAvailableTitle;
+    }
+    return SectionCard(
+      title: s.appUpdates,
+      subtitle: '${s.installedVersion}: $versionText',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (status != null) ...<Widget>[
+            Text(
+              status,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FilledButton.icon(
+              onPressed: checking
+                  ? null
+                  : () async {
+                      await _checkForUpdates(context, ref);
+                    },
+              icon: checking
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.system_update_alt_rounded),
+              label: Text(
+                checking ? s.checkingForUpdates : s.checkForUpdates,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static Future<void> _checkForUpdates(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final AppStrings s = AppLocalizations.of(context);
+    final UpdateCheckResult result = await ref
+        .read(updateControllerProvider.notifier)
+        .checkForUpdate(manual: true);
+    if (!context.mounted) return;
+    String? message;
+    switch (result) {
+      case UpdateCheckResult.noUpdate:
+        message = s.upToDate;
+      case UpdateCheckResult.error:
+        final UpdateFailureType type =
+            ref.read(updateControllerProvider).error ??
+            UpdateFailureType.unknown;
+        message = updateFailureMessage(s, type);
+      case UpdateCheckResult.busy:
+        message = s.checkingForUpdates;
+      case UpdateCheckResult.skipped:
+      case UpdateCheckResult.updateAvailable:
+      case UpdateCheckResult.suppressed:
+        message = null;
+    }
+    if (message != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+}
+
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -192,6 +296,8 @@ class SettingsScreen extends ConsumerWidget {
                   ref.read(themeModeProvider.notifier).setThemeMode(v.first),
             ),
           ),
+          const SizedBox(height: 14),
+          const _UpdateSettingsCard(),
           const SizedBox(height: 14),
           SectionCard(
             title: s.organizations,

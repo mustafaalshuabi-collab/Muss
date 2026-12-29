@@ -28,9 +28,15 @@ class SqliteStorage implements Storage {
         await _seedCurrencies(db);
       },
       onUpgrade: (Database db, int oldVersion, int newVersion) async {
-        // Future migrations are appended here; each version step must preserve
-        // posted historical records.
+        // Every migration step is additive and transactional: posted journals,
+        // documents, stock movements and balances are never deleted or
+        // rewritten while upgrading an installed app.
         assert(newVersion >= oldVersion);
+        if (oldVersion < 2) {
+          for (final String statement in DatabaseSchema.migrationsV2) {
+            await db.execute(statement);
+          }
+        }
       },
     );
     return SqliteStorage(database);

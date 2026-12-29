@@ -8,10 +8,14 @@ import 'package:muss/core/l10n/app_localizations.dart';
 import 'package:muss/core/security/password_hasher.dart';
 import 'package:muss/data/storage/in_memory_storage.dart';
 import 'package:muss/domain/entities/organization.dart';
+import 'package:muss/domain/update/update_models.dart';
 import 'package:muss/domain/services/setup_service.dart';
 import 'package:muss/presentation/app.dart';
 import 'package:muss/presentation/providers/app_providers.dart';
+import 'package:muss/presentation/providers/update_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../helpers/update_fixtures.dart';
 
 Future<InMemoryStorage> seededStorage() async {
   final InMemoryStorage storage = freshStorage();
@@ -34,6 +38,20 @@ Widget buildApp(InMemoryStorage storage) {
     overrides: [
       storageProvider.overrideWith((Ref ref) async => storage),
       backendConfigProvider.overrideWith((Ref ref) async => null),
+      updateStoreProvider.overrideWith((Ref ref) async => FakeUpdateStore()),
+      installedVersionSourceProvider.overrideWithValue(
+        FakeInstalledVersionSource(
+          const InstalledVersion(versionName: '0.3.0', versionCode: 41),
+        ),
+      ),
+      updateMetadataSourceProvider.overrideWithValue(
+        FakeMetadataSource(testManifest()),
+      ),
+      updatePlatformProvider.overrideWithValue(FakeUpdatePlatform()),
+      apkDownloaderProvider.overrideWithValue(FakeApkDownloader()),
+      nowProvider.overrideWith(
+        (Ref ref) => () => DateTime.utc(2026, 12, 29, 10),
+      ),
     ],
     // Avoid disposing the container while async provider futures settle.
   );

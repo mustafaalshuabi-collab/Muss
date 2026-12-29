@@ -68,6 +68,12 @@ android {
     }
 }
 
+dependencies {
+    // FileProvider is used by MainActivity to hand a verified APK to the
+    // Android system installer without exposing broad file access.
+    implementation "androidx.core:core:1.15.0"
+}
+
 flutter {
     source = "../.."
 }

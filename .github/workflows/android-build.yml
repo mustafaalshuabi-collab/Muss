@@ -50,6 +50,10 @@ jobs:
           grep -q 'applicationId = "com.muss.app"' android/app/build.gradle
           grep -q 'namespace = "com.muss.app"' android/app/build.gradle
           grep -q '^package com.muss.app$' android/app/src/main/kotlin/com/muss/app/MainActivity.kt
+          grep -q 'com.muss.app/update' android/app/src/main/kotlin/com/muss/app/MainActivity.kt
+          grep -q 'REQUEST_INSTALL_PACKAGES' android/app/src/main/AndroidManifest.xml
+          grep -q 'updates.fileprovider' android/app/src/main/AndroidManifest.xml
+          test -f android/app/src/main/res/xml/update_file_paths.xml
 
       - name: Verify brand assets
         run: |
@@ -65,6 +69,34 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Inspect application version
+        id: version
+        run: python3 scripts/release/update_metadata.py inspect --pubspec pubspec.yaml --github-output "$GITHUB_OUTPUT"
+
+      - name: Fetch previously published update manifest
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          curl -fsSL --max-time 30 \
+            "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/updates/latest.json" \
+            -o /tmp/previous-update.json || rm -f /tmp/previous-update.json
+
+      - name: Validate tag, release notes and monotonic version code
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.version_name }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+        run: |
+          ARGS=(--pubspec pubspec.yaml --notes "release/notes/${VERSION_NAME}.json")
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            ARGS+=(--tag "${GITHUB_REF_NAME}")
+            if [ -f /tmp/previous-update.json ]; then
+              ARGS+=(--previous /tmp/previous-update.json)
+            fi
+          fi
+          python3 scripts/release/update_metadata.py validate-release "${ARGS[@]}"
+
+      - name: Run unit and widget tests
+        run: flutter test --reporter compact --no-pub
 
       - name: Configure release signing keystore
         env:
@@ -93,12 +125,18 @@ jobs:
           echo "Release signing configured from repository secrets."
 
       - name: Build release APK
-        # github.run_number increases monotonically, so every artifact ships a
-        # higher versionCode and installs as an in-place update.
-        run: flutter build apk --release --no-tree-shake-icons --build-number=${{ github.run_number }}
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.version_name }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+        # versionName and the monotonically increasing versionCode come from
+        # the validated pubspec version entry (release/notes must match).
+        run: flutter build apk --release --no-tree-shake-icons --build-name="${VERSION_NAME}" --build-number="${VERSION_CODE}"
 
       - name: Build release App Bundle
-        run: flutter build appbundle --release --no-tree-shake-icons --build-number=${{ github.run_number }}
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.version_name }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+        run: flutter build appbundle --release --no-tree-shake-icons --build-name="${VERSION_NAME}" --build-number="${VERSION_CODE}"
 
       - name: Verify release signing certificate
         if: github.event_name != 'pull_request'
@@ -116,17 +154,42 @@ jobs:
           echo "Release signing certificate fingerprint matches the persistent MUSS upload key."
 
       - name: Verify package identity, version and icon
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.version_name }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
         run: |
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)
           "$AAPT" dump badging build/app/outputs/flutter-apk/app-release.apk \
             > /tmp/badging.txt
           grep -E "^(package|application:|application-icon)" /tmp/badging.txt
+          grep -q "^package: name='com.muss.app' versionCode='${VERSION_CODE}' versionName='${VERSION_NAME}'" /tmp/badging.txt
           # Release builds obfuscate resource paths, so verify an icon entry is
           # attached to the application rather than a literal file name.
           grep -q "application: label='MUSS' icon='res/" /tmp/badging.txt
           grep -q "^application-icon-" /tmp/badging.txt
           unzip -l build/app/outputs/flutter-apk/app-release.apk \
             | grep -q "assets/flutter_assets/assets/images/muss_logo.png"
+
+      - name: Generate update manifest and bilingual release notes
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.version_name }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+        run: |
+          mkdir -p build/release
+          python3 scripts/release/update_metadata.py generate \
+            --pubspec pubspec.yaml \
+            --notes "release/notes/${VERSION_NAME}.json" \
+            --apk build/app/outputs/flutter-apk/app-release.apk \
+            --repo "${GITHUB_REPOSITORY}" \
+            --release-tag "v${VERSION_NAME}" \
+            --manifest-out build/release/update-manifest.json \
+            --notes-out build/release/release-notes.md
+          (cd build/app/outputs/flutter-apk && sha256sum app-release.apk) > build/release/app-release.apk.sha256
+          test -s build/release/update-manifest.json
+          test -s build/release/release-notes.md
+          test -s build/release/app-release.apk.sha256
+          grep -q "\"versionCode\": ${VERSION_CODE}" build/release/update-manifest.json
+          grep -q "com.muss.app" build/release/update-manifest.json
 
       - name: Collect build reports
         if: always()
@@ -135,6 +198,8 @@ jobs:
           cp build/app/outputs/flutter-apk/app-release.apk reports/ || true
           cp build/app/outputs/bundle/release/app-release.aab reports/ || true
           cp /tmp/apksigner.txt reports/apk-signing-cert.txt 2>/dev/null || true
+          cp build/release/update-manifest.json reports/ 2>/dev/null || true
+          cp build/release/release-notes.md reports/ 2>/dev/null || true
 
       - name: Upload Android artifacts
         uses: actions/upload-artifact@v4
@@ -143,6 +208,9 @@ jobs:
           path: |
             build/app/outputs/flutter-apk/app-release.apk
             build/app/outputs/bundle/release/app-release.aab
+            build/release/update-manifest.json
+            build/release/release-notes.md
+            build/release/app-release.apk.sha256
           if-no-files-found: error
           retention-days: 30
 
@@ -152,15 +220,66 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${GITHUB_REF_NAME}"
-          gh release view "$TAG" >/dev/null 2>&1 || \
+          NOTES="build/release/release-notes.md"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "MUSS $TAG" --notes-file "$NOTES"
+          else
             gh release create "$TAG" \
               --title "MUSS $TAG" \
-              --notes-file docs/RELEASE_NOTES.md \
+              --notes-file "$NOTES" \
               --target "$GITHUB_SHA"
+          fi
           gh release upload "$TAG" \
             build/app/outputs/flutter-apk/app-release.apk \
             build/app/outputs/bundle/release/app-release.aab \
+            build/release/update-manifest.json \
+            build/release/app-release.apk.sha256 \
             --clobber
+
+      - name: Publish secure update manifest (updates branch)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_NAME: ${{ steps.version.outputs.version_name }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+        run: |
+          set -euo pipefail
+          REPO_URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          TMP="$RUNNER_TEMP/update-manifest-branch"
+          rm -rf "$TMP"
+          if git ls-remote --exit-code --heads "$REPO_URL" updates >/dev/null 2>&1; then
+            git clone --depth 1 --branch updates "$REPO_URL" "$TMP"
+          else
+            mkdir -p "$TMP"
+            git -C "$TMP" init -b updates
+            git -C "$TMP" remote add origin "$REPO_URL"
+          fi
+          git -C "$TMP" config user.name 'github-actions[bot]'
+          git -C "$TMP" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            if [ -f "$TMP/latest.json" ]; then
+              python3 scripts/release/update_metadata.py check-previous \
+                --manifest "$TMP/latest.json" \
+                --version-name "$VERSION_NAME" \
+                --version-code "$VERSION_CODE"
+            fi
+            cp build/release/update-manifest.json "$TMP/latest.json"
+            git -C "$TMP" add latest.json
+            if git -C "$TMP" rev-parse --verify HEAD >/dev/null 2>&1 && git -C "$TMP" diff --cached --quiet; then
+              echo "Published update manifest is already current."
+              exit 0
+            fi
+            git -C "$TMP" commit -m "chore(update): publish MUSS v${VERSION_NAME} (${VERSION_CODE})"
+            if git -C "$TMP" push origin HEAD:updates; then
+              echo "Published update manifest for MUSS ${VERSION_NAME}."
+              exit 0
+            fi
+            sleep 3
+            git -C "$TMP" fetch origin updates
+            git -C "$TMP" reset --hard FETCH_HEAD
+          done
+          echo "::error::Could not publish update manifest after retries"
+          exit 1
 
       - name: Upload build logs
         if: always()

@@ -278,4 +278,85 @@ class AppStrings {
       : 'Invalid email or password';
   String get adminName => isArabic ? 'اسم المسؤول' : 'Administrator Name';
   String get baseCurrency => isArabic ? 'العملة الأساسية' : 'Base Currency';
+  String get appUpdates => isArabic ? 'تحديثات التطبيق' : 'App Updates';
+  String get currentVersion =>
+      isArabic ? 'الإصدار الحالي' : 'Current version';
+  String get latestVersion => isArabic ? 'أحدث إصدار' : 'Latest version';
+  String get installedVersion =>
+      isArabic ? 'الإصدار المثبت' : 'Installed version';
+  String get checkForUpdates =>
+      isArabic ? 'التحقق من التحديثات' : 'Check for Updates';
+  String get checkingForUpdates =>
+      isArabic ? 'جارٍ التحقق من التحديثات…' : 'Checking for updates…';
+  String get upToDate =>
+      isArabic ? 'التطبيق محدّث بالكامل' : 'MUSS is up to date';
+  String get updateAvailableTitle => isArabic
+      ? 'يتوفر تحديث جديد لتطبيق مُسّ!'
+      : 'A New MUSS Update Is Available!';
+  String get updateReadyTitle =>
+      isArabic ? 'التحديث جاهز للتثبيت' : 'Update Ready to Install';
+  String get whatsNew => isArabic ? 'ما الجديد' : "What's New";
+  String get newFeatures => isArabic ? 'مزايا جديدة' : 'New Features';
+  String get improvements => isArabic ? 'تحسينات' : 'Improvements';
+  String get bugFixes => isArabic ? 'إصلاحات' : 'Bug Fixes';
+  String get updateNow => isArabic ? 'تحديث الآن' : 'Update';
+  String get remindMeLater =>
+      isArabic ? 'ذكّرني لاحقًا' : 'Remind Me Later';
+  String get restartAndInstall =>
+      isArabic ? 'إعادة التشغيل والتثبيت' : 'Restart & Install';
+  String get installUpdate =>
+      isArabic ? 'تثبيت التحديث' : 'Install Update';
+  String get openInstallSettings => isArabic
+      ? 'فتح إعدادات السماح بالتثبيت'
+      : 'Open Install Settings';
+  String get mandatoryUpdate => isArabic
+      ? 'تحديث مهم — يجب استكماله للمتابعة'
+      : 'Important update — required to continue';
+  String get downloadingUpdate =>
+      isArabic ? 'جارٍ تنزيل التحديث…' : 'Downloading update…';
+  String get installingUpdate =>
+      isArabic ? 'جارٍ تثبيت التحديث…' : 'Installing update…';
+  String get updateDownloaded => isArabic
+      ? 'تم تنزيل التحديث والتحقق من سلامته.'
+      : 'The update has been downloaded and verified.';
+  String get restartToInstallHint => isArabic
+      ? 'أعد تشغيل التطبيق لإكمال التثبيت. ستبقى بياناتك وإعداداتك كما هي.'
+      : 'Restart the app to finish installing. Your data and settings will be preserved.';
+  String get updateInstallHint => isArabic
+      ? 'أكّد التثبيت من مثبّت أندرويد. ستبقى بياناتك وإعداداتك كما هي.'
+      : 'Confirm the installation in the Android installer. Your data and settings will be preserved.';
+  String get cancelDownload =>
+      isArabic ? 'إلغاء التنزيل' : 'Cancel Download';
+  String get updateCanceled =>
+      isArabic ? 'تم إلغاء التحديث.' : 'Update canceled.';
+  String get updateErrorOffline => isArabic
+      ? 'لا يوجد اتصال بالإنترنت. تحقّق من اتصالك ثم أعد المحاولة.'
+      : 'No internet connection. Check your connection and try again.';
+  String get updateErrorNetwork => isArabic
+      ? 'تعذّر الوصول إلى خادم التحديثات. حاول مرة أخرى.'
+      : 'Could not reach the update server. Please try again.';
+  String get updateErrorServer => isArabic
+      ? 'استجاب خادم التحديثات بخطأ. حاول لاحقًا.'
+      : 'The update server returned an error. Please try again later.';
+  String get updateErrorIntegrity => isArabic
+      ? 'فشل التحقق من سلامة ملف التحديث وتم حذفه. أعد المحاولة.'
+      : 'The downloaded update failed integrity verification and was removed. Please try again.';
+  String get updateErrorStorage => isArabic
+      ? 'تعذّر حفظ ملف التحديث. تحقّق من المساحة المتاحة.'
+      : 'Could not save the update file. Check available storage and try again.';
+  String get updateErrorPermission => isArabic
+      ? 'اسمح لـ MUSS بتثبيت التحديثات من إعدادات أندرويد ثم أعد المحاولة.'
+      : 'Allow MUSS to install updates in Android settings, then try again.';
+  String get updateErrorInstaller => isArabic
+      ? 'تعذّر فتح مثبّت أندرويد. حاول مرة أخرى.'
+      : 'Could not open the Android installer. Please try again.';
+  String get updateErrorMetadata => isArabic
+      ? 'تعذّر التحقق من معلومات التحديث بأمان. حاول لاحقًا.'
+      : 'The update information could not be securely verified. Please try again later.';
+  String get updateErrorPlay => isArabic
+      ? 'تعذّر بدء تحديث Google Play. حاول مرة أخرى.'
+      : 'Could not start the Google Play update. Please try again.';
+  String get updateErrorUnknown => isArabic
+      ? 'تعذّر تحديث التطبيق. حاول مرة أخرى.'
+      : 'Could not update MUSS. Please try again.';
 }
