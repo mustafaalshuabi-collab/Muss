@@ -324,7 +324,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   decoration: InputDecoration(
                     prefixIcon: const Icon(Icons.search),
                     labelText: s.search,
-                    hintText: s.reportList,
+                    hintText: s.search,
                   ),
                 ),
                 const SizedBox(height: 12),
