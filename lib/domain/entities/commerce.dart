@@ -14,7 +14,7 @@ class Contact {
     this.phone = '',
     this.address = '',
     this.taxNumber = '',
-    this.currency = 'SAR',
+    this.currency = 'YER',
     this.openingBalance,
     this.creditLimit,
     this.paymentTermsDays = 0,
@@ -68,14 +68,14 @@ class Contact {
     phone: (map['phone'] as String?) ?? '',
     address: (map['address'] as String?) ?? '',
     taxNumber: (map['tax_number'] as String?) ?? '',
-    currency: (map['currency'] as String?) ?? 'SAR',
+    currency: (map['currency'] as String?) ?? 'YER',
     openingBalance: Money.tryParse(
       map['opening_balance'] as String?,
-      (map['currency'] as String?) ?? 'SAR',
+      (map['currency'] as String?) ?? 'YER',
     ),
     creditLimit: Money.tryParse(
       map['credit_limit'] as String?,
-      (map['currency'] as String?) ?? 'SAR',
+      (map['currency'] as String?) ?? 'YER',
     ),
     paymentTermsDays: (map['payment_terms_days'] as int?) ?? 0,
     notes: (map['notes'] as String?) ?? '',
@@ -176,7 +176,7 @@ class Product {
   };
 
   factory Product.fromMap(Map<String, Object?> map) {
-    final String currency = (map['currency'] as String?) ?? 'SAR';
+    final String currency = (map['currency'] as String?) ?? 'YER';
     return Product(
       id: map['id'] as String,
       organizationId: map['organization_id'] as String,
@@ -315,7 +315,7 @@ class StockMovement {
     productId: map['product_id'] as String,
     type: StockMovementType.fromCode(map['movement_type'] as String),
     quantity: (map['quantity'] as String?) ?? '0',
-    unitCost: moneyFromMap(map, 'unit_cost', 'SAR'),
+    unitCost: moneyFromMap(map, 'unit_cost', 'YER'),
     date: DateTime.parse(map['date'] as String),
     referenceType: (map['reference_type'] as String?) ?? '',
     referenceId: map['reference_id'] as String?,
@@ -420,11 +420,11 @@ class DocumentLine {
     productId: map['product_id'] as String?,
     description: (map['description'] as String?) ?? '',
     quantity: (map['quantity'] as String?) ?? '0',
-    unitPrice: moneyFromMap(map, 'unit_price', 'SAR'),
+    unitPrice: moneyFromMap(map, 'unit_price', 'YER'),
     discountPercent: (map['discount_percent'] as String?) ?? '0',
     taxRateId: map['tax_rate_id'] as String?,
-    taxAmount: Money.tryParse(map['tax_amount'] as String?, 'SAR'),
-    lineTotal: Money.tryParse(map['line_total'] as String?, 'SAR'),
+    taxAmount: Money.tryParse(map['tax_amount'] as String?, 'YER'),
+    lineTotal: Money.tryParse(map['line_total'] as String?, 'YER'),
     accountId: map['account_id'] as String?,
   );
 }
@@ -512,7 +512,7 @@ class BusinessDocument {
     Map<String, Object?> map, {
     List<DocumentLine> lines = const <DocumentLine>[],
   }) {
-    final String currency = (map['currency'] as String?) ?? 'SAR';
+    final String currency = (map['currency'] as String?) ?? 'YER';
     return BusinessDocument(
       id: map['id'] as String,
       organizationId: map['organization_id'] as String,
@@ -563,7 +563,7 @@ class Payment {
     required this.amount,
     required this.cashAccountId,
     this.documentId,
-    this.currency = 'SAR',
+    this.currency = 'YER',
     this.journalEntryId,
     this.reference = '',
     this.notes = '',
@@ -604,7 +604,7 @@ class Payment {
   };
 
   factory Payment.fromMap(Map<String, Object?> map) {
-    final String currency = (map['currency'] as String?) ?? 'SAR';
+    final String currency = (map['currency'] as String?) ?? 'YER';
     return Payment(
       id: map['id'] as String,
       organizationId: map['organization_id'] as String,
@@ -637,7 +637,7 @@ class CashAccount {
     required this.name,
     required this.accountId,
     this.kind = CashAccountKind.cash,
-    this.currency = 'SAR',
+    this.currency = 'YER',
     this.accountNumber = '',
     this.isActive = true,
   });
@@ -671,7 +671,7 @@ class CashAccount {
       (CashAccountKind k) => k.name == map['kind'],
       orElse: () => CashAccountKind.cash,
     ),
-    currency: (map['currency'] as String?) ?? 'SAR',
+    currency: (map['currency'] as String?) ?? 'YER',
     accountNumber: (map['account_number'] as String?) ?? '',
     isActive: (map['is_active'] as int?) != 0,
   );

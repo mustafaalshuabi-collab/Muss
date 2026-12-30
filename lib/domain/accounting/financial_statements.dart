@@ -9,7 +9,7 @@ class ReportFilter {
     this.toDate,
     this.branchId,
     this.accountId,
-    this.currency = 'SAR',
+    this.currency = 'YER',
   });
 
   final DateTime? fromDate;

@@ -14,22 +14,38 @@ import 'package:muss/domain/services/document_service.dart';
 import 'package:muss/presentation/providers/app_providers.dart';
 import 'package:muss/presentation/widgets/ui_kit.dart';
 
+DocumentKind _documentKindFor(String kind) => switch (kind) {
+  'sales' => DocumentKind.salesInvoice,
+  'sales_return' => DocumentKind.creditNote,
+  'quotation' => DocumentKind.quotation,
+  'sales_order' => DocumentKind.salesOrder,
+  'purchase' => DocumentKind.purchaseBill,
+  'purchase_return' => DocumentKind.debitNote,
+  'purchase_order' => DocumentKind.purchaseOrder,
+  _ => DocumentKind.salesInvoice,
+};
+
+String _kindForDocument(DocumentKind kind) => switch (kind) {
+  DocumentKind.salesInvoice => 'sales',
+  DocumentKind.creditNote => 'sales_return',
+  DocumentKind.quotation => 'quotation',
+  DocumentKind.salesOrder => 'sales_order',
+  DocumentKind.purchaseBill => 'purchase',
+  DocumentKind.debitNote => 'purchase_return',
+  DocumentKind.purchaseOrder => 'purchase_order',
+};
+
 final _documentsProvider =
     FutureProvider.family<List<BusinessDocument>, String>((ref, kind) async {
       final Storage storage = await ref.watch(storageProvider.future);
       final Organization? org = await ref.watch(
         activeOrganizationProvider.future,
       );
+      ref.watch(dataRevisionProvider);
       if (org == null) return const <BusinessDocument>[];
       return ref
           .watch(documentServiceProvider)
-          .list(
-            storage,
-            org.id,
-            kind: kind == 'sales'
-                ? DocumentKind.salesInvoice
-                : DocumentKind.purchaseBill,
-          );
+          .list(storage, org.id, kind: _documentKindFor(kind));
     });
 
 final _contactNamesProvider = FutureProvider<Map<String, String>>((ref) async {
@@ -53,7 +69,34 @@ class DocumentsScreen extends ConsumerWidget {
 
   final String kind;
 
-  bool get _isSales => kind == 'sales';
+  DocumentKind get _docKind => _documentKindFor(kind);
+
+  bool get _isSales => _docKind.isSales;
+
+  bool get _isReturn =>
+      _docKind == DocumentKind.creditNote ||
+      _docKind == DocumentKind.debitNote;
+
+  String _addLabel(AppStrings s) => switch (_docKind) {
+    DocumentKind.salesInvoice => s.newSalesInvoice,
+    DocumentKind.creditNote => s.salesReturns,
+    DocumentKind.quotation => s.newQuotation,
+    DocumentKind.salesOrder => s.quotations,
+    DocumentKind.purchaseBill => s.newPurchaseInvoice,
+    DocumentKind.debitNote => s.purchaseReturns,
+    DocumentKind.purchaseOrder => s.purchaseOrders,
+  };
+
+  IconData get _kindIcon => switch (_docKind) {
+    DocumentKind.quotation ||
+    DocumentKind.salesOrder ||
+    DocumentKind.purchaseOrder => Icons.request_quote_outlined,
+    DocumentKind.creditNote ||
+    DocumentKind.debitNote => Icons.keyboard_return_outlined,
+    _ => _isSales
+        ? Icons.receipt_long_outlined
+        : Icons.shopping_cart_outlined,
+  };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -75,15 +118,13 @@ class DocumentsScreen extends ConsumerWidget {
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => _createDocumentImpl(context, ref, isSales: _isSales),
           icon: const Icon(Icons.add),
-          label: Text(_isSales ? s.invoice : s.bill),
+          label: Text(_addLabel(s)),
         ),
         body: data.isEmpty
             ? EmptyState(
                 title: s.noDataYet,
                 message: s.noDataHint,
-                icon: _isSales
-                    ? Icons.receipt_long_outlined
-                    : Icons.shopping_cart_outlined,
+                icon: _kindIcon,
               )
             : ListView.separated(
                 padding: const EdgeInsets.fromLTRB(18, 18, 18, 96),
@@ -157,7 +198,9 @@ class DocumentsScreen extends ConsumerWidget {
                               ),
                             ],
                           ),
-                          if (doc.outstanding.isPositive &&
+                          if ((doc.kind == DocumentKind.salesInvoice ||
+                                  doc.kind == DocumentKind.purchaseBill) &&
+                              doc.outstanding.isPositive &&
                               doc.status != DocumentStatus.cancelled)
                             Align(
                               alignment: AlignmentDirectional.centerEnd,
@@ -165,7 +208,9 @@ class DocumentsScreen extends ConsumerWidget {
                                 onPressed: () =>
                                     _recordPayment(context, ref, doc),
                                 icon: const Icon(Icons.payments_outlined),
-                                label: Text(_isSales ? s.receipt : s.payment),
+                                label: Text(
+                                  doc.kind.isSales ? s.receipt : s.payment,
+                                ),
                               ),
                             ),
                         ],
@@ -177,6 +222,9 @@ class DocumentsScreen extends ConsumerWidget {
       ),
     );
   }
+
+  static String _docTitle(AppStrings s, bool isSales) =>
+      isSales ? s.invoice : s.bill;
 
   Future<void> _createDocumentImpl(
     BuildContext context,
@@ -231,7 +279,7 @@ class DocumentsScreen extends ConsumerWidget {
           context: context,
           builder: (BuildContext ctx) => StatefulBuilder(
             builder: (BuildContext ctx, StateSetter setDialogState) => AlertDialog(
-              title: Text(isSales ? s.invoice : s.bill),
+              title: Text(_docTitle(s, _isSales)),
               content: SizedBox(
                 width: 760,
                 child: SingleChildScrollView(
@@ -474,7 +522,7 @@ class DocumentsScreen extends ConsumerWidget {
     }
     try {
       final AppUser? user = ref.read(currentUserProvider);
-      final String permission = isSales
+      final String permission = _isSales
           ? Permissions.salesCreate
           : Permissions.purchaseCreate;
       if (user != null && !user.has(permission)) {
@@ -487,9 +535,11 @@ class DocumentsScreen extends ConsumerWidget {
               tx,
               DocumentInput(
                 organizationId: org.id,
-                kind: isSales
+                kind: kind == 'sales'
                     ? DocumentKind.salesInvoice
-                    : DocumentKind.purchaseBill,
+                    : kind == 'purchase'
+                    ? DocumentKind.purchaseBill
+                    : _docKind,
                 contactId: contactId!,
                 date: DateTime.now(),
                 lines: lines,
@@ -500,7 +550,10 @@ class DocumentsScreen extends ConsumerWidget {
               ),
             );
       });
-      if (context.mounted) ref.invalidate(_documentsProvider(kind));
+      if (context.mounted) {
+        ref.read(dataRevisionProvider.notifier).bump();
+        ref.invalidate(_documentsProvider);
+      }
     } catch (error) {
       if (context.mounted) showFailure(context, error);
     }
@@ -596,9 +649,8 @@ class DocumentsScreen extends ConsumerWidget {
             );
       });
       if (context.mounted) {
-        ref.invalidate(
-          _documentsProvider(doc.kind.isSales ? 'sales' : 'purchase'),
-        );
+        ref.read(dataRevisionProvider.notifier).bump();
+        ref.invalidate(_documentsProvider(_kindForDocument(doc.kind)));
       }
     } catch (error) {
       if (context.mounted) showFailure(context, error);

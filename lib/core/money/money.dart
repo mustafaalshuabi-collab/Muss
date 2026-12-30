@@ -15,6 +15,12 @@ class Currency {
   final int exponent;
   final String name;
 
+  /// Default functional currency for MUSS: Yemeni Rial.
+  static const Currency yer = Currency(
+    code: 'YER',
+    symbol: 'ر.ي',
+    name: 'Yemeni Rial',
+  );
   static const Currency sar = Currency(
     code: 'SAR',
     symbol: 'SAR',
@@ -73,6 +79,7 @@ class Currency {
   );
 
   static const List<Currency> known = <Currency>[
+    yer,
     sar,
     usd,
     eur,
@@ -134,6 +141,9 @@ Decimal divideDecimal(
   return Decimal.fromBigInt(quotient).shift(-scale);
 }
 
+/// Default ISO 4217 currency code used across MUSS.
+const String defaultCurrencyCode = 'YER';
+
 /// Exact percentage: [amount] * [rate] / 100, rounded to [scale].
 Decimal percentDecimal(
   Decimal amount,
@@ -162,15 +172,15 @@ class Money implements Comparable<Money> {
   bool get isPositive => amount > Decimal.zero;
   bool get isNegative => amount < Decimal.zero;
 
-  factory Money.zero([String currency = 'SAR']) =>
+  factory Money.zero([String currency = defaultCurrencyCode]) =>
       Money._(currency, Decimal.zero);
 
-  factory Money.fromDecimal(Decimal amount, [String currency = 'SAR']) {
+  factory Money.fromDecimal(Decimal amount, [String currency = defaultCurrencyCode]) {
     final int scale = Currency.of(currency).exponent;
     return Money._(currency, amount.round(scale: scale));
   }
 
-  factory Money.fromInt(int minorUnits, [String currency = 'SAR']) {
+  factory Money.fromInt(int minorUnits, [String currency = defaultCurrencyCode]) {
     return Money._(
       currency,
       Decimal.fromBigInt(BigInt.from(minorUnits))
@@ -178,7 +188,7 @@ class Money implements Comparable<Money> {
     );
   }
 
-  factory Money.parse(String value, [String currency = 'SAR']) {
+  factory Money.parse(String value, [String currency = defaultCurrencyCode]) {
     final Decimal? parsed = Decimal.tryParse(value.trim());
     if (parsed == null) {
       throw FormatException('Invalid decimal monetary value: "$value"');
@@ -186,7 +196,7 @@ class Money implements Comparable<Money> {
     return Money.fromDecimal(parsed, currency);
   }
 
-  static Money? tryParse(String? value, [String currency = 'SAR']) {
+  static Money? tryParse(String? value, [String currency = defaultCurrencyCode]) {
     if (value == null || value.trim().isEmpty) return null;
     try {
       return Money.parse(value, currency);
@@ -366,7 +376,7 @@ class Money implements Comparable<Money> {
 Money moneyFromMap(
   Map<String, Object?> map,
   String key, [
-  String currency = 'SAR',
+  String currency = defaultCurrencyCode,
 ]) {
   final Object? raw = map[key];
   if (raw is String) {

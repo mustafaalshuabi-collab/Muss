@@ -35,7 +35,7 @@ class Budget {
     'amount': amount.toString(),
   };
 
-  factory Budget.fromMap(Map<String, Object?> map, {String currency = 'SAR'}) =>
+  factory Budget.fromMap(Map<String, Object?> map, {String currency = 'YER'}) =>
       Budget(
         id: map['id'] as String,
         organizationId: map['organization_id'] as String,

@@ -1,7 +1,9 @@
+import 'package:muss/data/storage/schema_v3.dart';
+
 /// Versioned SQLite schema. All monetary columns are TEXT decimal strings.
 /// Every tenant-scoped table carries organization_id and a covering index.
 abstract final class DatabaseSchema {
-  static const int version = 2;
+  static const int version = 3;
 
   /// Incremental migration from v1 to v2. Only additive changes are allowed so
   /// posted historical accounting rows are preserved byte-for-byte.
@@ -16,8 +18,8 @@ abstract final class DatabaseSchema {
     CREATE TABLE IF NOT EXISTS organizations (
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL,
-      base_currency TEXT NOT NULL DEFAULT 'SAR',
-      functional_currency TEXT NOT NULL DEFAULT 'SAR',
+      base_currency TEXT NOT NULL DEFAULT 'YER',
+      functional_currency TEXT NOT NULL DEFAULT 'YER',
       tax_id TEXT NOT NULL DEFAULT '',
       default_inventory_valuation TEXT NOT NULL DEFAULT 'weightedAverage',
       allow_negative_stock INTEGER NOT NULL DEFAULT 0,
@@ -132,7 +134,7 @@ abstract final class DatabaseSchema {
       type TEXT NOT NULL,
       sub_type TEXT NOT NULL DEFAULT '',
       parent_id TEXT REFERENCES accounts(id),
-      currency TEXT NOT NULL DEFAULT 'SAR',
+      currency TEXT NOT NULL DEFAULT 'YER',
       opening_balance TEXT,
       is_postable INTEGER NOT NULL DEFAULT 1,
       is_active INTEGER NOT NULL DEFAULT 1,
@@ -153,7 +155,7 @@ abstract final class DatabaseSchema {
       reference_id TEXT,
       description TEXT NOT NULL DEFAULT '',
       status TEXT NOT NULL DEFAULT 'draft',
-      currency TEXT NOT NULL DEFAULT 'SAR',
+      currency TEXT NOT NULL DEFAULT 'YER',
       exchange_rate TEXT,
       idempotency_key TEXT NOT NULL DEFAULT '',
       reverses_entry_id TEXT REFERENCES journal_entries(id),
@@ -175,7 +177,7 @@ abstract final class DatabaseSchema {
       credit TEXT NOT NULL DEFAULT '0.00',
       debit_base TEXT NOT NULL DEFAULT '0.00',
       credit_base TEXT NOT NULL DEFAULT '0.00',
-      currency TEXT NOT NULL DEFAULT 'SAR',
+      currency TEXT NOT NULL DEFAULT 'YER',
       memo TEXT NOT NULL DEFAULT '',
       line_no INTEGER NOT NULL DEFAULT 1
     )
@@ -191,7 +193,7 @@ abstract final class DatabaseSchema {
       phone TEXT NOT NULL DEFAULT '',
       address TEXT NOT NULL DEFAULT '',
       tax_number TEXT NOT NULL DEFAULT '',
-      currency TEXT NOT NULL DEFAULT 'SAR',
+      currency TEXT NOT NULL DEFAULT 'YER',
       opening_balance TEXT,
       credit_limit TEXT,
       payment_terms_days INTEGER NOT NULL DEFAULT 0,
@@ -227,12 +229,15 @@ abstract final class DatabaseSchema {
       barcode TEXT NOT NULL DEFAULT '',
       name TEXT NOT NULL,
       category_id TEXT REFERENCES product_categories(id),
+      brand_id TEXT REFERENCES brands(id),
+      unit_id TEXT REFERENCES units(id),
+      image_path TEXT,
       unit TEXT NOT NULL DEFAULT 'pcs',
       type TEXT NOT NULL DEFAULT 'goods',
       sale_price TEXT,
       purchase_price TEXT,
       tax_rate_id TEXT REFERENCES tax_rates(id),
-      currency TEXT NOT NULL DEFAULT 'SAR',
+      currency TEXT NOT NULL DEFAULT 'YER',
       track_inventory INTEGER NOT NULL DEFAULT 1,
       reorder_level TEXT NOT NULL DEFAULT '5',
       is_active INTEGER NOT NULL DEFAULT 1,
@@ -297,7 +302,7 @@ abstract final class DatabaseSchema {
       name TEXT NOT NULL,
       account_id TEXT NOT NULL REFERENCES accounts(id),
       kind TEXT NOT NULL DEFAULT 'cash',
-      currency TEXT NOT NULL DEFAULT 'SAR',
+      currency TEXT NOT NULL DEFAULT 'YER',
       account_number TEXT NOT NULL DEFAULT '',
       is_active INTEGER NOT NULL DEFAULT 1
     )
@@ -314,7 +319,7 @@ abstract final class DatabaseSchema {
       status TEXT NOT NULL DEFAULT 'draft',
       branch_id TEXT REFERENCES branches(id),
       warehouse_id TEXT REFERENCES warehouses(id),
-      currency TEXT NOT NULL DEFAULT 'SAR',
+      currency TEXT NOT NULL DEFAULT 'YER',
       subtotal TEXT NOT NULL DEFAULT '0.00',
       discount_amount TEXT NOT NULL DEFAULT '0.00',
       tax_amount TEXT NOT NULL DEFAULT '0.00',
@@ -322,6 +327,7 @@ abstract final class DatabaseSchema {
       amount_paid TEXT NOT NULL DEFAULT '0.00',
       exchange_rate TEXT,
       journal_entry_id TEXT REFERENCES journal_entries(id),
+      pos_session_id TEXT,
       notes TEXT NOT NULL DEFAULT '',
       idempotency_key TEXT NOT NULL DEFAULT '',
       created_by TEXT NOT NULL DEFAULT '',
@@ -354,7 +360,7 @@ abstract final class DatabaseSchema {
       contact_id TEXT NOT NULL REFERENCES contacts(id),
       date TEXT NOT NULL,
       amount TEXT NOT NULL,
-      currency TEXT NOT NULL DEFAULT 'SAR',
+      currency TEXT NOT NULL DEFAULT 'YER',
       cash_account_id TEXT NOT NULL REFERENCES cash_accounts(id),
       document_id TEXT REFERENCES documents(id),
       journal_entry_id TEXT REFERENCES journal_entries(id),
@@ -405,7 +411,7 @@ abstract final class DatabaseSchema {
       phone TEXT NOT NULL DEFAULT '',
       department TEXT NOT NULL DEFAULT '',
       basic_salary TEXT,
-      currency TEXT NOT NULL DEFAULT 'SAR',
+      currency TEXT NOT NULL DEFAULT 'YER',
       hire_date TEXT,
       is_active INTEGER NOT NULL DEFAULT 1,
       UNIQUE (organization_id, code)
@@ -526,6 +532,7 @@ abstract final class DatabaseSchema {
       value TEXT NOT NULL
     )
     ''',
+    ...SchemaV3.objects,
     // Indexes
     'CREATE INDEX IF NOT EXISTS idx_journal_entries_org_date ON journal_entries(organization_id, date, status);',
     'CREATE INDEX IF NOT EXISTS idx_journal_entries_ref ON journal_entries(organization_id, reference_type, reference_id);',

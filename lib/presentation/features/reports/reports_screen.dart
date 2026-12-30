@@ -111,12 +111,14 @@ class ReportsScreen extends ConsumerStatefulWidget {
     this.initialFrom,
     this.initialTo,
     this.initialBranchId,
+    this.initialCategory,
   });
 
   final String? initialReportId;
   final DateTime? initialFrom;
   final DateTime? initialTo;
   final String? initialBranchId;
+  final String? initialCategory;
 
   @override
   ConsumerState<ReportsScreen> createState() => _ReportsScreenState();
@@ -125,10 +127,14 @@ class ReportsScreen extends ConsumerStatefulWidget {
 class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   late ReportQuery _query;
   final ReportExporter _exporter = const ReportExporter();
+  String _category = 'all';
+  String _search = '';
+  String _sort = 'name';
 
   @override
   void initState() {
     super.initState();
+    _category = widget.initialCategory ?? 'all';
     _query = _initialQuery();
     unawaited(_trackReportUsage(_query.reportId));
   }
@@ -139,9 +145,20 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   }
 
   ReportQuery _initialQuery() {
-    String reportId = widget.initialReportId ?? 'trial_balance';
+    final String category = widget.initialCategory ?? 'all';
+    final List<ReportSpec> pool = category == 'all'
+        ? reportCatalog
+        : reportCatalog
+              .where((ReportSpec r) => r.category == category)
+              .toList(growable: false);
+    String reportId = widget.initialReportId ??
+        (category == 'all'
+            ? 'trial_balance'
+            : (pool.isEmpty ? 'trial_balance' : pool.first.id));
     if (!reportCatalog.any((ReportSpec r) => r.id == reportId)) {
-      reportId = 'trial_balance';
+      reportId = category == 'all' || pool.isEmpty
+          ? 'trial_balance'
+          : pool.first.id;
     }
     return ReportQuery(
       reportId: reportId,
@@ -151,15 +168,71 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     );
   }
 
+  List<ReportSpec> _visibleReports(AppStrings s) {
+    final String query = _search.trim().toLowerCase();
+    final List<ReportSpec> list = reportCatalog.where((ReportSpec r) {
+      if (_category != 'all' && r.category != _category) return false;
+      if (query.isEmpty) return true;
+      return r.id.toLowerCase().contains(query) ||
+          r.label(s).toLowerCase().contains(query);
+    }).toList();
+    if (_sort == 'category') {
+      list.sort((ReportSpec a, ReportSpec b) {
+        final int c = a.category.compareTo(b.category);
+        return c != 0 ? c : a.label(s).compareTo(b.label(s));
+      });
+    } else {
+      list.sort(
+        (ReportSpec a, ReportSpec b) => a.label(s).compareTo(b.label(s)),
+      );
+    }
+    return list;
+  }
+
+  void _selectReport(String reportId) {
+    setState(() => _query = _query.copyWith(reportId: reportId));
+    unawaited(_trackReportUsage(reportId));
+  }
+
+  void _applyFilter(AppStrings s, {String? category, String? search}) {
+    final String nextCategory = category ?? _category;
+    final String nextSearch = search ?? _search;
+    final String query = nextSearch.trim().toLowerCase();
+    final List<ReportSpec> visible = reportCatalog.where((ReportSpec r) {
+      if (nextCategory != 'all' && r.category != nextCategory) return false;
+      if (query.isEmpty) return true;
+      return r.id.toLowerCase().contains(query) ||
+          r.label(s).toLowerCase().contains(query);
+    }).toList();
+    final String previousReport = _query.reportId;
+    String nextReport = previousReport;
+    if (!visible.any((ReportSpec r) => r.id == nextReport) &&
+        visible.isNotEmpty) {
+      nextReport = visible.first.id;
+    }
+    setState(() {
+      _category = nextCategory;
+      _search = nextSearch;
+      _query = _query.copyWith(reportId: nextReport);
+    });
+    if (nextReport != previousReport) {
+      unawaited(_trackReportUsage(nextReport));
+    }
+  }
+
   @override
   void didUpdateWidget(covariant ReportsScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.initialReportId != widget.initialReportId ||
         oldWidget.initialFrom != widget.initialFrom ||
         oldWidget.initialTo != widget.initialTo ||
-        oldWidget.initialBranchId != widget.initialBranchId) {
+        oldWidget.initialBranchId != widget.initialBranchId ||
+        oldWidget.initialCategory != widget.initialCategory) {
       final ReportQuery previous = _query;
-      setState(() => _query = _initialQuery());
+      setState(() {
+        _category = widget.initialCategory ?? 'all';
+        _query = _initialQuery();
+      });
       if (_query.reportId != previous.reportId) {
         unawaited(_trackReportUsage(_query.reportId));
       }
@@ -178,6 +251,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final AsyncValue<List<Map<String, Object?>>> branches = ref.watch(
       _reportBranchesProvider,
     );
+    final List<ReportSpec> visibleReports = _visibleReports(s);
+    final Set<String> categories = <String>{
+      'all',
+      for (final ReportSpec r in reportCatalog) r.category,
+    };
 
     return AsyncView<ReportTable>(
       value: table,
@@ -192,11 +270,80 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: DropdownButtonFormField<String>(
+                        initialValue: _category,
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          labelText: s.reportCategory,
+                        ),
+                        items: categories
+                            .map(
+                              (String c) => DropdownMenuItem<String>(
+                                value: c,
+                                child: Text(
+                                  c == 'all'
+                                      ? s.allReports
+                                      : _categoryLabel(c, s),
+                                ),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (String? v) => _applyFilter(
+                          s,
+                          category: v ?? 'all',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: DropdownButtonFormField<String>(
+                        initialValue: _sort,
+                        isExpanded: true,
+                        decoration: InputDecoration(labelText: s.sortBy),
+                        items: <DropdownMenuItem<String>>[
+                          DropdownMenuItem<String>(
+                            value: 'name',
+                            child: Text(s.reportType),
+                          ),
+                          DropdownMenuItem<String>(
+                            value: 'category',
+                            child: Text(s.reportCategory),
+                          ),
+                        ],
+                        onChanged: (String? v) => setState(
+                          () => _sort = v ?? 'name',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  onChanged: (String value) =>
+                      _applyFilter(s, search: value),
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.search),
+                    labelText: s.search,
+                    hintText: s.reportList,
+                  ),
+                ),
+                const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
-                  initialValue: _query.reportId,
+                  key: ValueKey<String>('report_${_category}_$_search'),
+                  initialValue:
+                      visibleReports.any(
+                        (ReportSpec r) => r.id == _query.reportId,
+                      )
+                      ? _query.reportId
+                      : (visibleReports.isEmpty
+                            ? null
+                            : visibleReports.first.id),
                   isExpanded: true,
                   decoration: InputDecoration(labelText: s.reportType),
-                  items: reportCatalog
+                  items: visibleReports
                       .map(
                         (ReportSpec r) => DropdownMenuItem<String>(
                           value: r.id,
@@ -206,10 +353,17 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       .toList(),
                   onChanged: (String? v) {
                     if (v == null) return;
-                    setState(() => _query = _query.copyWith(reportId: v));
-                    unawaited(_trackReportUsage(v));
+                    _selectReport(v);
                   },
                 ),
+                if (visibleReports.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      s.noReportsMatch,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
                 const SizedBox(height: 12),
                 Row(
                   children: <Widget>[
@@ -352,6 +506,21 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       ),
     );
   }
+
+  static String _categoryLabel(String category, AppStrings s) =>
+      switch (category) {
+        'sales' => s.salesReports,
+        'purchase' => s.purchaseReports,
+        'accounting' => s.accountingReports,
+        'financial' => s.financialReports,
+        'customers' => s.customerReports,
+        'suppliers' => s.supplierReports,
+        'inventory' => s.inventoryReports,
+        'tax' => s.taxReports,
+        'hr' => s.hrReports,
+        'custom' => s.customReports,
+        _ => s.allReports,
+      };
 
   Future<void> _printPdf(
     BuildContext context,

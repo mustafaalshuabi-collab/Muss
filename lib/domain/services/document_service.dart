@@ -42,11 +42,12 @@ class DocumentInput {
     this.dueDate,
     this.branchId,
     this.warehouseId,
-    this.currency = 'SAR',
+    this.currency = 'YER',
     this.exchangeRate,
     this.notes = '',
     this.idempotencyKey = '',
     this.createdBy = '',
+    this.posSessionId,
   });
 
   final String organizationId;
@@ -61,6 +62,7 @@ class DocumentInput {
   final String notes;
   final String idempotencyKey;
   final String createdBy;
+  final String? posSessionId;
   final List<DocumentLineInput> lines;
 }
 
@@ -439,6 +441,7 @@ class DocumentService {
     await tx.insert('documents', <String, Object?>{
       ...document.toMap(),
       'journal_entry_id': journalId,
+      'pos_session_id': input.posSessionId,
     });
     for (final _ComputedLine line in computed) {
       await tx.insert('document_lines', <String, Object?>{

@@ -1,5 +1,6 @@
 import 'package:path/path.dart' as p;
 import 'package:muss/data/storage/schema.dart';
+import 'package:muss/data/storage/schema_v3.dart';
 import 'package:muss/core/storage/storage.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -37,6 +38,15 @@ class SqliteStorage implements Storage {
             await db.execute(statement);
           }
         }
+        if (oldVersion < 3) {
+          for (final String statement in SchemaV3.columnMigrations) {
+            await db.execute(statement);
+          }
+          for (final String statement in SchemaV3.objects) {
+            await db.execute(statement);
+          }
+          await _seedCurrencies(db);
+        }
       },
     );
     return SqliteStorage(database);
@@ -44,6 +54,13 @@ class SqliteStorage implements Storage {
 
   static Future<void> _seedCurrencies(Database db) async {
     const List<Map<String, Object?>> rows = <Map<String, Object?>>[
+      <String, Object?>{
+        'code': 'YER',
+        'name': 'Yemeni Rial',
+        'symbol': 'ر.ي',
+        'exponent': 2,
+        'is_active': 1,
+      },
       <String, Object?>{
         'code': 'SAR',
         'name': 'Saudi Riyal',

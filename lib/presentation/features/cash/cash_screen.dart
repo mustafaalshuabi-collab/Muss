@@ -122,7 +122,7 @@ class CashScreen extends ConsumerWidget {
                     label: a['name'] as String,
                     value:
                         (data.balances[a['account_id'] as String] ??
-                                Money.zero('SAR'))
+                                Money.zero('YER'))
                             .format(locale: locale),
                     subtitle: (a['kind'] as String?) ?? '',
                     icon: a['kind'] == 'bank'
@@ -157,7 +157,7 @@ class CashScreen extends ConsumerWidget {
                             trailing: MoneyText(
                               amount: Money.parse(
                                 p['amount'] as String,
-                                (p['currency'] as String?) ?? 'SAR',
+                                (p['currency'] as String?) ?? 'YER',
                               ),
                               locale: locale,
                             ),

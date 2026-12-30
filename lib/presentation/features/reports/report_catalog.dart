@@ -1,8 +1,10 @@
+import 'package:decimal/decimal.dart';
 import 'package:muss/core/l10n/app_localizations.dart';
 import 'package:muss/core/money/money.dart';
 import 'package:muss/core/storage/storage.dart';
 import 'package:muss/domain/accounting/financial_statements.dart';
 import 'package:muss/domain/entities/accounting.dart';
+import 'package:muss/domain/entities/commerce.dart';
 
 /// A rendered report table, produced exclusively from posted journal lines.
 class ReportTable {
@@ -34,35 +36,95 @@ class ReportTable {
 }
 
 class ReportSpec {
-  const ReportSpec(this.id, this.label);
+  const ReportSpec(this.id, this.label, {this.category = 'financial'});
 
   final String id;
   final String Function(AppStrings s) label;
+  final String category;
 }
 
-/// Twenty filterable, exportable reports. Every figure is derived from posted
-/// journal lines via [FinancialStatementService]; no hardcoded values exist.
+/// Filterable, exportable financial and operational reports. Financial figures
+/// are derived from posted journal lines via [FinancialStatementService];
+/// operational reports read the persisted business tables.
 final List<ReportSpec> reportCatalog = <ReportSpec>[
-  ReportSpec('trial_balance', (s) => s.trialBalance),
+  ReportSpec('trial_balance', (s) => s.trialBalance, category: 'accounting'),
   ReportSpec('income_statement', (s) => s.incomeStatement),
   ReportSpec('balance_sheet', (s) => s.balanceSheet),
   ReportSpec('cash_flow', (s) => s.cashFlow),
-  ReportSpec('general_ledger', (s) => s.generalLedger),
+  ReportSpec(
+    'general_ledger',
+    (s) => s.generalLedger,
+    category: 'accounting',
+  ),
   ReportSpec('financial_ratios', (s) => s.financialRatios),
-  ReportSpec('ar_aging', (s) => s.receivables),
-  ReportSpec('ap_aging', (s) => s.payables),
-  ReportSpec('revenue_by_account', (s) => s.totalRevenue),
-  ReportSpec('expenses_by_account', (s) => s.totalExpenses),
-  ReportSpec('cost_of_sales', (s) => s.costOfSales),
+  ReportSpec('ar_aging', (s) => s.receivables, category: 'customers'),
+  ReportSpec('ap_aging', (s) => s.payables, category: 'suppliers'),
+  ReportSpec('revenue_by_account', (s) => s.totalRevenue, category: 'sales'),
+  ReportSpec(
+    'expenses_by_account',
+    (s) => s.totalExpenses,
+    category: 'purchase',
+  ),
+  ReportSpec('cost_of_sales', (s) => s.costOfSales, category: 'purchase'),
   ReportSpec('cash_bank_summary', (s) => s.cashBalance),
   ReportSpec('fixed_assets_ledger', (s) => s.assets),
-  ReportSpec('payroll_expense', (s) => s.payroll),
-  ReportSpec('tax_summary', (s) => s.taxRate),
-  ReportSpec('journal_listing', (s) => s.journal),
-  ReportSpec('balance_sheet_detail', (s) => s.totalAssets),
-  ReportSpec('equity_movement', (s) => s.totalEquity),
-  ReportSpec('monthly_revenue', (s) => s.overview),
-  ReportSpec('trial_balance_by_type', (s) => s.balanced),
+  ReportSpec('payroll_expense', (s) => s.payroll, category: 'hr'),
+  ReportSpec('tax_summary', (s) => s.taxRate, category: 'tax'),
+  ReportSpec('journal_listing', (s) => s.journal, category: 'accounting'),
+  ReportSpec(
+    'balance_sheet_detail',
+    (s) => s.totalAssets,
+    category: 'accounting',
+  ),
+  ReportSpec(
+    'equity_movement',
+    (s) => s.totalEquity,
+    category: 'accounting',
+  ),
+  ReportSpec('monthly_revenue', (s) => s.overview, category: 'sales'),
+  ReportSpec(
+    'trial_balance_by_type',
+    (s) => s.balanced,
+    category: 'accounting',
+  ),
+  // Operational reports (persisted business tables).
+  ReportSpec('sales_report', (s) => s.salesReportTitle, category: 'sales'),
+  ReportSpec(
+    'purchase_report',
+    (s) => s.purchaseReportTitle,
+    category: 'purchase',
+  ),
+  ReportSpec(
+    'customer_balances',
+    (s) => s.customerBalancesReport,
+    category: 'customers',
+  ),
+  ReportSpec(
+    'supplier_balances',
+    (s) => s.supplierBalancesReport,
+    category: 'suppliers',
+  ),
+  ReportSpec(
+    'inventory_valuation',
+    (s) => s.inventoryValuationReport,
+    category: 'inventory',
+  ),
+  ReportSpec(
+    'low_stock_report',
+    (s) => s.lowStockReport,
+    category: 'inventory',
+  ),
+  ReportSpec(
+    'stock_movements_report',
+    (s) => s.stockMovementsReport,
+    category: 'inventory',
+  ),
+  ReportSpec('tax_report', (s) => s.taxReportTitle, category: 'tax'),
+  ReportSpec('hr_report', (s) => s.hrReportTitle, category: 'hr'),
+  ReportSpec('attendance_summary', (s) => s.attendanceSummary, category: 'hr'),
+  ReportSpec('loans_summary', (s) => s.loansSummary, category: 'hr'),
+  ReportSpec('payroll_summary', (s) => s.payrollSummary, category: 'hr'),
+  ReportSpec('custom_report', (s) => s.customReportTitle, category: 'custom'),
 ];
 
 Future<ReportTable> buildReportTable({
@@ -88,6 +150,26 @@ Future<ReportTable> buildReportTable({
   final Map<String, Account> accountById = <String, Account>{
     for (final Account a in accounts) a.id: a,
   };
+
+  Future<Map<String, String>> nameLookup(String table) async {
+    final List<Map<String, Object?>> rows = await tx.query(
+      table,
+      where: 'organization_id = ?',
+      whereArgs: <Object?>[organizationId],
+    );
+    return <String, String>{
+      for (final Map<String, Object?> r in rows)
+        r['id'] as String: ((r['name'] as String?) ?? ''),
+    };
+  }
+
+  bool inDateRange(String? raw) {
+    final DateTime? d = raw == null ? null : DateTime.tryParse(raw);
+    if (d == null) return filter.fromDate == null && filter.toDate == null;
+    if (filter.fromDate != null && d.isBefore(filter.fromDate!)) return false;
+    if (filter.toDate != null && d.isAfter(filter.toDate!)) return false;
+    return true;
+  }
 
   switch (reportId) {
     case 'trial_balance':
@@ -523,6 +605,537 @@ Future<ReportTable> buildReportTable({
               (MapEntry<AccountType, Money> e) => <String>[
                 e.key.name,
                 f(e.value),
+              ],
+            )
+            .toList(),
+      );
+
+    case 'sales_report':
+    case 'purchase_report':
+      final bool isSales = reportId == 'sales_report';
+      final Map<String, String> contacts = await nameLookup('contacts');
+      final List<Map<String, Object?>> docs = await tx.query(
+        'documents',
+        where: 'organization_id = ?',
+        whereArgs: <Object?>[organizationId],
+        orderBy: 'date DESC, number DESC',
+      );
+      final Set<String> kinds = isSales
+          ? <String>{
+              DocumentKind.salesInvoice.code,
+              DocumentKind.creditNote.code,
+            }
+          : <String>{
+              DocumentKind.purchaseBill.code,
+              DocumentKind.debitNote.code,
+            };
+      final List<List<String>> rows = <List<String>>[];
+      Money netTotal = zero;
+      Money paidTotal = zero;
+      Money dueTotal = zero;
+      for (final Map<String, Object?> doc in docs) {
+        final String kind = (doc['kind'] as String?) ?? '';
+        if (!kinds.contains(kind)) continue;
+        if (!inDateRange(doc['date'] as String?)) continue;
+        if (filter.branchId != null && doc['branch_id'] != filter.branchId) {
+          continue;
+        }
+        if (doc['status'] == 'cancelled') continue;
+        final bool isReturn =
+            kind == DocumentKind.creditNote.code ||
+            kind == DocumentKind.debitNote.code;
+        final Money total = Money.tryParse(
+              doc['total'] as String?,
+              currency,
+            ) ??
+            zero;
+        final Money paid = Money.tryParse(
+              doc['amount_paid'] as String?,
+              currency,
+            ) ??
+            zero;
+        final Money outstanding = Money.tryParse(
+              doc['total'] as String?,
+              currency,
+            ) ==
+            null
+            ? zero
+            : Money.fromDecimal(
+                (Money.tryParse(doc['total'] as String?, currency) ?? zero)
+                        .amount -
+                    paid.amount,
+                currency,
+              );
+        final Money signed = isReturn ? -total : total;
+        netTotal += signed;
+        paidTotal += paid;
+        if (!isReturn) dueTotal += outstanding;
+        rows.add(<String>[
+          (doc['date'] as String?) ?? '',
+          (doc['number'] as String?) ?? '',
+          contacts[doc['contact_id']] ?? '',
+          isReturn
+              ? (isSales ? strings.creditNote : strings.debitNote)
+              : (isSales ? strings.invoice : strings.bill),
+          f(signed),
+          f(paid),
+          f(isReturn ? zero : outstanding),
+        ]);
+      }
+      return ReportTable(
+        title: title(reportId),
+        headers: <String>[
+          strings.date,
+          strings.documentNumber,
+          isSales ? strings.customer : strings.supplier,
+          strings.type,
+          strings.total,
+          strings.paidAmount,
+          strings.remainingAmount,
+        ],
+        rows: rows,
+        totals: <String>[
+          '',
+          strings.total,
+          '',
+          '',
+          f(netTotal),
+          f(paidTotal),
+          f(dueTotal),
+        ],
+      );
+
+    case 'customer_balances':
+    case 'supplier_balances':
+      final bool isCustomer = reportId == 'customer_balances';
+      final String kind = isCustomer
+          ? ContactKind.customer.name
+          : ContactKind.supplier.name;
+      final List<Map<String, Object?>> contacts = await tx.query(
+        'contacts',
+        where: 'organization_id = ? AND kind = ?',
+        whereArgs: <Object?>[organizationId, kind],
+        orderBy: 'name ASC',
+      );
+      final List<Map<String, Object?>> docs = await tx.query(
+        'documents',
+        where: 'organization_id = ?',
+        whereArgs: <Object?>[organizationId],
+      );
+      final Map<String, Money> balances = <String, Money>{};
+      for (final Map<String, Object?> contact in contacts) {
+        final String id = contact['id'] as String;
+        Money balance = Money.tryParse(
+              contact['opening_balance'] as String?,
+              currency,
+            ) ??
+            zero;
+        for (final Map<String, Object?> doc in docs) {
+          if (doc['contact_id'] != id) continue;
+          if (!inDateRange(doc['date'] as String?)) continue;
+          if (doc['status'] == 'cancelled') continue;
+          final String docKind = (doc['kind'] as String?) ?? '';
+          if (isCustomer) {
+            if (docKind != DocumentKind.salesInvoice.code &&
+                docKind != DocumentKind.creditNote.code) {
+              continue;
+            }
+            final Money total = Money.tryParse(
+                  doc['total'] as String?,
+                  currency,
+                ) ??
+                zero;
+            balance += docKind == DocumentKind.salesInvoice.code
+                ? total
+                : -total;
+          } else {
+            if (docKind != DocumentKind.purchaseBill.code &&
+                docKind != DocumentKind.debitNote.code) {
+              continue;
+            }
+            final Money total = Money.tryParse(
+                  doc['total'] as String?,
+                  currency,
+                ) ??
+                zero;
+            balance += docKind == DocumentKind.purchaseBill.code
+                ? total
+                : -total;
+          }
+        }
+        for (final Map<String, Object?> payment in await tx.query(
+          'payments',
+          where: 'organization_id = ? AND contact_id = ?',
+          whereArgs: <Object?>[organizationId, id],
+        )) {
+          if (!inDateRange(payment['date'] as String?)) continue;
+          final Money amount = Money.tryParse(
+                payment['amount'] as String?,
+                currency,
+              ) ??
+              zero;
+          final bool isReceipt =
+              payment['kind'] == PaymentKind.receipt.name;
+          if (isCustomer) {
+            balance += isReceipt ? -amount : amount;
+          } else {
+            balance += isReceipt ? amount : -amount;
+          }
+        }
+        balances[id] = balance;
+      }
+      final Map<String, String> nameById = <String, String>{
+        for (final Map<String, Object?> c in contacts)
+          c['id'] as String: (c['name'] as String?) ?? '',
+      };
+      final Map<String, String> phoneById = <String, String>{
+        for (final Map<String, Object?> c in contacts)
+          c['id'] as String: (c['phone'] as String?) ?? '',
+      };
+      Money totalBalance = zero;
+      final List<List<String>> rows = <List<String>>[];
+      for (final MapEntry<String, Money> entry in balances.entries) {
+        totalBalance += entry.value;
+        rows.add(<String>[
+          nameById[entry.key] ?? '',
+          phoneById[entry.key] ?? '',
+          f(entry.value),
+        ]);
+      }
+      return ReportTable(
+        title: title(reportId),
+        headers: <String>[strings.name, strings.phone, strings.balance],
+        rows: rows,
+        totals: <String>[strings.total, '', f(totalBalance)],
+      );
+
+    case 'inventory_valuation':
+    case 'low_stock_report':
+      final Map<String, String> products = await nameLookup('products');
+      final Map<String, String> warehouses = await nameLookup('warehouses');
+      final List<Map<String, Object?>> balances = await tx.query(
+        'stock_balances',
+        where: 'organization_id = ?',
+        whereArgs: <Object?>[organizationId],
+      );
+      if (reportId == 'inventory_valuation') {
+        Money totalValue = zero;
+        final List<List<String>> rows = <List<String>>[];
+        for (final Map<String, Object?> b in balances) {
+          final Decimal qty =
+              Decimal.tryParse((b['quantity'] as String?) ?? '0') ??
+              Decimal.zero;
+          final Money cost = Money.tryParse(
+                b['average_cost'] as String?,
+                currency,
+              ) ??
+              zero;
+          final Money value = cost * qty;
+          totalValue += value;
+          rows.add(<String>[
+            products[b['product_id']] ?? '',
+            warehouses[b['warehouse_id']] ?? '',
+            qty.toString(),
+            f(cost),
+            f(value),
+          ]);
+        }
+        return ReportTable(
+          title: title(reportId),
+          headers: <String>[
+            strings.product,
+            strings.warehouse,
+            strings.quantity,
+            strings.unitCost,
+            strings.balance,
+          ],
+          rows: rows,
+          totals: <String>['', '', '', strings.total, f(totalValue)],
+        );
+      }
+      final List<Map<String, Object?>> productRows = await tx.query(
+        'products',
+        where: 'organization_id = ? AND is_active = 1 AND track_inventory = 1',
+        whereArgs: <Object?>[organizationId],
+        orderBy: 'name ASC',
+      );
+      final Map<String, Decimal> quantities = <String, Decimal>{};
+      for (final Map<String, Object?> b in balances) {
+        final String productId = b['product_id'] as String;
+        quantities[productId] =
+            (quantities[productId] ?? Decimal.zero) +
+            (Decimal.tryParse((b['quantity'] as String?) ?? '0') ??
+                Decimal.zero);
+      }
+      final List<List<String>> rows = <List<String>>[];
+      for (final Map<String, Object?> p in productRows) {
+        final String id = p['id'] as String;
+        final Decimal qty = quantities[id] ?? Decimal.zero;
+        final Decimal reorder =
+            Decimal.tryParse((p['reorder_level'] as String?) ?? '5') ??
+            Decimal.fromInt(5);
+        if (qty > reorder) continue;
+        rows.add(<String>[
+          (p['name'] as String?) ?? '',
+          (p['sku'] as String?) ?? '',
+          qty.toString(),
+          reorder.toString(),
+        ]);
+      }
+      return ReportTable(
+        title: title(reportId),
+        headers: <String>[
+          strings.product,
+          strings.sku,
+          strings.quantity,
+          strings.reorderLevel,
+        ],
+        rows: rows,
+      );
+
+    case 'stock_movements_report':
+      final Map<String, String> products = await nameLookup('products');
+      final Map<String, String> warehouses = await nameLookup('warehouses');
+      final List<Map<String, Object?>> movements = await tx.query(
+        'stock_movements',
+        where: 'organization_id = ?',
+        whereArgs: <Object?>[organizationId],
+        orderBy: 'date DESC, created_at DESC',
+      );
+      final List<List<String>> rows = <List<String>>[];
+      for (final Map<String, Object?> m in movements) {
+        if (!inDateRange(m['date'] as String?)) continue;
+        final Money cost = Money.tryParse(
+              m['unit_cost'] as String?,
+              currency,
+            ) ??
+            zero;
+        final Money totalCost = Money.tryParse(
+              m['total_cost'] as String?,
+              currency,
+            ) ??
+            zero;
+        rows.add(<String>[
+          (m['date'] as String?) ?? '',
+          products[m['product_id']] ?? '',
+          warehouses[m['warehouse_id']] ?? '',
+          (m['movement_type'] as String?) ?? '',
+          (m['quantity'] as String?) ?? '0',
+          f(cost),
+          f(totalCost),
+        ]);
+      }
+      return ReportTable(
+        title: title(reportId),
+        headers: <String>[
+          strings.date,
+          strings.product,
+          strings.warehouse,
+          strings.movementType,
+          strings.quantity,
+          strings.unitCost,
+          strings.totalCost,
+        ],
+        rows: rows,
+      );
+
+    case 'tax_report':
+      final TrialBalance tb = await statements.trialBalance(
+        tx,
+        organizationId,
+        filter,
+      );
+      final List<TrialBalanceRow> taxRows = tb.rows
+          .where(
+            (TrialBalanceRow r) =>
+                r.account.subType == 'tax' ||
+                r.account.code == '2140' ||
+                r.account.code == '2150',
+          )
+          .toList();
+      return ReportTable(
+        title: title(reportId),
+        headers: <String>[
+          strings.code,
+          strings.name,
+          strings.debit,
+          strings.credit,
+          strings.balance,
+        ],
+        rows: taxRows
+            .map(
+              (TrialBalanceRow r) => <String>[
+                r.account.code,
+                r.account.name,
+                f(r.debit),
+                f(r.credit),
+                f(r.net),
+              ],
+            )
+            .toList(),
+      );
+
+    case 'hr_report':
+      final List<Map<String, Object?>> employees = await tx.query(
+        'employees',
+        where: 'organization_id = ?',
+        whereArgs: <Object?>[organizationId],
+        orderBy: 'name ASC',
+      );
+      return ReportTable(
+        title: title(reportId),
+        headers: <String>[
+          strings.code,
+          strings.name,
+          strings.department,
+          strings.salary,
+          strings.status,
+        ],
+        rows: employees
+            .map(
+              (Map<String, Object?> e) => <String>[
+                (e['code'] as String?) ?? '',
+                (e['name'] as String?) ?? '',
+                (e['department'] as String?) ?? '',
+                f(Money.tryParse(e['basic_salary'] as String?, currency) ?? zero),
+                ((e['is_active'] as int?) ?? 1) != 0
+                    ? strings.active
+                    : strings.inactive,
+              ],
+            )
+            .toList(),
+      );
+
+    case 'attendance_summary':
+      final List<Map<String, Object?>> records = await tx.query(
+        'attendance_records',
+        where: 'organization_id = ?',
+        whereArgs: <Object?>[organizationId],
+      );
+      final Map<String, int> counts = <String, int>{};
+      for (final Map<String, Object?> record in records) {
+        if (!inDateRange(record['date'] as String?)) continue;
+        final String status = (record['status'] as String?) ?? 'present';
+        counts[status] = (counts[status] ?? 0) + 1;
+      }
+      return ReportTable(
+        title: title(reportId),
+        headers: <String>[strings.status, strings.recordsCount],
+        rows: counts.entries
+            .map(
+              (MapEntry<String, int> e) => <String>[
+                e.key,
+                e.value.toString(),
+              ],
+            )
+            .toList(),
+      );
+
+    case 'loans_summary':
+      final Map<String, String> employees = await nameLookup('employees');
+      final List<Map<String, Object?>> loans = await tx.query(
+        'employee_loans',
+        where: 'organization_id = ?',
+        whereArgs: <Object?>[organizationId],
+        orderBy: 'date DESC',
+      );
+      final List<Map<String, Object?>> advances = await tx.query(
+        'employee_advances',
+        where: 'organization_id = ?',
+        whereArgs: <Object?>[organizationId],
+        orderBy: 'date DESC',
+      );
+      final List<List<String>> rows = <List<String>>[];
+      for (final Map<String, Object?> loan in loans) {
+        if (!inDateRange(loan['date'] as String?)) continue;
+        rows.add(<String>[
+          employees[loan['employee_id']] ?? '',
+          strings.employeeLoans,
+          (loan['date'] as String?) ?? '',
+          f(Money.tryParse(loan['amount'] as String?, currency) ?? zero),
+          f(Money.tryParse(loan['remaining'] as String?, currency) ?? zero),
+          (loan['status'] as String?) ?? '',
+        ]);
+      }
+      for (final Map<String, Object?> advance in advances) {
+        if (!inDateRange(advance['date'] as String?)) continue;
+        rows.add(<String>[
+          employees[advance['employee_id']] ?? '',
+          strings.advances,
+          (advance['date'] as String?) ?? '',
+          f(Money.tryParse(advance['amount'] as String?, currency) ?? zero),
+          f(Money.tryParse(advance['remaining'] as String?, currency) ?? zero),
+          (advance['status'] as String?) ?? '',
+        ]);
+      }
+      return ReportTable(
+        title: title(reportId),
+        headers: <String>[
+          strings.employee,
+          strings.type,
+          strings.date,
+          strings.amount,
+          strings.remainingAmount,
+          strings.status,
+        ],
+        rows: rows,
+      );
+
+    case 'payroll_summary':
+      final List<Map<String, Object?>> runs = await tx.query(
+        'payroll_runs',
+        where: 'organization_id = ?',
+        whereArgs: <Object?>[organizationId],
+        orderBy: 'start_date DESC',
+      );
+      return ReportTable(
+        title: title(reportId),
+        headers: <String>[
+          strings.period,
+          strings.grossPay,
+          strings.deductions,
+          strings.netPay,
+          strings.status,
+        ],
+        rows: runs
+            .map(
+              (Map<String, Object?> r) => <String>[
+                (r['period_name'] as String?) ?? '',
+                f(Money.tryParse(r['total_gross'] as String?, currency) ?? zero),
+                f(
+                  Money.tryParse(r['total_deductions'] as String?, currency) ??
+                      zero,
+                ),
+                f(Money.tryParse(r['total_net'] as String?, currency) ?? zero),
+                (r['status'] as String?) ?? '',
+              ],
+            )
+            .toList(),
+      );
+
+    case 'custom_report':
+      final TrialBalance tb = await statements.trialBalance(
+        tx,
+        organizationId,
+        filter,
+      );
+      return ReportTable(
+        title: title(reportId),
+        headers: <String>[
+          strings.code,
+          strings.name,
+          strings.debit,
+          strings.credit,
+          strings.balance,
+        ],
+        rows: tb.rows
+            .map(
+              (TrialBalanceRow r) => <String>[
+                r.account.code,
+                r.account.name,
+                f(r.debit),
+                f(r.credit),
+                f(r.net),
               ],
             )
             .toList(),

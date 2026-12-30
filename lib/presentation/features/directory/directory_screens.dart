@@ -122,7 +122,7 @@ class EmployeesScreen extends ConsumerWidget {
                               (row['department'] as String?) ?? '';
                           final Money? salary = Money.tryParse(
                             row['basic_salary'] as String?,
-                            (row['currency'] as String?) ?? 'SAR',
+                            (row['currency'] as String?) ?? 'YER',
                           );
                           return ListTile(
                             dense: true,

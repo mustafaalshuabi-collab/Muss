@@ -8,8 +8,8 @@ class Organization {
   const Organization({
     required this.id,
     required this.name,
-    this.baseCurrency = 'SAR',
-    this.functionalCurrency = 'SAR',
+    this.baseCurrency = 'YER',
+    this.functionalCurrency = 'YER',
     this.taxId = '',
     this.defaultValuation = InventoryValuationMethod.weightedAverage,
     this.allowNegativeStock = false,
@@ -42,8 +42,8 @@ class Organization {
   factory Organization.fromMap(Map<String, Object?> map) => Organization(
     id: map['id'] as String,
     name: map['name'] as String,
-    baseCurrency: (map['base_currency'] as String?) ?? 'SAR',
-    functionalCurrency: (map['functional_currency'] as String?) ?? 'SAR',
+    baseCurrency: (map['base_currency'] as String?) ?? 'YER',
+    functionalCurrency: (map['functional_currency'] as String?) ?? 'YER',
     taxId: (map['tax_id'] as String?) ?? '',
     defaultValuation: map['default_inventory_valuation'] == 'fifo'
         ? InventoryValuationMethod.fifo

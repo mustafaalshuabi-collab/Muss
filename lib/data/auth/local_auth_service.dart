@@ -1,5 +1,6 @@
 import 'package:muss/core/security/password_hasher.dart';
 import 'package:muss/core/storage/storage.dart';
+import 'package:muss/core/utils/id.dart';
 import 'package:muss/domain/entities/organization.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -56,12 +57,42 @@ class LocalAuthService {
       whereArgs: <Object?>[organizationId, normalized],
       limit: 1,
     );
-    if (rows.isEmpty) return null;
+    Future<void> record({
+      required bool success,
+      String userId = '',
+    }) async {
+      try {
+        await tx.insert('login_history', <String, Object?>{
+          'id': const IdGenerator().newId(),
+          'organization_id': organizationId,
+          'user_id': userId,
+          'email': normalized,
+          'success': success ? 1 : 0,
+          'device_info': 'local',
+          'created_at': DateTime.now().toUtc().toIso8601String(),
+        });
+      } on Exception {
+        // Login must never fail because an audit row could not be written.
+      }
+    }
+
+    if (rows.isEmpty) {
+      await record(success: false);
+      return null;
+    }
     final Map<String, Object?> row = rows.first;
-    if ((row['is_active'] as int?) == 0) return null;
+    final String userId = row['id'] as String;
+    if ((row['is_active'] as int?) == 0) {
+      await record(success: false, userId: userId);
+      return null;
+    }
     final String hash = (row['password_hash'] as String?) ?? '';
-    if (hash.isEmpty || !PasswordHasher.verify(password, hash)) return null;
-    await persistSession(row['id'] as String);
+    if (hash.isEmpty || !PasswordHasher.verify(password, hash)) {
+      await record(success: false, userId: userId);
+      return null;
+    }
+    await record(success: true, userId: userId);
+    await persistSession(userId);
     return AppUser.fromMap(row);
   }
 

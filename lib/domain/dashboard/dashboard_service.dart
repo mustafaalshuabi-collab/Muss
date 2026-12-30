@@ -41,11 +41,15 @@ class DashboardFilter {
   const DashboardFilter({
     this.preset = DashboardPeriodPreset.thisMonth,
     this.branchId,
+    this.warehouseId,
+    this.fiscalPeriodId,
     this.chartRange = ChartRange.month,
   });
 
   final DashboardPeriodPreset preset;
   final String? branchId;
+  final String? warehouseId;
+  final String? fiscalPeriodId;
   final ChartRange chartRange;
 }
 
@@ -196,6 +200,92 @@ class RecentJournalRow {
   final String status;
 }
 
+class InventoryValuationRow {
+  const InventoryValuationRow({
+    required this.productId,
+    required this.sku,
+    required this.name,
+    required this.quantity,
+    required this.unitCost,
+    required this.value,
+  });
+
+  final String productId;
+  final String sku;
+  final String name;
+  final Decimal quantity;
+  final Money unitCost;
+  final Money value;
+}
+
+class LowStockItem {
+  const LowStockItem({
+    required this.productId,
+    required this.sku,
+    required this.name,
+    required this.quantity,
+    required this.reorderLevel,
+  });
+
+  final String productId;
+  final String sku;
+  final String name;
+  final Decimal quantity;
+  final Decimal reorderLevel;
+}
+
+class ProductSalesRow {
+  const ProductSalesRow({
+    required this.productId,
+    required this.sku,
+    required this.name,
+    required this.quantity,
+    required this.sales,
+  });
+
+  final String productId;
+  final String sku;
+  final String name;
+  final Decimal quantity;
+  final Money sales;
+}
+
+class CustomerSalesRow {
+  const CustomerSalesRow({
+    required this.contactId,
+    required this.name,
+    required this.invoices,
+    required this.total,
+  });
+
+  final String contactId;
+  final String name;
+  final int invoices;
+  final Money total;
+}
+
+class ComparisonRow {
+  const ComparisonRow({
+    required this.label,
+    required this.start,
+    required this.end,
+    required this.revenue,
+    required this.expenses,
+    required this.netProfit,
+    required this.sales,
+    required this.purchases,
+  });
+
+  final String label;
+  final DateTime start;
+  final DateTime end;
+  final Money revenue;
+  final Money expenses;
+  final Money netProfit;
+  final Money sales;
+  final Money purchases;
+}
+
 class DashboardInsights {
   const DashboardInsights({
     required this.totalAssets,
@@ -271,6 +361,13 @@ class DashboardSnapshot {
     required this.alerts,
     required this.postedJournals,
     required this.openDocuments,
+    this.inventoryValuation = const <InventoryValuationRow>[],
+    this.lowStockItems = const <LowStockItem>[],
+    this.recentTransactions = const <RecentDocumentRow>[],
+    this.topSellingProducts = const <ProductSalesRow>[],
+    this.bestCustomers = const <CustomerSalesRow>[],
+    this.monthlyComparison = const <ComparisonRow>[],
+    this.yearlyComparison = const <ComparisonRow>[],
   });
 
   final Organization? organization;
@@ -292,6 +389,13 @@ class DashboardSnapshot {
   final List<DashboardAlert> alerts;
   final int postedJournals;
   final int openDocuments;
+  final List<InventoryValuationRow> inventoryValuation;
+  final List<LowStockItem> lowStockItems;
+  final List<RecentDocumentRow> recentTransactions;
+  final List<ProductSalesRow> topSellingProducts;
+  final List<CustomerSalesRow> bestCustomers;
+  final List<ComparisonRow> monthlyComparison;
+  final List<ComparisonRow> yearlyComparison;
 
   bool get isEmpty => postedJournals == 0 && openDocuments == 0;
 
@@ -430,7 +534,23 @@ class DashboardService {
     final DateTime today = dateOnly(now ?? DateTime.now());
     final String currency = organization.functionalCurrency;
     final Money zero = Money.zero(currency);
-    final DashboardWindow period = periodWindow(filter.preset, today);
+    final List<Map<String, Object?>> periods = await tx.query(
+      'financial_periods',
+      where: 'organization_id = ?',
+      whereArgs: <Object?>[organization.id],
+    );
+    DashboardWindow period = periodWindow(filter.preset, today);
+    if (filter.fiscalPeriodId != null) {
+      for (final Map<String, Object?> row in periods) {
+        if (row['id'] != filter.fiscalPeriodId) continue;
+        final DateTime? start = _parseDate(row['start_date']);
+        final DateTime? end = _parseDate(row['end_date']);
+        if (start != null && end != null && !end.isBefore(start)) {
+          period = DashboardWindow(from: start, to: end);
+        }
+        break;
+      }
+    }
     final DashboardWindow previous = previousWindow(period);
     final ReportFilter periodFilter = ReportFilter(
       fromDate: period.from,
@@ -497,6 +617,15 @@ class DashboardService {
       where: 'organization_id = ?',
       whereArgs: <Object?>[organization.id],
     );
+    final List<Map<String, Object?>> warehouseRows = await tx.query(
+      'warehouses',
+      where: 'organization_id = ?',
+      whereArgs: <Object?>[organization.id],
+    );
+    final Map<String, String?> warehouseBranches = <String, String?>{
+      for (final Map<String, Object?> row in warehouseRows)
+        row['id'] as String: row['branch_id'] as String?,
+    };
     final Map<String, String> cashNames = <String, String>{
       for (final Map<String, Object?> row in cashRows)
         row['id'] as String: (row['name'] as String?) ?? '',
@@ -543,6 +672,16 @@ class DashboardService {
       whereArgs: <Object?>[organization.id],
       orderBy: 'date DESC, created_at DESC',
     );
+    bool matchesWarehouse(Map<String, Object?> row) {
+      if (filter.warehouseId == null) return true;
+      return (row['warehouse_id'] as String?) == filter.warehouseId;
+    }
+
+    bool matchesDocumentFilters(Map<String, Object?> row) {
+      if (!_matchesBranch(row, filter.branchId)) return false;
+      return matchesWarehouse(row);
+    }
+
     bool paymentMatchesBranch(Map<String, Object?> row) {
       if (filter.branchId == null) return true;
       final String? documentId = row['document_id'] as String?;
@@ -591,7 +730,7 @@ class DashboardService {
         if (date == null) continue;
         final DateTime day = dateOnly(date);
         if (day.isBefore(from) || day.isAfter(to)) continue;
-        if (!_matchesBranch(row, filter.branchId)) continue;
+        if (!matchesDocumentFilters(row)) continue;
         final Money subtotal =
             Money.tryParse(row['subtotal'] as String?, currency) ?? zero;
         if (kind == DocumentKind.purchaseBill.code) {
@@ -845,7 +984,7 @@ class DashboardService {
         if (date == null) continue;
         final int index = bucketIndex(date);
         if (index < 0) continue;
-        if (!_matchesBranch(row, filter.branchId)) continue;
+        if (!matchesDocumentFilters(row)) continue;
         final Money subtotal =
             Money.tryParse(row['subtotal'] as String?, currency) ?? zero;
         if (kind == DocumentKind.purchaseBill.code) {
@@ -900,11 +1039,7 @@ class DashboardService {
           row,
           lines: const <DocumentLine>[],
         );
-        if (filter.branchId != null &&
-            document.branchId != null &&
-            document.branchId != filter.branchId) {
-          continue;
-        }
+        if (!matchesDocumentFilters(row)) continue;
         result.add(
           RecentDocumentRow(
             id: document.id,
@@ -994,7 +1129,7 @@ class DashboardService {
       final String status = (row['status'] as String?) ?? '';
       if (status == DocumentStatus.draft.name) openDocuments++;
       if (status == DocumentStatus.confirmed.name) openDocuments++;
-      if (!_matchesBranch(row, filter.branchId)) continue;
+      if (!matchesDocumentFilters(row)) continue;
       if (status == DocumentStatus.cancelled.name) continue;
       final String kind = (row['kind'] as String?) ?? '';
       final Money total =
@@ -1070,14 +1205,33 @@ class DashboardService {
       for (final Map<String, Object?> row in productRows)
         row['id'] as String: Product.fromMap(row),
     };
+    bool stockMatchesFilters(Map<String, Object?> row) {
+      final String? warehouseId = row['warehouse_id'] as String?;
+      if (filter.warehouseId != null && warehouseId != filter.warehouseId) {
+        return false;
+      }
+      if (filter.branchId != null && warehouseId != null) {
+        final String? branch = warehouseBranches[warehouseId];
+        if (branch != null && branch != filter.branchId) return false;
+      }
+      return true;
+    }
+
     final Map<String, Decimal> stockTotals = <String, Decimal>{};
+    final Map<String, Decimal> stockValues = <String, Decimal>{};
     final Set<String> negativeProducts = <String>{};
     for (final Map<String, Object?> row in stockRows) {
+      if (!stockMatchesFilters(row)) continue;
       final String productId = row['product_id'] as String;
       final Decimal quantity =
           Decimal.tryParse((row['quantity'] as String?) ?? '0') ?? Decimal.zero;
+      final Decimal averageCost =
+          Decimal.tryParse((row['average_cost'] as String?) ?? '0') ??
+          Decimal.zero;
       stockTotals[productId] =
           (stockTotals[productId] ?? Decimal.zero) + quantity;
+      stockValues[productId] =
+          (stockValues[productId] ?? Decimal.zero) + (quantity * averageCost);
       if (quantity < Decimal.zero) negativeProducts.add(productId);
     }
     int lowStock = 0;
@@ -1177,11 +1331,6 @@ class DashboardService {
       );
     }
 
-    final List<Map<String, Object?>> periods = await tx.query(
-      'financial_periods',
-      where: 'organization_id = ?',
-      whereArgs: <Object?>[organization.id],
-    );
     final DateTime closingHorizon = today.add(const Duration(days: 15));
     int closingPeriods = 0;
     for (final Map<String, Object?> period in periods) {
@@ -1206,6 +1355,316 @@ class DashboardService {
         )
         .length;
 
+    // Inventory valuation and low-stock detail cards.
+    final List<InventoryValuationRow> inventoryValuation =
+        <InventoryValuationRow>[];
+    final List<LowStockItem> lowStockItems = <LowStockItem>[];
+    for (final MapEntry<String, Decimal> entry in stockTotals.entries) {
+      final Product? product = productsById[entry.key];
+      if (product == null || !product.trackInventory) continue;
+      final Decimal quantity = entry.value;
+      final Decimal totalValue = stockValues[entry.key] ?? Decimal.zero;
+      final Decimal unitCost = quantity == Decimal.zero
+          ? Decimal.zero
+          : divideDecimal(totalValue, quantity, scale: 4);
+      inventoryValuation.add(
+        InventoryValuationRow(
+          productId: product.id,
+          sku: product.sku,
+          name: product.name,
+          quantity: quantity,
+          unitCost: Money.fromDecimal(unitCost, currency),
+          value: Money.fromDecimal(totalValue, currency),
+        ),
+      );
+      final Decimal reorder =
+          Decimal.tryParse(product.reorderLevel) ?? Decimal.fromInt(5);
+      if (quantity <= reorder) {
+        lowStockItems.add(
+          LowStockItem(
+            productId: product.id,
+            sku: product.sku,
+            name: product.name,
+            quantity: quantity,
+            reorderLevel: reorder,
+          ),
+        );
+      }
+    }
+    inventoryValuation.sort(
+      (InventoryValuationRow a, InventoryValuationRow b) =>
+          b.value.amount.compareTo(a.value.amount),
+    );
+    lowStockItems.sort(
+      (LowStockItem a, LowStockItem b) => a.quantity.compareTo(b.quantity),
+    );
+
+    // Combined recent document stream across all kinds.
+    DocumentKind? documentKindOf(String code) {
+      for (final DocumentKind kind in DocumentKind.values) {
+        if (kind.code == code) return kind;
+      }
+      return null;
+    }
+
+    final List<RecentDocumentRow> recentTransactions = <RecentDocumentRow>[];
+    for (final Map<String, Object?> row in allDocs) {
+      if (!matchesDocumentFilters(row)) continue;
+      final DocumentKind? kind = documentKindOf((row['kind'] as String?) ?? '');
+      if (kind == null) continue;
+      final BusinessDocument document = BusinessDocument.fromMap(
+        row,
+        lines: const <DocumentLine>[],
+      );
+      recentTransactions.add(
+        RecentDocumentRow(
+          id: document.id,
+          number: document.number,
+          contactName: contactNames[document.contactId] ?? document.contactId,
+          date: document.date,
+          total: document.total ?? zero,
+          status: document.status.name,
+          kind: kind,
+        ),
+      );
+      if (recentTransactions.length >= 10) break;
+    }
+
+    // Top-selling products and best customers from posted sales documents.
+    final List<Map<String, Object?>> docLineRows = await tx.query(
+      'document_lines',
+    );
+    final Map<String, List<Map<String, Object?>>> linesByDocument =
+        <String, List<Map<String, Object?>>>{};
+    for (final Map<String, Object?> line in docLineRows) {
+      final String? documentId = line['document_id'] as String?;
+      if (documentId == null) continue;
+      linesByDocument
+          .putIfAbsent(documentId, () => <Map<String, Object?>>[])
+          .add(line);
+    }
+    final Map<String, Decimal> soldQtyByProduct = <String, Decimal>{};
+    final Map<String, Money> salesByProduct = <String, Money>{};
+    final Map<String, String> productDescription = <String, String>{};
+    final Map<String, int> invoiceCountByContact = <String, int>{};
+    final Map<String, Money> salesByContact = <String, Money>{};
+    for (final Map<String, Object?> row in allDocs) {
+      if (!matchesDocumentFilters(row)) continue;
+      final String status = (row['status'] as String?) ?? '';
+      if (status == DocumentStatus.draft.name ||
+          status == DocumentStatus.cancelled.name) {
+        continue;
+      }
+      final String kind = (row['kind'] as String?) ?? '';
+      final bool isSale = kind == DocumentKind.salesInvoice.code;
+      final bool isReturn = kind == DocumentKind.creditNote.code;
+      if (!isSale && !isReturn) continue;
+      final DateTime? date = _parseDate(row['date']);
+      if (date == null) continue;
+      if (date.isBefore(period.from) || date.isAfter(period.to)) continue;
+      final String contactId = row['contact_id'] as String;
+      final Money total =
+          Money.tryParse(row['total'] as String?, currency) ?? zero;
+      final String documentId = row['id'] as String;
+      if (isSale) {
+        invoiceCountByContact[contactId] =
+            (invoiceCountByContact[contactId] ?? 0) + 1;
+        salesByContact[contactId] =
+            (salesByContact[contactId] ?? zero) + total;
+      } else {
+        salesByContact[contactId] =
+            (salesByContact[contactId] ?? zero) - total;
+      }
+      for (final Map<String, Object?> line
+          in linesByDocument[documentId] ?? const <Map<String, Object?>>[]) {
+        final String? productId = line['product_id'] as String?;
+        if (productId == null) continue;
+        final Decimal qty =
+            Decimal.tryParse((line['quantity'] as String?) ?? '0') ??
+            Decimal.zero;
+        final Money unitPrice =
+            Money.tryParse(line['unit_price'] as String?, currency) ?? zero;
+        final Money lineTotal =
+            Money.tryParse(line['line_total'] as String?, currency) ??
+            (unitPrice * qty);
+        final int sign = isReturn ? -1 : 1;
+        soldQtyByProduct[productId] =
+            (soldQtyByProduct[productId] ?? Decimal.zero) +
+            (qty * Decimal.fromInt(sign));
+        salesByProduct[productId] =
+            (salesByProduct[productId] ?? zero) + (lineTotal * Decimal.fromInt(sign));
+        productDescription.putIfAbsent(
+          productId,
+          () => (line['description'] as String?) ?? '',
+        );
+      }
+    }
+    final List<ProductSalesRow> topSellingProducts = <ProductSalesRow>[];
+    for (final MapEntry<String, Decimal> entry in soldQtyByProduct.entries) {
+      final Product? product = productsById[entry.key];
+      topSellingProducts.add(
+        ProductSalesRow(
+          productId: entry.key,
+          sku: product?.sku ?? '',
+          name:
+              product?.name ??
+              (productDescription[entry.key]?.isNotEmpty ?? false
+                  ? productDescription[entry.key]!
+                  : entry.key),
+          quantity: entry.value,
+          sales: salesByProduct[entry.key] ?? zero,
+        ),
+      );
+    }
+    topSellingProducts.sort(
+      (ProductSalesRow a, ProductSalesRow b) =>
+          b.sales.amount.compareTo(a.sales.amount),
+    );
+    final List<CustomerSalesRow> bestCustomers = <CustomerSalesRow>[];
+    for (final MapEntry<String, Money> entry in salesByContact.entries) {
+      bestCustomers.add(
+        CustomerSalesRow(
+          contactId: entry.key,
+          name: contactNames[entry.key] ?? entry.key,
+          invoices: invoiceCountByContact[entry.key] ?? 0,
+          total: entry.value,
+        ),
+      );
+    }
+    bestCustomers.sort(
+      (CustomerSalesRow a, CustomerSalesRow b) =>
+          b.total.amount.compareTo(a.total.amount),
+    );
+
+    // Monthly and yearly comparison series computed from posted journals.
+    List<ChartBucket> comparisonBuckets({
+      required int count,
+      required bool yearly,
+    }) {
+      final DateTime anchor = period.to;
+      final List<ChartBucket> result = <ChartBucket>[];
+      for (int offset = count - 1; offset >= 0; offset--) {
+        if (yearly) {
+          final int year = anchor.year - offset;
+          result.add(
+            ChartBucket(
+              start: DateTime(year, 1, 1),
+              end: DateTime(year, 12, 31),
+              label: '$year',
+            ),
+          );
+        } else {
+          final DateTime start = DateTime(anchor.year, anchor.month - offset, 1);
+          final DateTime end = DateTime(start.year, start.month + 1, 0);
+          result.add(
+            ChartBucket(
+              start: start,
+              end: end,
+              label:
+                  '${start.year}-${start.month.toString().padLeft(2, '0')}',
+            ),
+          );
+        }
+      }
+      return result;
+    }
+
+    Future<List<ComparisonRow>> buildComparisons(
+      List<ChartBucket> buckets,
+    ) async {
+      if (buckets.isEmpty) return const <ComparisonRow>[];
+      final int bucketCount = buckets.length;
+      final List<Money> rev = List<Money>.filled(bucketCount, zero);
+      final List<Money> exp = List<Money>.filled(bucketCount, zero);
+      final List<Money> sal = List<Money>.filled(bucketCount, zero);
+      final List<Money> pur = List<Money>.filled(bucketCount, zero);
+      int bucketIndex(DateTime date) {
+        final DateTime day = dateOnly(date);
+        for (int i = 0; i < buckets.length; i++) {
+          if (!day.isBefore(buckets[i].start) && !day.isAfter(buckets[i].end)) {
+            return i;
+          }
+        }
+        return -1;
+      }
+
+      final List<PostedLine> lines = await _statements.postedLines(
+        tx,
+        ReportFilter(
+          fromDate: buckets.first.start,
+          toDate: buckets.last.end,
+          branchId: filter.branchId,
+          currency: currency,
+        ),
+        organization.id,
+      );
+      final List<Account> accounts = await _statements.accounts(
+        tx,
+        organization.id,
+      );
+      final Map<String, Account> accountById = <String, Account>{
+        for (final Account account in accounts) account.id: account,
+      };
+      for (final PostedLine line in lines) {
+        final int index = bucketIndex(line.date);
+        if (index < 0) continue;
+        final Account? account = accountById[line.accountId];
+        if (account == null) continue;
+        if (account.type == AccountType.revenue) {
+          final Money movement = line.credit - line.debit;
+          rev[index] += movement;
+          if (account.subType != 'other') sal[index] += movement;
+        } else if (account.type == AccountType.cogs ||
+            account.type == AccountType.expense) {
+          exp[index] += line.debit - line.credit;
+        }
+      }
+      for (final Map<String, Object?> row in allDocs) {
+        if (!matchesDocumentFilters(row)) continue;
+        final String kind = (row['kind'] as String?) ?? '';
+        if (kind != DocumentKind.purchaseBill.code &&
+            kind != DocumentKind.debitNote.code) {
+          continue;
+        }
+        final String status = (row['status'] as String?) ?? '';
+        if (status == DocumentStatus.draft.name ||
+            status == DocumentStatus.cancelled.name) {
+          continue;
+        }
+        final DateTime? date = _parseDate(row['date']);
+        if (date == null) continue;
+        final int index = bucketIndex(date);
+        if (index < 0) continue;
+        final Money subtotal =
+            Money.tryParse(row['subtotal'] as String?, currency) ?? zero;
+        if (kind == DocumentKind.purchaseBill.code) {
+          pur[index] += subtotal;
+        } else {
+          pur[index] -= subtotal;
+        }
+      }
+      return <ComparisonRow>[
+        for (int i = 0; i < bucketCount; i++)
+          ComparisonRow(
+            label: buckets[i].label,
+            start: buckets[i].start,
+            end: buckets[i].end,
+            revenue: rev[i],
+            expenses: exp[i],
+            netProfit: rev[i] - exp[i],
+            sales: sal[i],
+            purchases: pur[i],
+          ),
+      ];
+    }
+
+    final List<ComparisonRow> monthlyComparison = await buildComparisons(
+      comparisonBuckets(count: 6, yearly: false),
+    );
+    final List<ComparisonRow> yearlyComparison = await buildComparisons(
+      comparisonBuckets(count: 3, yearly: true),
+    );
+
     return DashboardSnapshot(
       organization: organization,
       filter: filter,
@@ -1226,6 +1685,13 @@ class DashboardService {
       alerts: alerts,
       postedJournals: postedJournals,
       openDocuments: openDocuments,
+      inventoryValuation: inventoryValuation,
+      lowStockItems: lowStockItems,
+      recentTransactions: recentTransactions,
+      topSellingProducts: topSellingProducts,
+      bestCustomers: bestCustomers,
+      monthlyComparison: monthlyComparison,
+      yearlyComparison: yearlyComparison,
     );
   }
 

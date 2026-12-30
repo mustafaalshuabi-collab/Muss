@@ -138,7 +138,7 @@ void main() {
       manifest: testManifest(),
     );
 
-    expect(find.text('يتوفر تحديث جديد لتطبيق مُسّ!'), findsOneWidget);
+    expect(find.text('يتوفر تحديث جديد لتطبيق MUSS!'), findsOneWidget);
     expect(find.text('الإصدار الحالي'), findsOneWidget);
     expect(find.text('أحدث إصدار'), findsOneWidget);
     expect(find.text('ما الجديد'), findsOneWidget);

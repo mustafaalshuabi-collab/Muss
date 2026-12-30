@@ -10,6 +10,7 @@ import 'package:muss/domain/entities/commerce.dart';
 import 'package:muss/domain/entities/organization.dart';
 import 'package:muss/domain/services/document_service.dart';
 import 'package:muss/presentation/features/dashboard/dashboard_workflows.dart';
+import 'package:muss/presentation/features/workflows/workflow_dialogs.dart';
 import 'package:muss/presentation/providers/app_providers.dart';
 import 'package:muss/presentation/widgets/ui_kit.dart';
 
@@ -19,11 +20,13 @@ class PosData {
     required this.products,
     required this.warehouses,
     required this.currency,
+    this.sessions = const <Map<String, Object?>>[],
   });
 
   final List<Contact> customers;
   final List<Product> products;
   final List<Map<String, Object?>> warehouses;
+  final List<Map<String, Object?>> sessions;
   final String currency;
 }
 
@@ -36,7 +39,7 @@ final posDataProvider = FutureProvider<PosData>((ref) async {
       customers: <Contact>[],
       products: <Product>[],
       warehouses: <Map<String, Object?>>[],
-      currency: 'SAR',
+      currency: 'YER',
     );
   }
   final List<Map<String, Object?>> customerRows = await storage.query(
@@ -57,10 +60,17 @@ final posDataProvider = FutureProvider<PosData>((ref) async {
     whereArgs: <Object?>[org.id],
     orderBy: 'name ASC',
   );
+  final List<Map<String, Object?>> sessionRows = await storage.query(
+    'pos_sessions',
+    where: "organization_id = ? AND status = 'open'",
+    whereArgs: <Object?>[org.id],
+    orderBy: 'opened_at DESC',
+  );
   return PosData(
     customers: customerRows.map(Contact.fromMap).toList(growable: false),
     products: productRows.map(Product.fromMap).toList(growable: false),
     warehouses: warehouseRows,
+    sessions: sessionRows,
     currency: org.functionalCurrency,
   );
 });
@@ -83,6 +93,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   final List<_PosCartLine> _cart = <_PosCartLine>[];
   String? _customerId;
   String? _warehouseId;
+  String? _sessionId;
   bool _busy = false;
 
   void _addToCart(Product product) {
@@ -130,8 +141,22 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       showFailure(context, Exception(s.noCustomersHint));
       return;
     }
+    final String? sessionId =
+        _sessionId ??
+        (data.sessions.isEmpty
+            ? null
+            : data.sessions.first['id'] as String?);
+    if (sessionId == null) {
+      showFailure(context, Exception(s.sessionRequired));
+      return;
+    }
     final Organization? org = await ref.read(activeOrganizationProvider.future);
     if (org == null || !mounted) return;
+    final String? warehouseId =
+        _warehouseId ??
+        (data.warehouses.isEmpty
+            ? null
+            : data.warehouses.first['id'] as String?);
     setState(() => _busy = true);
     try {
       final Storage storage = await ref.read(storageProvider.future);
@@ -161,7 +186,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                 contactId: customerId,
                 date: DateTime.now(),
                 branchId: branchId,
-                warehouseId: _warehouseId,
+                warehouseId: warehouseId,
                 lines: _cart
                     .map(
                       (_PosCartLine line) => DocumentLineInput(
@@ -177,6 +202,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                     .toList(growable: false),
                 currency: org.functionalCurrency,
                 createdBy: user?.id ?? '',
+                posSessionId: sessionId,
                 idempotencyKey: idempotencyKey,
               ),
             );
@@ -217,6 +243,11 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                 ? null
                 : data.warehouses.first['id'] as String);
         final Money subtotal = _subtotal(data.currency);
+        final String? sessionId =
+            _sessionId ??
+            (data.sessions.isEmpty
+                ? null
+                : data.sessions.first['id'] as String?);
         return LayoutBuilder(
           builder: (BuildContext context, BoxConstraints constraints) {
             final bool wide = constraints.maxWidth >= 900;
@@ -287,6 +318,73 @@ class _PosScreenState extends ConsumerState<PosScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
+                  if (data.sessions.isEmpty)
+                    OutlinedButton.icon(
+                      onPressed: () =>
+                          showOpenPosSessionDialog(context, ref),
+                      icon: const Icon(Icons.lock_open_outlined),
+                      label: Text(s.openSession),
+                    )
+                  else ...<Widget>[
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: DropdownButtonFormField<String>(
+                            initialValue: sessionId,
+                            isExpanded: true,
+                            decoration: InputDecoration(
+                              labelText: s.salesSessions,
+                            ),
+                            items: data.sessions
+                                .map(
+                                  (Map<String, Object?> session) =>
+                                      DropdownMenuItem<String>(
+                                        value: session['id'] as String,
+                                        child: Text(
+                                          '${(session['cashier_name'] as String?) ?? ''} · ${(session['terminal_name'] as String?) ?? ''}',
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                )
+                                .toList(),
+                            onChanged: (String? value) =>
+                                setState(() => _sessionId = value),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: s.closeSession,
+                          icon: const Icon(Icons.lock_outline),
+                          onPressed: () {
+                            final Map<String, Object?>? selected =
+                                data.sessions
+                                    .where(
+                                      (Map<String, Object?> item) =>
+                                          item['id'] == sessionId,
+                                    )
+                                    .cast<Map<String, Object?>?>()
+                                    .firstWhere(
+                                      (Map<String, Object?>? item) =>
+                                          item != null,
+                                      orElse: () => null,
+                                    );
+                            if (selected != null) {
+                              showClosePosSessionDialog(
+                                context,
+                                ref,
+                                selected,
+                              );
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      s.cashExpectedNote,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                  const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
                     initialValue: customerId,
                     isExpanded: true,
@@ -391,8 +489,18 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                     ],
                   ),
                   const SizedBox(height: 12),
+                  if (data.sessions.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        s.sessionRequired,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ),
                   FilledButton.icon(
-                    onPressed: _busy || _cart.isEmpty
+                    onPressed: _busy || _cart.isEmpty || sessionId == null
                         ? null
                         : () => _checkout(data),
                     icon: const Icon(Icons.point_of_sale_outlined),

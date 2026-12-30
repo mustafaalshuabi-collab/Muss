@@ -19,10 +19,13 @@ import 'package:muss/domain/accounting/inventory_service.dart';
 import 'package:muss/domain/accounting/journal_engine.dart';
 import 'package:muss/domain/accounting/tax_engine.dart';
 import 'package:muss/domain/dashboard/dashboard_service.dart';
+import 'package:muss/domain/entities/accounting.dart';
+import 'package:muss/domain/entities/commerce.dart';
 import 'package:muss/domain/entities/organization.dart';
 import 'package:muss/domain/services/budget_service.dart';
 import 'package:muss/domain/services/document_service.dart';
 import 'package:muss/domain/services/expense_service.dart';
+import 'package:muss/domain/services/extended_service.dart';
 import 'package:muss/domain/services/fixed_asset_service.dart';
 import 'package:muss/domain/services/payment_service.dart';
 import 'package:muss/domain/services/payroll_service.dart';
@@ -77,6 +80,15 @@ final expenseServiceProvider = Provider<ExpenseService>(
     journalEngine: ref.watch(journalEngineProvider),
   ),
 );
+final extendedServiceProvider = Provider<ExtendedService>(
+  (ref) => ExtendedService(
+    ref.watch(idGeneratorProvider),
+    journalEngine: ref.watch(journalEngineProvider),
+    inventoryService: ref.watch(inventoryServiceProvider),
+    statements: ref.watch(statementsProvider),
+  ),
+);
+
 
 /// Bumped after any local mutation so feature lists and the dashboard refresh.
 class DataRevisionNotifier extends Notifier<int> {
@@ -125,18 +137,40 @@ class DashboardFilterNotifier extends Notifier<DashboardFilter> {
   void setPreset(DashboardPeriodPreset preset) => state = DashboardFilter(
     preset: preset,
     branchId: state.branchId,
+    warehouseId: state.warehouseId,
+    fiscalPeriodId: state.fiscalPeriodId,
     chartRange: state.chartRange,
   );
 
   void setBranch(String? branchId) => state = DashboardFilter(
     preset: state.preset,
     branchId: branchId,
+    warehouseId: state.warehouseId,
+    fiscalPeriodId: state.fiscalPeriodId,
+    chartRange: state.chartRange,
+  );
+
+  void setWarehouse(String? warehouseId) => state = DashboardFilter(
+    preset: state.preset,
+    branchId: state.branchId,
+    warehouseId: warehouseId,
+    fiscalPeriodId: state.fiscalPeriodId,
+    chartRange: state.chartRange,
+  );
+
+  void setFiscalPeriod(String? fiscalPeriodId) => state = DashboardFilter(
+    preset: state.preset,
+    branchId: state.branchId,
+    warehouseId: state.warehouseId,
+    fiscalPeriodId: fiscalPeriodId,
     chartRange: state.chartRange,
   );
 
   void setChartRange(ChartRange range) => state = DashboardFilter(
     preset: state.preset,
     branchId: state.branchId,
+    warehouseId: state.warehouseId,
+    fiscalPeriodId: state.fiscalPeriodId,
     chartRange: range,
   );
 }
@@ -187,6 +221,36 @@ final branchesProvider = FutureProvider<List<Branch>>((ref) async {
     orderBy: 'name ASC',
   );
   return rows.map(Branch.fromMap).toList(growable: false);
+});
+
+final warehousesProvider = FutureProvider<List<Warehouse>>((ref) async {
+  final Storage storage = await ref.watch(storageProvider.future);
+  final Organization? org = await ref.watch(activeOrganizationProvider.future);
+  if (org == null) return const <Warehouse>[];
+  ref.watch(dataRevisionProvider);
+  final List<Map<String, Object?>> rows = await storage.query(
+    'warehouses',
+    where: 'organization_id = ? AND is_active = 1',
+    whereArgs: <Object?>[org.id],
+    orderBy: 'name ASC',
+  );
+  return rows.map(Warehouse.fromMap).toList(growable: false);
+});
+
+final financialPeriodsProvider = FutureProvider<List<FinancialPeriod>>((
+  ref,
+) async {
+  final Storage storage = await ref.watch(storageProvider.future);
+  final Organization? org = await ref.watch(activeOrganizationProvider.future);
+  if (org == null) return const <FinancialPeriod>[];
+  ref.watch(dataRevisionProvider);
+  final List<Map<String, Object?>> rows = await storage.query(
+    'financial_periods',
+    where: 'organization_id = ?',
+    whereArgs: <Object?>[org.id],
+    orderBy: 'start_date DESC',
+  );
+  return rows.map(FinancialPeriod.fromMap).toList(growable: false);
 });
 
 final budgetServiceProvider = Provider<BudgetService>(

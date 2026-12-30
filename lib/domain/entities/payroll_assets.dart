@@ -11,7 +11,7 @@ class Employee {
     this.phone = '',
     this.department = '',
     this.basicSalary,
-    this.currency = 'SAR',
+    this.currency = 'YER',
     this.hireDate,
     this.isActive = true,
   });
@@ -43,7 +43,7 @@ class Employee {
   };
 
   factory Employee.fromMap(Map<String, Object?> map) {
-    final String currency = (map['currency'] as String?) ?? 'SAR';
+    final String currency = (map['currency'] as String?) ?? 'YER';
     return Employee(
       id: map['id'] as String,
       organizationId: map['organization_id'] as String,
@@ -235,7 +235,7 @@ class FixedAsset {
   };
 
   factory FixedAsset.fromMap(Map<String, Object?> map) {
-    const String currency = 'SAR';
+    const String currency = 'YER';
     return FixedAsset(
       id: map['id'] as String,
       organizationId: map['organization_id'] as String,

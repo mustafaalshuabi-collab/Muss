@@ -559,7 +559,7 @@ class JournalEngine {
       limit: 1,
     );
     if (rows.isEmpty) throw const NotFoundFailure('Journal entry not found');
-    final String currency = (rows.first['currency'] as String?) ?? 'SAR';
+    final String currency = (rows.first['currency'] as String?) ?? 'YER';
     final List<Map<String, Object?>> lineRows = await tx.query(
       'journal_lines',
       where: 'journal_entry_id = ?',

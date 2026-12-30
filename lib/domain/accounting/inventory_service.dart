@@ -80,7 +80,10 @@ class InventoryService {
     }
     final String orgId = organization.id;
     final String currency = unitCost.currency;
-    final bool inflow = _isInflow(type);
+    // Adjustments carry their own direction in the sign of the quantity.
+    final bool inflow = type == StockMovementType.adjustment
+        ? quantity > Decimal.zero
+        : _isInflow(type);
     final Decimal signed = inflow ? quantity.abs() : -quantity.abs();
     final Decimal current = await quantityOnHand(
       tx,

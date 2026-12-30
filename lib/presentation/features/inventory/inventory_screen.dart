@@ -17,7 +17,7 @@ class InventoryOverview {
     required this.balances,
     required this.warehouses,
     required this.recentMovements,
-    this.currency = 'SAR',
+    this.currency = 'YER',
   });
 
   final List<Product> products;

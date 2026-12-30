@@ -34,7 +34,7 @@ void main() {
         (await storage.query('currencies')).length,
         greaterThanOrEqualTo(11),
       );
-      expect(DatabaseSchema.version, 2);
+      expect(DatabaseSchema.version, 3);
 
       final Organization org = await const SetupService(testIds)
           .createOrganization(storage, name: 'SQLite Co', baseCurrency: 'SAR');
@@ -169,7 +169,7 @@ void main() {
       final List<Map<String, Object?>> versionRows = await storage.rawQuery(
         'PRAGMA user_version',
       );
-      expect(versionRows.single['user_version'], 2);
+      expect(versionRows.single['user_version'], 3);
 
       final List<Map<String, Object?>> products = await storage.query(
         'products',

@@ -9,6 +9,7 @@ import 'package:muss/core/security/password_hasher.dart';
 import 'package:muss/core/storage/storage.dart';
 import 'package:muss/core/theme/app_theme.dart';
 import 'package:muss/domain/dashboard/dashboard_service.dart';
+import 'package:muss/domain/entities/accounting.dart';
 import 'package:muss/domain/entities/commerce.dart';
 import 'package:muss/domain/entities/organization.dart';
 import 'package:muss/presentation/features/dashboard/dashboard_charts.dart';
@@ -325,6 +326,14 @@ class DashboardScreen extends ConsumerWidget {
         _ReportShortcutsSection(snapshot: snap),
         SizedBox(height: gap),
         _RecentActivitySection(snapshot: snap, locale: locale),
+        SizedBox(height: gap),
+        _InventoryOverviewSection(snapshot: snap, locale: locale),
+        SizedBox(height: gap),
+        _SalesRankingSection(snapshot: snap, locale: locale),
+        SizedBox(height: gap),
+        _ComparisonSection(snapshot: snap, locale: locale),
+        SizedBox(height: gap),
+        _RecentTransactionsSection(snapshot: snap, locale: locale),
       ],
     ];
     return ListView(
@@ -352,14 +361,14 @@ class DashboardScreen extends ConsumerWidget {
     );
     final TextEditingController passwordController = TextEditingController();
     const List<String> currencies = <String>[
-      'SAR',
+      'YER',
       'USD',
       'AED',
       'EUR',
       'GBP',
       'KWD',
     ];
-    String baseCurrency = 'SAR';
+    String baseCurrency = 'YER';
     final int year = DateTime.now().year;
     final bool created =
         await showDialog<bool>(
@@ -1010,7 +1019,7 @@ class _InsightsSection extends StatelessWidget {
         ? AppColors.success
         : AppColors.danger;
     return SectionCard(
-      title: s.accountingInsights,
+      title: s.financialIndicators,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -1595,6 +1604,244 @@ class _RecentActivitySection extends StatelessWidget {
   }
 }
 
+class _InventoryOverviewSection extends StatelessWidget {
+  const _InventoryOverviewSection({
+    required this.snapshot,
+    required this.locale,
+  });
+
+  final DashboardSnapshot snapshot;
+  final String locale;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppStrings s = AppLocalizations.of(context);
+    final List<Widget> cards = <Widget>[
+      DashboardTableCard(
+        title: s.inventoryValuation,
+        icon: Icons.warehouse_outlined,
+        columns: <String>[
+          s.product,
+          s.sku,
+          s.quantity,
+          s.unitCost,
+          s.value,
+        ],
+        rows: snapshot.inventoryValuation
+            .take(8)
+            .map(
+              (InventoryValuationRow row) => <String>[
+                row.name,
+                row.sku,
+                row.quantity.toString(),
+                row.unitCost.format(locale: locale),
+                row.value.format(locale: locale),
+              ],
+            )
+            .toList(),
+        emptyMessage: s.noRecords,
+        viewAllLabel: s.viewAll,
+        onViewAll: () => context.go(AppRoutes.inventory),
+      ),
+      DashboardTableCard(
+        title: s.lowStockAlerts,
+        icon: Icons.warning_amber_outlined,
+        columns: <String>[s.product, s.sku, s.quantity, s.reorderLevel],
+        rows: snapshot.lowStockItems
+            .take(8)
+            .map(
+              (LowStockItem row) => <String>[
+                row.name,
+                row.sku,
+                row.quantity.toString(),
+                row.reorderLevel.toString(),
+              ],
+            )
+            .toList(),
+        emptyMessage: s.allClearStock,
+        viewAllLabel: s.viewAll,
+        onViewAll: () => context.go(AppRoutes.lowStock),
+      ),
+    ];
+    return _ResponsiveCardGrid(cards: cards);
+  }
+}
+
+class _SalesRankingSection extends StatelessWidget {
+  const _SalesRankingSection({
+    required this.snapshot,
+    required this.locale,
+  });
+
+  final DashboardSnapshot snapshot;
+  final String locale;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppStrings s = AppLocalizations.of(context);
+    final List<Widget> cards = <Widget>[
+      DashboardTableCard(
+        title: s.topSellingProducts,
+        icon: Icons.leaderboard_outlined,
+        columns: <String>[s.product, s.sku, s.quantitySold, s.salesValue],
+        rows: snapshot.topSellingProducts
+            .take(8)
+            .map(
+              (ProductSalesRow row) => <String>[
+                row.name,
+                row.sku,
+                row.quantity.toString(),
+                row.sales.format(locale: locale),
+              ],
+            )
+            .toList(),
+        emptyMessage: s.noSalesYet,
+        viewAllLabel: s.viewAll,
+        onViewAll: () => _openReport(context, snapshot, 'sales_report'),
+      ),
+      DashboardTableCard(
+        title: s.bestCustomers,
+        icon: Icons.emoji_events_outlined,
+        columns: <String>[s.customer, s.invoicesCount, s.totalSpent],
+        rows: snapshot.bestCustomers
+            .take(8)
+            .map(
+              (CustomerSalesRow row) => <String>[
+                row.name,
+                row.invoices.toString(),
+                row.total.format(locale: locale),
+              ],
+            )
+            .toList(),
+        emptyMessage: s.noCustomersYet,
+        viewAllLabel: s.viewAll,
+        onViewAll: () => _openReport(context, snapshot, 'customer_balances'),
+      ),
+    ];
+    return _ResponsiveCardGrid(cards: cards);
+  }
+}
+
+class _ComparisonSection extends StatelessWidget {
+  const _ComparisonSection({
+    required this.snapshot,
+    required this.locale,
+  });
+
+  final DashboardSnapshot snapshot;
+  final String locale;
+
+  List<List<String>> rowsFor(List<ComparisonRow> rows) => rows
+      .map(
+        (ComparisonRow row) => <String>[
+          row.label,
+          row.revenue.format(locale: locale),
+          row.expenses.format(locale: locale),
+          row.netProfit.format(locale: locale),
+          row.purchases.format(locale: locale),
+        ],
+      )
+      .toList();
+
+  @override
+  Widget build(BuildContext context) {
+    final AppStrings s = AppLocalizations.of(context);
+    final List<String> columns = <String>[
+      s.period,
+      s.revenueShort,
+      s.expensesShort,
+      s.netProfitShort,
+      s.purchases,
+    ];
+    final List<Widget> cards = <Widget>[
+      DashboardTableCard(
+        title: s.monthlyComparison,
+        icon: Icons.calendar_month_outlined,
+        columns: columns,
+        rows: rowsFor(snapshot.monthlyComparison),
+        emptyMessage: s.noRecentActivity,
+        viewAllLabel: s.viewAll,
+        onViewAll: () => _openReport(context, snapshot, 'income_statement'),
+      ),
+      DashboardTableCard(
+        title: s.yearlyComparison,
+        icon: Icons.calendar_today_outlined,
+        columns: columns,
+        rows: rowsFor(snapshot.yearlyComparison),
+        emptyMessage: s.noRecentActivity,
+        viewAllLabel: s.viewAll,
+        onViewAll: () => _openReport(context, snapshot, 'income_statement'),
+      ),
+    ];
+    return _ResponsiveCardGrid(cards: cards);
+  }
+}
+
+class _RecentTransactionsSection extends StatelessWidget {
+  const _RecentTransactionsSection({
+    required this.snapshot,
+    required this.locale,
+  });
+
+  final DashboardSnapshot snapshot;
+  final String locale;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppStrings s = AppLocalizations.of(context);
+    return DashboardTableCard(
+      title: s.recentTransactions,
+      icon: Icons.swap_horiz_outlined,
+      columns: <String>[
+        s.reference,
+        s.customer,
+        s.date,
+        s.amount,
+        s.status,
+      ],
+      rows: snapshot.recentTransactions
+          .map(
+            (RecentDocumentRow row) => <String>[
+              row.number,
+              row.contactName,
+              formatDate(row.date, locale),
+              row.total.format(locale: locale),
+              _docStatus(s, row.status),
+            ],
+          )
+          .toList(),
+      emptyMessage: s.noRecentActivity,
+      viewAllLabel: s.viewAll,
+      onViewAll: () => context.go(AppRoutes.sales),
+    );
+  }
+}
+
+class _ResponsiveCardGrid extends StatelessWidget {
+  const _ResponsiveCardGrid({required this.cards});
+
+  final List<Widget> cards;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final bool two = constraints.maxWidth >= 980;
+        final double width = two
+            ? (constraints.maxWidth - 14) / 2
+            : constraints.maxWidth;
+        return Wrap(
+          spacing: 14,
+          runSpacing: 14,
+          children: cards
+              .map((Widget card) => SizedBox(width: width, child: card))
+              .toList(),
+        );
+      },
+    );
+  }
+}
+
 class _DashboardHeader extends ConsumerStatefulWidget {
   const _DashboardHeader({required this.snapshot});
 
@@ -1659,6 +1906,10 @@ class _DashboardHeaderState extends ConsumerState<_DashboardHeader> {
     final AppUser? user = ref.watch(currentUserProvider);
     final List<Branch> branches =
         ref.watch(branchesProvider).value ?? const <Branch>[];
+    final List<Warehouse> warehouses =
+        ref.watch(warehousesProvider).value ?? const <Warehouse>[];
+    final List<FinancialPeriod> fiscalPeriods =
+        ref.watch(financialPeriodsProvider).value ?? const <FinancialPeriod>[];
     final ThemeMode themeMode = ref.watch(themeModeProvider);
     final List<DashboardAlert> alerts = snap.alerts;
     final int unread = alerts
@@ -1669,6 +1920,24 @@ class _DashboardHeaderState extends ConsumerState<_DashboardHeader> {
       for (final Branch branch in branches) {
         if (branch.id == snap.filter.branchId) {
           branchLabel = branch.name;
+          break;
+        }
+      }
+    }
+    String warehouseLabel = s.allWarehouses;
+    if (snap.filter.warehouseId != null) {
+      for (final Warehouse warehouse in warehouses) {
+        if (warehouse.id == snap.filter.warehouseId) {
+          warehouseLabel = warehouse.name;
+          break;
+        }
+      }
+    }
+    String fiscalPeriodLabel = s.allPeriods;
+    if (snap.filter.fiscalPeriodId != null) {
+      for (final FinancialPeriod period in fiscalPeriods) {
+        if (period.id == snap.filter.fiscalPeriodId) {
+          fiscalPeriodLabel = period.name;
           break;
         }
       }
@@ -1893,6 +2162,27 @@ class _DashboardHeaderState extends ConsumerState<_DashboardHeader> {
                 onSelected: (String value) =>
                     _gotoBranch(context, ref, value.isEmpty ? null : value),
               ),
+              _HeaderMenuPill<String>(
+                icon: Icons.warehouse_outlined,
+                label: warehouseLabel,
+                tooltip: s.warehouse,
+                value: snap.filter.warehouseId ?? '',
+                items: <PopupMenuItem<String>>[
+                  PopupMenuItem<String>(
+                    value: '',
+                    child: Text(s.allWarehouses),
+                  ),
+                  ...warehouses.map(
+                    (Warehouse warehouse) => PopupMenuItem<String>(
+                      value: warehouse.id,
+                      child: Text(warehouse.name),
+                    ),
+                  ),
+                ],
+                onSelected: (String value) => ref
+                    .read(dashboardFilterProvider.notifier)
+                    .setWarehouse(value.isEmpty ? null : value),
+              ),
               _HeaderMenuPill<DashboardPeriodPreset>(
                 icon: Icons.event_outlined,
                 label: periodLabel,
@@ -1918,6 +2208,24 @@ class _DashboardHeaderState extends ConsumerState<_DashboardHeader> {
                 ],
                 onSelected: (DashboardPeriodPreset value) =>
                     ref.read(dashboardFilterProvider.notifier).setPreset(value),
+              ),
+              _HeaderMenuPill<String>(
+                icon: Icons.date_range_outlined,
+                label: fiscalPeriodLabel,
+                tooltip: s.fiscalPeriods,
+                value: snap.filter.fiscalPeriodId ?? '',
+                items: <PopupMenuItem<String>>[
+                  PopupMenuItem<String>(value: '', child: Text(s.allPeriods)),
+                  ...fiscalPeriods.map(
+                    (FinancialPeriod period) => PopupMenuItem<String>(
+                      value: period.id,
+                      child: Text(period.name),
+                    ),
+                  ),
+                ],
+                onSelected: (String value) => ref
+                    .read(dashboardFilterProvider.notifier)
+                    .setFiscalPeriod(value.isEmpty ? null : value),
               ),
               PopupMenuButton<String>(
                 tooltip: s.quickAccess,

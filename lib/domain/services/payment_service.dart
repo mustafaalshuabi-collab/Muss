@@ -30,7 +30,7 @@ class PaymentService {
     required Money amount,
     required String cashAccountId,
     String? documentId,
-    String currency = 'SAR',
+    String currency = 'YER',
     String? exchangeRate,
     String reference = '',
     String notes = '',

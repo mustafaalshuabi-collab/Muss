@@ -363,19 +363,19 @@ void main() {
     const List<String> groups = <String>[
       'DASHBOARD',
       'SALES',
-      'POINT OF SALE',
+      'POS',
       'INVENTORY',
       'PURCHASES',
-      'CUSTOMERS',
-      'SUPPLIERS',
-      'FINANCE & TREASURY',
+      'FINANCE',
       'ACCOUNTING',
-      'REPORTS',
       'HR',
-      'BRANCHES',
+      'REPORTS',
       'USERS & PERMISSIONS',
+      'BRANCHES',
       'TEMPLATES',
       'SETTINGS',
+      "WHAT'S NEW",
+      'TECHNICAL SUPPORT',
     ];
     for (final String group in groups) {
       expect(
