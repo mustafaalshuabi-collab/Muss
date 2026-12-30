@@ -497,11 +497,7 @@ class ExtendedService {
       where: periodId == null
           ? 'organization_id = ? AND account_id = ? AND period_id IS NULL'
           : 'organization_id = ? AND account_id = ? AND period_id = ?',
-      whereArgs: <Object?>[
-        organizationId,
-        accountId,
-        ?periodId,
-      ],
+      whereArgs: <Object?>[organizationId, accountId, ?periodId],
       limit: 1,
     );
     if (existing.isNotEmpty && existing.first['journal_entry_id'] != null) {

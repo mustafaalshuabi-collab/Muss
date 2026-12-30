@@ -1917,11 +1917,7 @@ class LowStockScreen extends ConsumerWidget {
 // ---------------------------------------------------------------------------
 
 class _SettingDef {
-  const _SettingDef(
-    this.key,
-    this.label, {
-    this.isBool = false,
-  });
+  const _SettingDef(this.key, this.label, {this.isBool = false});
 
   final String key;
   final String Function(AppStrings s) label;
