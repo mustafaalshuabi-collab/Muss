@@ -37,7 +37,7 @@ void main() {
       expect(DatabaseSchema.version, 3);
 
       final Organization org = await const SetupService(testIds)
-          .createOrganization(storage, name: 'SQLite Co', baseCurrency: 'SAR');
+          .createOrganization(storage, name: 'SQLite Co', baseCurrency: 'YER');
       expect(await storage.query('accounts'), isNotEmpty);
 
       await postSimpleJournal(
@@ -48,7 +48,7 @@ void main() {
         amount: money('2500.00'),
       );
       final TrialBalance tb = await const FinancialStatementService()
-          .trialBalance(storage, org.id, const ReportFilter(currency: 'SAR'));
+          .trialBalance(storage, org.id, const ReportFilter(currency: 'YER'));
       expect(tb.isBalanced, isTrue);
       expect(tb.totalDebit, money('2500.00'));
 
@@ -64,7 +64,7 @@ void main() {
           'credit_base': '0.00',
           'memo': '',
           'line_no': 99,
-          'currency': 'SAR',
+          'currency': 'YER',
         }),
         throwsA(anything),
       );
@@ -81,7 +81,7 @@ void main() {
         (await const FinancialStatementService().trialBalance(
           storage,
           org.id,
-          const ReportFilter(currency: 'SAR'),
+          const ReportFilter(currency: 'YER'),
         )).isBalanced,
         isTrue,
       );

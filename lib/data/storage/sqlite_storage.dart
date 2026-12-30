@@ -40,6 +40,19 @@ class SqliteStorage implements Storage {
         }
         if (oldVersion < 3) {
           for (final String statement in SchemaV3.columnMigrations) {
+            final RegExpMatch? match = RegExp(
+              r'^ALTER TABLE (\w+) ADD COLUMN (\w+)',
+            ).firstMatch(statement);
+            if (match != null) {
+              final List<Map<String, Object?>> columns = await db.rawQuery(
+                'PRAGMA table_info(${match.group(1)})',
+              );
+              if (columns.any(
+                (Map<String, Object?> c) => c['name'] == match.group(2),
+              )) {
+                continue;
+              }
+            }
             await db.execute(statement);
           }
           for (final String statement in SchemaV3.objects) {

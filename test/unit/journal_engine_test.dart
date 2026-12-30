@@ -30,7 +30,7 @@ void main() {
     DateTime? date,
     String? idempotencyKey,
     List<JournalLine>? lines,
-    String currency = 'SAR',
+    String currency = 'YER',
     String? exchangeRate,
     String referenceId = 'ref-1',
   }) => JournalDraft(
@@ -195,7 +195,7 @@ void main() {
         storage,
       );
       expect(fx.lines.first.debit, Money.parse('100.00', 'USD'));
-      expect(fx.lines.first.debitBase, Money.parse('375.00', 'SAR'));
+      expect(fx.lines.first.debitBase, Money.parse('375.00', 'YER'));
     });
 
     test(

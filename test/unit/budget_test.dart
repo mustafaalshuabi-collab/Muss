@@ -36,7 +36,7 @@ void main() {
     final List<BudgetVariance> variance = await service.variance(
       storage,
       organizationId: org.id,
-      currency: 'SAR',
+      currency: 'YER',
     );
     expect(variance, hasLength(1));
     expect(variance.first.actual, money('1200.00'));
@@ -44,7 +44,7 @@ void main() {
     expect(await storage.query('audit_logs'), isNotEmpty);
 
     await service.delete(storage, organizationId: org.id, budgetId: budget.id);
-    expect(await service.list(storage, org.id, 'SAR'), isEmpty);
+    expect(await service.list(storage, org.id, 'YER'), isEmpty);
   });
 
   test('PasswordHasher verifies salted PBKDF2 hashes', () {

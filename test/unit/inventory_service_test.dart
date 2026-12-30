@@ -52,14 +52,14 @@ void main() {
             organizationId: org.id,
             warehouseId: warehouseId,
             productId: productId,
-            currency: 'SAR',
+            currency: org.functionalCurrency,
           ),
           money('15.00'),
         );
 
         final StockResult sale = await move(
           dec('4'),
-          Money.zero('SAR'),
+          Money.zero(org.functionalCurrency),
           StockMovementType.sale,
         );
         expect(sale.costOfGoodsSold, money('60.00'));
@@ -100,7 +100,7 @@ void main() {
         warehouseId: warehouseId,
         productId: productId,
         quantity: dec('7'),
-        unitCost: Money.zero('SAR'),
+        unitCost: Money.zero(org.functionalCurrency),
         type: StockMovementType.sale,
         date: DateTime(2026, 3, 1),
       );

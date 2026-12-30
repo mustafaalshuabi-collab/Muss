@@ -120,7 +120,7 @@ void main() {
             storage,
             org.id,
             <String>[acc(org.id, StandardChartOfAccounts.salesRevenue)],
-            'SAR',
+            org.functionalCurrency,
             months: 3,
             ending: DateTime(2026, 3, 1),
           );
@@ -145,7 +145,7 @@ void main() {
               organizationId: org.id,
               filter: spec.id == 'general_ledger'
                   ? ReportFilter(
-                      currency: 'SAR',
+                      currency: org.functionalCurrency,
                       accountId: acc(org.id, StandardChartOfAccounts.bank),
                     )
                   : filter,

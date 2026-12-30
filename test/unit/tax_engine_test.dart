@@ -47,7 +47,7 @@ void main() {
           amount: Money.parse('42.00'),
           rate: r,
         );
-        expect(c.tax, Money.zero('SAR'));
+        expect(c.tax, Money.zero('YER'));
         expect(c.gross, Money.parse('42.00'));
       }
     });

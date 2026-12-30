@@ -16,7 +16,7 @@ const IdGenerator testIds = IdGenerator();
 Future<Organization> createTestOrganization(
   Storage storage, {
   String name = 'Test Co',
-  String currency = 'SAR',
+  String currency = 'YER',
   int fiscalYear = 2026,
 }) => const SetupService(testIds).createOrganization(
   storage,
@@ -32,7 +32,7 @@ Future<Contact> addContact(
   required String organizationId,
   required ContactKind kind,
   String name = 'Acme',
-  String currency = 'SAR',
+  String currency = 'YER',
 }) async {
   final Contact contact = Contact(
     id: testIds.newId(),
@@ -118,6 +118,7 @@ Future<JournalEntry> postSimpleJournal(
         JournalDraftBuilder.debit(debitAccountId, amount),
         JournalDraftBuilder.credit(creditAccountId, amount),
       ],
+      currency: amount.currency,
     ),
     tx,
     actorId: 'actor-1',
@@ -128,7 +129,7 @@ Future<JournalEntry> postSimpleJournal(
 InMemoryStorage freshStorage() => InMemoryStorage();
 
 /// Returns a decimal string amount in [currency].
-Money money(String value, [String currency = 'SAR']) =>
+Money money(String value, [String currency = 'YER']) =>
     Money.parse(value, currency);
 
 Decimal dec(String value) => Decimal.parse(value);
