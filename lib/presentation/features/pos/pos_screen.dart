@@ -143,9 +143,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     }
     final String? sessionId =
         _sessionId ??
-        (data.sessions.isEmpty
-            ? null
-            : data.sessions.first['id'] as String?);
+        (data.sessions.isEmpty ? null : data.sessions.first['id'] as String?);
     if (sessionId == null) {
       showFailure(context, Exception(s.sessionRequired));
       return;
@@ -320,8 +318,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                 children: <Widget>[
                   if (data.sessions.isEmpty)
                     OutlinedButton.icon(
-                      onPressed: () =>
-                          showOpenPosSessionDialog(context, ref),
+                      onPressed: () => showOpenPosSessionDialog(context, ref),
                       icon: const Icon(Icons.lock_open_outlined),
                       label: Text(s.openSession),
                     )
@@ -337,14 +334,15 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                             ),
                             items: data.sessions
                                 .map(
-                                  (Map<String, Object?> session) =>
-                                      DropdownMenuItem<String>(
-                                        value: session['id'] as String,
-                                        child: Text(
-                                          '${(session['cashier_name'] as String?) ?? ''} · ${(session['terminal_name'] as String?) ?? ''}',
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
+                                  (
+                                    Map<String, Object?> session,
+                                  ) => DropdownMenuItem<String>(
+                                    value: session['id'] as String,
+                                    child: Text(
+                                      '${(session['cashier_name'] as String?) ?? ''} · ${(session['terminal_name'] as String?) ?? ''}',
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
                                 )
                                 .toList(),
                             onChanged: (String? value) =>
@@ -355,24 +353,18 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                           tooltip: s.closeSession,
                           icon: const Icon(Icons.lock_outline),
                           onPressed: () {
-                            final Map<String, Object?>? selected =
-                                data.sessions
-                                    .where(
-                                      (Map<String, Object?> item) =>
-                                          item['id'] == sessionId,
-                                    )
-                                    .cast<Map<String, Object?>?>()
-                                    .firstWhere(
-                                      (Map<String, Object?>? item) =>
-                                          item != null,
-                                      orElse: () => null,
-                                    );
+                            final Map<String, Object?>? selected = data.sessions
+                                .where(
+                                  (Map<String, Object?> item) =>
+                                      item['id'] == sessionId,
+                                )
+                                .cast<Map<String, Object?>?>()
+                                .firstWhere(
+                                  (Map<String, Object?>? item) => item != null,
+                                  orElse: () => null,
+                                );
                             if (selected != null) {
-                              showClosePosSessionDialog(
-                                context,
-                                ref,
-                                selected,
-                              );
+                              showClosePosSessionDialog(context, ref, selected);
                             }
                           },
                         ),

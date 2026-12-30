@@ -68,9 +68,8 @@ Future<void> _updateStatus(
     });
     if (!context.mounted) return;
     ref.read(dataRevisionProvider.notifier).bump();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(s.updatedSuccessfully)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(s.updatedSuccessfully)));
   } catch (error) {
     if (context.mounted) showFailure(context, error);
   }
@@ -242,14 +241,8 @@ final ModuleDefinition posSessionsDefinition = ModuleDefinition(
         ModuleFieldOption('closed', 'Closed', labelAr: 'مغلق'),
       ],
     ),
-    ModuleField(
-      key: 'opened_at',
-      label: (AppStrings s) => s.openedAt,
-    ),
-    ModuleField(
-      key: 'closed_at',
-      label: (AppStrings s) => s.closedAt,
-    ),
+    ModuleField(key: 'opened_at', label: (AppStrings s) => s.openedAt),
+    ModuleField(key: 'closed_at', label: (AppStrings s) => s.closedAt),
     _notesField(),
   ],
   canEdit: false,
@@ -261,10 +254,15 @@ final ModuleDefinition posSessionsDefinition = ModuleDefinition(
     ModuleAction(
       label: (AppStrings s) => s.closeSession,
       icon: Icons.lock_outline,
-      run: (BuildContext context, WidgetRef ref, Map<String, Object?>? row) async {
-        if (row == null) return;
-        await showClosePosSessionDialog(context, ref, row);
-      },
+      run:
+          (
+            BuildContext context,
+            WidgetRef ref,
+            Map<String, Object?>? row,
+          ) async {
+            if (row == null) return;
+            await showClosePosSessionDialog(context, ref, row);
+          },
     ),
   ],
   permissionView: Permissions.salesView,
@@ -457,10 +455,7 @@ final ModuleDefinition stockMovementsDefinition = ModuleDefinition(
       label: (AppStrings s) => s.date,
       type: ModuleFieldType.date,
     ),
-    ModuleField(
-      key: 'movement_type',
-      label: (AppStrings s) => s.movementType,
-    ),
+    ModuleField(key: 'movement_type', label: (AppStrings s) => s.movementType),
     ModuleField(
       key: 'product_id',
       label: (AppStrings s) => s.product,
@@ -482,10 +477,7 @@ final ModuleDefinition stockMovementsDefinition = ModuleDefinition(
       label: (AppStrings s) => s.totalCost,
       type: ModuleFieldType.money,
     ),
-    ModuleField(
-      key: 'reference_type',
-      label: (AppStrings s) => s.reference,
-    ),
+    ModuleField(key: 'reference_type', label: (AppStrings s) => s.reference),
   ],
   canCreate: false,
   canEdit: false,
@@ -680,7 +672,11 @@ ModuleDefinition _cashAccountDefinition({
     ModuleField(key: 'currency', label: (AppStrings s) => s.currency),
     _activeField(),
   ],
-  defaults: <String, Object?>{'kind': kind, 'currency': defaultCurrencyCode, 'is_active': 1},
+  defaults: <String, Object?>{
+    'kind': kind,
+    'currency': defaultCurrencyCode,
+    'is_active': 1,
+  },
   permissionView: Permissions.cashView,
   permissionManage: Permissions.cashManage,
 );
@@ -704,14 +700,15 @@ ModuleDefinition voucherPaymentsDefinition(
 }) => ModuleDefinition(
   id: id ?? (isReceipt ? 'receipt_vouchers' : 'payment_vouchers'),
   table: 'payments',
-  title: title ??
-      (AppStrings s) =>
-          isReceipt ? s.receiptVouchers : s.paymentVouchers,
+  title:
+      title ??
+      (AppStrings s) => isReceipt ? s.receiptVouchers : s.paymentVouchers,
   icon: isReceipt ? Icons.call_received_outlined : Icons.call_made_outlined,
   titleField: 'date',
   subtitleFields: const <String>['contact_id', 'reference', 'notes'],
   amountField: 'amount',
-  extraWhere: "kind = '${isReceipt ? PaymentKind.receipt.name : PaymentKind.payment.name}'",
+  extraWhere:
+      "kind = '${isReceipt ? PaymentKind.receipt.name : PaymentKind.payment.name}'",
   orderBy: 'date DESC, created_at DESC',
   searchFields: const <String>['reference', 'notes', 'date'],
   fields: <ModuleField>[
@@ -727,10 +724,10 @@ ModuleDefinition voucherPaymentsDefinition(
     ),
     ModuleField(
       key: 'contact_id',
-      label: (AppStrings s) =>
-          isReceipt ? s.customer : s.supplier,
+      label: (AppStrings s) => isReceipt ? s.customer : s.supplier,
       lookupTable: 'contacts',
-      lookupWhere: "kind = '${isReceipt ? ContactKind.customer.name : ContactKind.supplier.name}'",
+      lookupWhere:
+          "kind = '${isReceipt ? ContactKind.customer.name : ContactKind.supplier.name}'",
     ),
     ModuleField(
       key: 'cash_account_id',
@@ -921,7 +918,11 @@ final ModuleDefinition leavesDefinition = ModuleDefinition(
       label: (AppStrings s) => s.status,
       type: ModuleFieldType.select,
       options: const <ModuleFieldOption>[
-        ModuleFieldOption('pending', 'Pending Approval', labelAr: 'بانتظار الموافقة'),
+        ModuleFieldOption(
+          'pending',
+          'Pending Approval',
+          labelAr: 'بانتظار الموافقة',
+        ),
         ModuleFieldOption('approved', 'Approved', labelAr: 'موافق عليه'),
         ModuleFieldOption('rejected', 'Rejected', labelAr: 'مرفوض'),
       ],
@@ -938,13 +939,27 @@ final ModuleDefinition leavesDefinition = ModuleDefinition(
       label: (AppStrings s) => s.approveLeave,
       icon: Icons.check_circle_outline,
       run: (BuildContext context, WidgetRef ref, Map<String, Object?>? row) =>
-          _updateStatus(context, ref, 'leave_requests', row, 'approved', 'leave.approve'),
+          _updateStatus(
+            context,
+            ref,
+            'leave_requests',
+            row,
+            'approved',
+            'leave.approve',
+          ),
     ),
     ModuleAction(
       label: (AppStrings s) => s.rejectLeave,
       icon: Icons.cancel_outlined,
       run: (BuildContext context, WidgetRef ref, Map<String, Object?>? row) =>
-          _updateStatus(context, ref, 'leave_requests', row, 'rejected', 'leave.reject'),
+          _updateStatus(
+            context,
+            ref,
+            'leave_requests',
+            row,
+            'rejected',
+            'leave.reject',
+          ),
     ),
   ],
   permissionView: Permissions.payrollManage,
@@ -1204,9 +1219,19 @@ final ModuleDefinition auditLogsDefinition = ModuleDefinition(
   title: (AppStrings s) => s.activityLogs,
   icon: Icons.history_outlined,
   titleField: 'action',
-  subtitleFields: const <String>['entity_type', 'entity_id', 'actor_user_id', 'created_at'],
+  subtitleFields: const <String>[
+    'entity_type',
+    'entity_id',
+    'actor_user_id',
+    'created_at',
+  ],
   orderBy: 'created_at DESC',
-  searchFields: const <String>['action', 'entity_type', 'entity_id', 'actor_user_id'],
+  searchFields: const <String>[
+    'action',
+    'entity_type',
+    'entity_id',
+    'actor_user_id',
+  ],
   fields: <ModuleField>[
     ModuleField(key: 'created_at', label: (AppStrings s) => s.time),
     ModuleField(key: 'action', label: (AppStrings s) => s.actions),
@@ -1313,10 +1338,7 @@ final ModuleDefinition customFieldsDefinition = ModuleDefinition(
         ModuleFieldOption('select', 'Select'),
       ],
     ),
-    ModuleField(
-      key: 'options',
-      label: (AppStrings s) => s.fieldOptions,
-    ),
+    ModuleField(key: 'options', label: (AppStrings s) => s.fieldOptions),
     ModuleField(
       key: 'is_required',
       label: (AppStrings s) => s.required,
@@ -1354,10 +1376,7 @@ final ModuleDefinition taxRatesDefinition = ModuleDefinition(
       label: (AppStrings s) => s.inclusive,
       type: ModuleFieldType.boolean,
     ),
-    ModuleField(
-      key: 'jurisdiction',
-      label: (AppStrings s) => s.taxAuthority,
-    ),
+    ModuleField(key: 'jurisdiction', label: (AppStrings s) => s.taxAuthority),
     _activeField(),
   ],
   defaults: const <String, Object?>{

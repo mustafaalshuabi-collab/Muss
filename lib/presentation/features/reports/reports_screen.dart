@@ -151,7 +151,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         : reportCatalog
               .where((ReportSpec r) => r.category == category)
               .toList(growable: false);
-    String reportId = widget.initialReportId ??
+    String reportId =
+        widget.initialReportId ??
         (category == 'all'
             ? 'trial_balance'
             : (pool.isEmpty ? 'trial_balance' : pool.first.id));
@@ -291,10 +292,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                               ),
                             )
                             .toList(),
-                        onChanged: (String? v) => _applyFilter(
-                          s,
-                          category: v ?? 'all',
-                        ),
+                        onChanged: (String? v) =>
+                            _applyFilter(s, category: v ?? 'all'),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -313,17 +312,15 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                             child: Text(s.reportCategory),
                           ),
                         ],
-                        onChanged: (String? v) => setState(
-                          () => _sort = v ?? 'name',
-                        ),
+                        onChanged: (String? v) =>
+                            setState(() => _sort = v ?? 'name'),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
                 TextField(
-                  onChanged: (String value) =>
-                      _applyFilter(s, search: value),
+                  onChanged: (String value) => _applyFilter(s, search: value),
                   decoration: InputDecoration(
                     prefixIcon: const Icon(Icons.search),
                     labelText: s.search,

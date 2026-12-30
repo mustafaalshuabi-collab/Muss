@@ -144,7 +144,12 @@ class ExtendedService {
       'warehouse_id': warehouseId,
       'product_id': productId,
       'quantity_change': quantityChange.toString(),
-      'unit_cost': increase ? unitCost.toString() : result.costOfGoodsSold.abs().dividedBy(quantityChange.abs()).toString(),
+      'unit_cost': increase
+          ? unitCost.toString()
+          : result.costOfGoodsSold
+                .abs()
+                .dividedBy(quantityChange.abs())
+                .toString(),
       'value_change': value.toString(),
       'reason': reason,
       'notes': notes,
@@ -411,11 +416,7 @@ class ExtendedService {
     final List<Map<String, Object?>> rows = await tx.query(
       'cash_accounts',
       where: 'organization_id = ? AND id IN (?, ?)',
-      whereArgs: <Object?>[
-        organization.id,
-        fromCashAccountId,
-        toCashAccountId,
-      ],
+      whereArgs: <Object?>[organization.id, fromCashAccountId, toCashAccountId],
     );
     String? fromGl;
     String? toGl;
@@ -496,7 +497,11 @@ class ExtendedService {
       where: periodId == null
           ? 'organization_id = ? AND account_id = ? AND period_id IS NULL'
           : 'organization_id = ? AND account_id = ? AND period_id = ?',
-      whereArgs: <Object?>[organizationId, accountId, if (periodId != null) periodId],
+      whereArgs: <Object?>[
+        organizationId,
+        accountId,
+        if (periodId != null) periodId,
+      ],
       limit: 1,
     );
     if (existing.isNotEmpty && existing.first['journal_entry_id'] != null) {
@@ -556,7 +561,9 @@ class ExtendedService {
           Money.zero(currency);
       if (debit.isPositive) {
         totalDebit += debit;
-        lines.add(JournalDraftBuilder.debit(row['account_id'] as String, debit));
+        lines.add(
+          JournalDraftBuilder.debit(row['account_id'] as String, debit),
+        );
       } else if (credit.isPositive) {
         totalCredit += credit;
         lines.add(
@@ -633,8 +640,7 @@ class ExtendedService {
     }
     final List<Map<String, Object?>> existing = await tx.query(
       'journal_entries',
-      where:
-          'organization_id = ? AND reference_type = ? AND reference_id = ? AND status = ?',
+      where: 'organization_id = ? AND reference_type = ? AND reference_id = ? AND status = ?',
       whereArgs: <Object?>[
         organization.id,
         'closing',

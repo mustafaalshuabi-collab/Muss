@@ -19,8 +19,7 @@ class ModuleFieldOption {
   final String label;
   final String? labelAr;
 
-  String localized(AppStrings s) =>
-      s.isArabic ? (labelAr ?? label) : label;
+  String localized(AppStrings s) => s.isArabic ? (labelAr ?? label) : label;
 }
 
 class ModuleField {
@@ -264,15 +263,16 @@ class _ModuleScreenState extends ConsumerState<ModuleScreen> {
   @override
   Widget build(BuildContext context) {
     final AppStrings s = AppLocalizations.of(context);
-    final String locale = AppLocalizations.isArabic(
-      Localizations.localeOf(context),
-    )
+    final String locale =
+        AppLocalizations.isArabic(Localizations.localeOf(context))
         ? 'ar'
         : 'en';
     final AppUser? user = ref.watch(currentUserProvider);
     final ModuleDefinition def = widget.definition;
     final bool canView =
-        user == null || user.has(def.permissionView) || user.has(def.permissionManage);
+        user == null ||
+        user.has(def.permissionView) ||
+        user.has(def.permissionManage);
     if (!canView) {
       return Center(child: EmptyState(title: s.noPermission));
     }
@@ -287,26 +287,30 @@ class _ModuleScreenState extends ConsumerState<ModuleScreen> {
         final String needle = _search.trim().toLowerCase();
         final List<Map<String, Object?>> rows = needle.isEmpty
             ? data.rows
-            : data.rows.where((Map<String, Object?> row) {
-                final Iterable<String> fields = def.searchFields.isEmpty
-                    ? def.fields.map((ModuleField f) => f.key)
-                    : def.searchFields;
-                return fields.any(
-                  (String key) => _displayValue(
-                    data,
-                    def.fieldByKey(key),
-                    row[key],
-                    locale,
-                    s,
-                  ).toLowerCase().contains(needle),
-                );
-              }).toList(growable: false);
+            : data.rows
+                  .where((Map<String, Object?> row) {
+                    final Iterable<String> fields = def.searchFields.isEmpty
+                        ? def.fields.map((ModuleField f) => f.key)
+                        : def.searchFields;
+                    return fields.any(
+                      (String key) => _displayValue(
+                        data,
+                        def.fieldByKey(key),
+                        row[key],
+                        locale,
+                        s,
+                      ).toLowerCase().contains(needle),
+                    );
+                  })
+                  .toList(growable: false);
         return Scaffold(
           floatingActionButton: canManage && def.canCreate
               ? FloatingActionButton.extended(
                   onPressed: () => _startAction(context, data, null, add: true),
                   icon: Icon(def.addIcon),
-                  label: Text((def.addLabel ?? ((AppStrings _) => s.addRecord))(s)),
+                  label: Text(
+                    (def.addLabel ?? ((AppStrings _) => s.addRecord))(s),
+                  ),
                 )
               : null,
           body: ListView(
@@ -318,9 +322,8 @@ class _ModuleScreenState extends ConsumerState<ModuleScreen> {
                     width: 42,
                     height: 42,
                     decoration: BoxDecoration(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.primary.withValues(alpha: 0.12),
+                      color: Theme.of(context).colorScheme.primary
+                          .withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
@@ -373,14 +376,7 @@ class _ModuleScreenState extends ConsumerState<ModuleScreen> {
                   child: Column(
                     children: <Widget>[
                       for (int i = 0; i < rows.length; i++) ...<Widget>[
-                        _buildRow(
-                          context,
-                          data,
-                          rows[i],
-                          locale,
-                          s,
-                          canManage,
-                        ),
+                        _buildRow(context, data, rows[i], locale, s, canManage),
                         if (i != rows.length - 1)
                           const Divider(height: 1, indent: 16, endIndent: 16),
                       ],
@@ -451,15 +447,12 @@ class _ModuleScreenState extends ConsumerState<ModuleScreen> {
               ),
           ],
         ),
-        if (canManage && (def.canEdit || def.canDelete || def.actions.isNotEmpty))
+        if (canManage &&
+            (def.canEdit || def.canDelete || def.actions.isNotEmpty))
           PopupMenuButton<String>(
             tooltip: s.actions,
-            onSelected: (String action) => _handleAction(
-              context,
-              data,
-              row,
-              action,
-            ),
+            onSelected: (String action) =>
+                _handleAction(context, data, row, action),
             itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
               for (final ModuleAction item in def.actions)
                 PopupMenuItem<String>(
@@ -500,9 +493,8 @@ class _ModuleScreenState extends ConsumerState<ModuleScreen> {
     );
     return ListTile(
       leading: CircleAvatar(
-        backgroundColor: Theme.of(
-          context,
-        ).colorScheme.primary.withValues(alpha: 0.1),
+        backgroundColor: Theme.of(context).colorScheme.primary
+            .withValues(alpha: 0.1),
         child: Icon(
           def.icon,
           size: 19,
@@ -604,49 +596,48 @@ class _ModuleScreenState extends ConsumerState<ModuleScreen> {
     final bool? ok = await showDialog<bool>(
       context: context,
       builder: (BuildContext ctx) => StatefulBuilder(
-        builder: (BuildContext ctx, StateSetter setDialogState) =>
-            AlertDialog(
-              title: Text(
-                existing == null
-                    ? '${s.addRecord} · ${def.title(s)}'
-                    : '${s.editRecord} · ${def.title(s)}',
+        builder: (BuildContext ctx, StateSetter setDialogState) => AlertDialog(
+          title: Text(
+            existing == null
+                ? '${s.addRecord} · ${def.title(s)}'
+                : '${s.editRecord} · ${def.title(s)}',
+          ),
+          content: SizedBox(
+            width: 520,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  for (final ModuleField field in def.fields)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: _buildField(
+                        ctx,
+                        data,
+                        field,
+                        existing,
+                        controllers,
+                        booleans,
+                        selects,
+                        setDialogState,
+                      ),
+                    ),
+                ],
               ),
-              content: SizedBox(
-                width: 520,
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      for (final ModuleField field in def.fields)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: _buildField(
-                            ctx,
-                            data,
-                            field,
-                            existing,
-                            controllers,
-                            booleans,
-                            selects,
-                            setDialogState,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              actions: <Widget>[
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx, false),
-                  child: Text(s.cancel),
-                ),
-                FilledButton(
-                  onPressed: () => Navigator.pop(ctx, true),
-                  child: Text(s.save),
-                ),
-              ],
             ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(s.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(s.save),
+            ),
+          ],
+        ),
       ),
     );
     if (ok != true || !context.mounted) {
@@ -661,8 +652,8 @@ class _ModuleScreenState extends ConsumerState<ModuleScreen> {
         values[field.key] = (booleans[field.key] ?? false) ? 1 : 0;
         continue;
       }
-      final Object? rawValue = field.type == ModuleFieldType.select ||
-              field.lookupTable != null
+      final Object? rawValue =
+          field.type == ModuleFieldType.select || field.lookupTable != null
           ? selects[field.key]
           : controllers[field.key]!.text.trim();
       final String text = rawValue?.toString().trim() ?? '';
@@ -732,9 +723,8 @@ class _ModuleScreenState extends ConsumerState<ModuleScreen> {
       });
       if (!context.mounted) return;
       ref.read(dataRevisionProvider.notifier).bump();
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(s.savedSuccessfully)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.savedSuccessfully)));
     } catch (error) {
       if (context.mounted) showFailure(context, error);
     }
@@ -843,9 +833,7 @@ class _ModuleScreenState extends ConsumerState<ModuleScreen> {
           : TextInputType.text,
       decoration: InputDecoration(
         labelText: field.label(s),
-        hintText: field.type == ModuleFieldType.money
-            ? data.currency
-            : null,
+        hintText: field.type == ModuleFieldType.money ? data.currency : null,
       ),
     );
   }
@@ -901,9 +889,8 @@ class _ModuleScreenState extends ConsumerState<ModuleScreen> {
       });
       if (!context.mounted) return;
       ref.read(dataRevisionProvider.notifier).bump();
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(s.deletedSuccessfully)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.deletedSuccessfully)));
     } catch (error) {
       if (context.mounted) showFailure(context, error);
     }

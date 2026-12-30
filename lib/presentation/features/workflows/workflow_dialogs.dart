@@ -25,9 +25,8 @@ Widget _dateButton(
   Future<void> Function(DateTime) onPicked,
 ) {
   final AppStrings s = AppLocalizations.of(context);
-  final String locale = AppLocalizations.isArabic(Localizations.localeOf(context))
-      ? 'ar'
-      : 'en';
+  final String locale =
+      AppLocalizations.isArabic(Localizations.localeOf(context)) ? 'ar' : 'en';
   return OutlinedButton.icon(
     onPressed: () async {
       final DateTime? picked = await showDatePicker(
@@ -117,7 +116,10 @@ Future<void> showStockTransferDialog(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Text(s.stockTransferHint, style: Theme.of(ctx).textTheme.bodySmall),
+                Text(
+                  s.stockTransferHint,
+                  style: Theme.of(ctx).textTheme.bodySmall,
+                ),
                 const SizedBox(height: 10),
                 _lookupDropdown(
                   label: s.fromWarehouse,
@@ -212,9 +214,8 @@ Future<void> showStockTransferDialog(
     });
     if (!context.mounted) return;
     bumpDashboardData(ref);
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(s.transferWorkflowSaved)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(s.transferWorkflowSaved)));
   } catch (error) {
     if (context.mounted) showFailure(context, error);
   }
@@ -397,18 +398,14 @@ Future<void> showStockAdjustmentDialog(
     });
     if (!context.mounted) return;
     bumpDashboardData(ref);
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(s.adjustmentPosted)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(s.adjustmentPosted)));
   } catch (error) {
     if (context.mounted) showFailure(context, error);
   }
 }
 
-Future<void> showStockCountDialog(
-  BuildContext context,
-  WidgetRef ref,
-) async {
+Future<void> showStockCountDialog(BuildContext context, WidgetRef ref) async {
   final AppStrings s = AppLocalizations.of(context);
   if (!ensurePermission(context, ref, Permissions.inventoryManage)) return;
   final Organization? org = await ref.read(activeOrganizationProvider.future);
@@ -452,7 +449,10 @@ Future<void> showStockCountDialog(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Text(s.stockCountHint, style: Theme.of(ctx).textTheme.bodySmall),
+                Text(
+                  s.stockCountHint,
+                  style: Theme.of(ctx).textTheme.bodySmall,
+                ),
                 const SizedBox(height: 10),
                 _lookupDropdown(
                   label: s.warehouse,
@@ -547,10 +547,7 @@ Future<void> showStockCountDialog(
   }
 }
 
-Future<void> showGoodsReceiptDialog(
-  BuildContext context,
-  WidgetRef ref,
-) async {
+Future<void> showGoodsReceiptDialog(BuildContext context, WidgetRef ref) async {
   final AppStrings s = AppLocalizations.of(context);
   if (!ensurePermission(context, ref, Permissions.inventoryManage)) return;
   final Organization? org = await ref.read(activeOrganizationProvider.future);
@@ -723,9 +720,8 @@ Future<void> showGoodsReceiptDialog(
     });
     if (!context.mounted) return;
     bumpDashboardData(ref);
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(s.saveSuccess)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(s.saveSuccess)));
   } catch (error) {
     if (context.mounted) showFailure(context, error);
   }
@@ -861,9 +857,8 @@ Future<void> showFinancialTransferDialog(
     });
     if (!context.mounted) return;
     bumpDashboardData(ref);
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(s.transferCompleted)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(s.transferCompleted)));
   } catch (error) {
     if (context.mounted) showFailure(context, error);
   }
@@ -945,8 +940,7 @@ Future<void> showOpenPosSessionDialog(
                       ),
                     ),
                   ],
-                  onChanged: (String? v) =>
-                      setDialogState(() => branchId = v),
+                  onChanged: (String? v) => setDialogState(() => branchId = v),
                 ),
               ],
             ),
@@ -1006,9 +1000,8 @@ Future<void> showOpenPosSessionDialog(
     });
     if (!context.mounted) return;
     bumpDashboardData(ref);
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(s.sessionOpened)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(s.sessionOpened)));
   } catch (error) {
     if (context.mounted) showFailure(context, error);
   }
@@ -1042,9 +1035,15 @@ Future<void> showClosePosSessionDialog(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(s.sessionClosedHint, style: Theme.of(ctx).textTheme.bodySmall),
+              Text(
+                s.sessionClosedHint,
+                style: Theme.of(ctx).textTheme.bodySmall,
+              ),
               const SizedBox(height: 10),
-              Text(s.cashExpectedNote, style: Theme.of(ctx).textTheme.bodySmall),
+              Text(
+                s.cashExpectedNote,
+                style: Theme.of(ctx).textTheme.bodySmall,
+              ),
               const SizedBox(height: 10),
               TextField(
                 controller: counted,
@@ -1052,8 +1051,7 @@ Future<void> showClosePosSessionDialog(
                   decimal: true,
                 ),
                 decoration: InputDecoration(
-                  labelText:
-                      '${s.countedCash} (${org.functionalCurrency})',
+                  labelText: '${s.countedCash} (${org.functionalCurrency})',
                 ),
               ),
               const SizedBox(height: 10),
@@ -1095,7 +1093,8 @@ Future<void> showClosePosSessionDialog(
   try {
     final Storage storage = await ref.read(storageProvider.future);
     final AppUser? user = ref.read(currentUserProvider);
-    final String locale = AppLocalizations.isArabic(Localizations.localeOf(context))
+    final String locale =
+        AppLocalizations.isArabic(Localizations.localeOf(context))
         ? 'ar'
         : 'en';
     late Map<String, Object?> closed;
@@ -1114,10 +1113,16 @@ Future<void> showClosePosSessionDialog(
     if (!context.mounted) return;
     bumpDashboardData(ref);
     final Money expected =
-        Money.tryParse(closed['expected_cash'] as String?, org.functionalCurrency) ??
+        Money.tryParse(
+          closed['expected_cash'] as String?,
+          org.functionalCurrency,
+        ) ??
         Money.zero(org.functionalCurrency);
     final Money countedMoney =
-        Money.tryParse(closed['counted_cash'] as String?, org.functionalCurrency) ??
+        Money.tryParse(
+          closed['counted_cash'] as String?,
+          org.functionalCurrency,
+        ) ??
         Money.zero(org.functionalCurrency);
     final Money difference = countedMoney - expected;
     await showDialog<void>(
@@ -1144,9 +1149,8 @@ Future<void> showClosePosSessionDialog(
       ),
     );
     if (context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(s.sessionClosed)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.sessionClosed)));
     }
   } catch (error) {
     if (context.mounted) showFailure(context, error);

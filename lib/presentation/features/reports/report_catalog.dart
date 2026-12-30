@@ -51,11 +51,7 @@ final List<ReportSpec> reportCatalog = <ReportSpec>[
   ReportSpec('income_statement', (s) => s.incomeStatement),
   ReportSpec('balance_sheet', (s) => s.balanceSheet),
   ReportSpec('cash_flow', (s) => s.cashFlow),
-  ReportSpec(
-    'general_ledger',
-    (s) => s.generalLedger,
-    category: 'accounting',
-  ),
+  ReportSpec('general_ledger', (s) => s.generalLedger, category: 'accounting'),
   ReportSpec('financial_ratios', (s) => s.financialRatios),
   ReportSpec('ar_aging', (s) => s.receivables, category: 'customers'),
   ReportSpec('ap_aging', (s) => s.payables, category: 'suppliers'),
@@ -76,11 +72,7 @@ final List<ReportSpec> reportCatalog = <ReportSpec>[
     (s) => s.totalAssets,
     category: 'accounting',
   ),
-  ReportSpec(
-    'equity_movement',
-    (s) => s.totalEquity,
-    category: 'accounting',
-  ),
+  ReportSpec('equity_movement', (s) => s.totalEquity, category: 'accounting'),
   ReportSpec('monthly_revenue', (s) => s.overview, category: 'sales'),
   ReportSpec(
     'trial_balance_by_type',
@@ -644,21 +636,12 @@ Future<ReportTable> buildReportTable({
         final bool isReturn =
             kind == DocumentKind.creditNote.code ||
             kind == DocumentKind.debitNote.code;
-        final Money total = Money.tryParse(
-              doc['total'] as String?,
-              currency,
-            ) ??
-            zero;
-        final Money paid = Money.tryParse(
-              doc['amount_paid'] as String?,
-              currency,
-            ) ??
-            zero;
-        final Money outstanding = Money.tryParse(
-              doc['total'] as String?,
-              currency,
-            ) ==
-            null
+        final Money total =
+            Money.tryParse(doc['total'] as String?, currency) ?? zero;
+        final Money paid =
+            Money.tryParse(doc['amount_paid'] as String?, currency) ?? zero;
+        final Money outstanding =
+            Money.tryParse(doc['total'] as String?, currency) == null
             ? zero
             : Money.fromDecimal(
                 (Money.tryParse(doc['total'] as String?, currency) ?? zero)
@@ -725,10 +708,8 @@ Future<ReportTable> buildReportTable({
       final Map<String, Money> balances = <String, Money>{};
       for (final Map<String, Object?> contact in contacts) {
         final String id = contact['id'] as String;
-        Money balance = Money.tryParse(
-              contact['opening_balance'] as String?,
-              currency,
-            ) ??
+        Money balance =
+            Money.tryParse(contact['opening_balance'] as String?, currency) ??
             zero;
         for (final Map<String, Object?> doc in docs) {
           if (doc['contact_id'] != id) continue;
@@ -740,11 +721,8 @@ Future<ReportTable> buildReportTable({
                 docKind != DocumentKind.creditNote.code) {
               continue;
             }
-            final Money total = Money.tryParse(
-                  doc['total'] as String?,
-                  currency,
-                ) ??
-                zero;
+            final Money total =
+                Money.tryParse(doc['total'] as String?, currency) ?? zero;
             balance += docKind == DocumentKind.salesInvoice.code
                 ? total
                 : -total;
@@ -753,11 +731,8 @@ Future<ReportTable> buildReportTable({
                 docKind != DocumentKind.debitNote.code) {
               continue;
             }
-            final Money total = Money.tryParse(
-                  doc['total'] as String?,
-                  currency,
-                ) ??
-                zero;
+            final Money total =
+                Money.tryParse(doc['total'] as String?, currency) ?? zero;
             balance += docKind == DocumentKind.purchaseBill.code
                 ? total
                 : -total;
@@ -769,13 +744,9 @@ Future<ReportTable> buildReportTable({
           whereArgs: <Object?>[organizationId, id],
         )) {
           if (!inDateRange(payment['date'] as String?)) continue;
-          final Money amount = Money.tryParse(
-                payment['amount'] as String?,
-                currency,
-              ) ??
-              zero;
-          final bool isReceipt =
-              payment['kind'] == PaymentKind.receipt.name;
+          final Money amount =
+              Money.tryParse(payment['amount'] as String?, currency) ?? zero;
+          final bool isReceipt = payment['kind'] == PaymentKind.receipt.name;
           if (isCustomer) {
             balance += isReceipt ? -amount : amount;
           } else {
@@ -825,11 +796,8 @@ Future<ReportTable> buildReportTable({
           final Decimal qty =
               Decimal.tryParse((b['quantity'] as String?) ?? '0') ??
               Decimal.zero;
-          final Money cost = Money.tryParse(
-                b['average_cost'] as String?,
-                currency,
-              ) ??
-              zero;
+          final Money cost =
+              Money.tryParse(b['average_cost'] as String?, currency) ?? zero;
           final Money value = cost * qty;
           totalValue += value;
           rows.add(<String>[
@@ -905,16 +873,10 @@ Future<ReportTable> buildReportTable({
       final List<List<String>> rows = <List<String>>[];
       for (final Map<String, Object?> m in movements) {
         if (!inDateRange(m['date'] as String?)) continue;
-        final Money cost = Money.tryParse(
-              m['unit_cost'] as String?,
-              currency,
-            ) ??
-            zero;
-        final Money totalCost = Money.tryParse(
-              m['total_cost'] as String?,
-              currency,
-            ) ??
-            zero;
+        final Money cost =
+            Money.tryParse(m['unit_cost'] as String?, currency) ?? zero;
+        final Money totalCost =
+            Money.tryParse(m['total_cost'] as String?, currency) ?? zero;
         rows.add(<String>[
           (m['date'] as String?) ?? '',
           products[m['product_id']] ?? '',
@@ -997,7 +959,10 @@ Future<ReportTable> buildReportTable({
                 (e['code'] as String?) ?? '',
                 (e['name'] as String?) ?? '',
                 (e['department'] as String?) ?? '',
-                f(Money.tryParse(e['basic_salary'] as String?, currency) ?? zero),
+                f(
+                  Money.tryParse(e['basic_salary'] as String?, currency) ??
+                      zero,
+                ),
                 ((e['is_active'] as int?) ?? 1) != 0
                     ? strings.active
                     : strings.inactive,
@@ -1023,10 +988,7 @@ Future<ReportTable> buildReportTable({
         headers: <String>[strings.status, strings.recordsCount],
         rows: counts.entries
             .map(
-              (MapEntry<String, int> e) => <String>[
-                e.key,
-                e.value.toString(),
-              ],
+              (MapEntry<String, int> e) => <String>[e.key, e.value.toString()],
             )
             .toList(),
       );
@@ -1101,7 +1063,9 @@ Future<ReportTable> buildReportTable({
             .map(
               (Map<String, Object?> r) => <String>[
                 (r['period_name'] as String?) ?? '',
-                f(Money.tryParse(r['total_gross'] as String?, currency) ?? zero),
+                f(
+                  Money.tryParse(r['total_gross'] as String?, currency) ?? zero,
+                ),
                 f(
                   Money.tryParse(r['total_deductions'] as String?, currency) ??
                       zero,

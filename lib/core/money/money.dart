@@ -175,12 +175,18 @@ class Money implements Comparable<Money> {
   factory Money.zero([String currency = defaultCurrencyCode]) =>
       Money._(currency, Decimal.zero);
 
-  factory Money.fromDecimal(Decimal amount, [String currency = defaultCurrencyCode]) {
+  factory Money.fromDecimal(
+    Decimal amount, [
+    String currency = defaultCurrencyCode,
+  ]) {
     final int scale = Currency.of(currency).exponent;
     return Money._(currency, amount.round(scale: scale));
   }
 
-  factory Money.fromInt(int minorUnits, [String currency = defaultCurrencyCode]) {
+  factory Money.fromInt(
+    int minorUnits, [
+    String currency = defaultCurrencyCode,
+  ]) {
     return Money._(
       currency,
       Decimal.fromBigInt(BigInt.from(minorUnits))
@@ -196,7 +202,10 @@ class Money implements Comparable<Money> {
     return Money.fromDecimal(parsed, currency);
   }
 
-  static Money? tryParse(String? value, [String currency = defaultCurrencyCode]) {
+  static Money? tryParse(
+    String? value, [
+    String currency = defaultCurrencyCode,
+  ]) {
     if (value == null || value.trim().isEmpty) return null;
     try {
       return Money.parse(value, currency);

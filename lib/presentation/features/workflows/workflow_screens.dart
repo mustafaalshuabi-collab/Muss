@@ -93,155 +93,149 @@ class StatementsData {
   final String currency;
 }
 
-final statementsProvider =
-    FutureProvider.family<StatementsData, bool>((ref, isSupplier) async {
-      final Storage storage = await ref.watch(storageProvider.future);
-      final Organization? org = await ref.watch(
-        activeOrganizationProvider.future,
+final statementsProvider = FutureProvider.family<StatementsData, bool>((
+  ref,
+  isSupplier,
+) async {
+  final Storage storage = await ref.watch(storageProvider.future);
+  final Organization? org = await ref.watch(activeOrganizationProvider.future);
+  ref.watch(dataRevisionProvider);
+  if (org == null) {
+    return StatementsData(
+      statements: const <ContactStatement>[],
+      currency: defaultCurrencyCode,
+    );
+  }
+  final String currency = org.functionalCurrency;
+  final Money zero = Money.zero(currency);
+  final String kind = isSupplier
+      ? ContactKind.supplier.name
+      : ContactKind.customer.name;
+  final List<Map<String, Object?>> contacts = await storage.query(
+    'contacts',
+    where: 'organization_id = ? AND kind = ?',
+    whereArgs: <Object?>[org.id, kind],
+    orderBy: 'name ASC',
+  );
+  final List<Map<String, Object?>> documents = await storage.query(
+    'documents',
+    where: 'organization_id = ?',
+    whereArgs: <Object?>[org.id],
+  );
+  final List<Map<String, Object?>> payments = await storage.query(
+    'payments',
+    where: 'organization_id = ?',
+    whereArgs: <Object?>[org.id],
+  );
+  final List<ContactStatement> statements = <ContactStatement>[];
+  for (final Map<String, Object?> contact in contacts) {
+    final String contactId = contact['id'] as String;
+    final List<_RawStatementRow> raw = <_RawStatementRow>[];
+    final Money? opening = Money.tryParse(
+      (contact['opening_balance'] as String?) ?? '',
+      currency,
+    );
+    if (opening != null && !opening.isZero) {
+      raw.add(
+        _RawStatementRow(
+          date: DateTime(2000),
+          description: AppLocalizations.isArabic(ref.read(localeProvider))
+              ? 'رصيد افتتاحي'
+              : 'Opening balance',
+          debit: isSupplier ? zero : opening,
+          credit: isSupplier ? opening : zero,
+        ),
       );
-      ref.watch(dataRevisionProvider);
-      if (org == null) {
-        return StatementsData(
-          statements: const <ContactStatement>[],
-          currency: defaultCurrencyCode,
+    }
+    for (final Map<String, Object?> doc in documents) {
+      if (doc['contact_id'] != contactId) continue;
+      if (doc['status'] == DocumentStatus.cancelled.name) continue;
+      final String docKind = (doc['kind'] as String?) ?? '';
+      final Money total =
+          Money.tryParse(doc['total'] as String?, currency) ?? zero;
+      final DateTime? date = DateTime.tryParse((doc['date'] as String?) ?? '');
+      if (date == null) continue;
+      final String number = (doc['number'] as String?) ?? '';
+      if (!isSupplier &&
+          (docKind == DocumentKind.salesInvoice.code ||
+              docKind == DocumentKind.creditNote.code)) {
+        final bool isInvoice = docKind == DocumentKind.salesInvoice.code;
+        raw.add(
+          _RawStatementRow(
+            date: date,
+            description: isInvoice ? 'Invoice $number' : 'Credit note $number',
+            debit: isInvoice ? total : zero,
+            credit: isInvoice ? zero : total,
+          ),
         );
-      }
-      final String currency = org.functionalCurrency;
-      final Money zero = Money.zero(currency);
-      final String kind = isSupplier
-          ? ContactKind.supplier.name
-          : ContactKind.customer.name;
-      final List<Map<String, Object?>> contacts = await storage.query(
-        'contacts',
-        where: 'organization_id = ? AND kind = ?',
-        whereArgs: <Object?>[org.id, kind],
-        orderBy: 'name ASC',
-      );
-      final List<Map<String, Object?>> documents = await storage.query(
-        'documents',
-        where: 'organization_id = ?',
-        whereArgs: <Object?>[org.id],
-      );
-      final List<Map<String, Object?>> payments = await storage.query(
-        'payments',
-        where: 'organization_id = ?',
-        whereArgs: <Object?>[org.id],
-      );
-      final List<ContactStatement> statements = <ContactStatement>[];
-      for (final Map<String, Object?> contact in contacts) {
-        final String contactId = contact['id'] as String;
-        final List<_RawStatementRow> raw = <_RawStatementRow>[];
-        final Money? opening = Money.tryParse(
-          (contact['opening_balance'] as String?) ?? '',
-          currency,
-        );
-        if (opening != null && !opening.isZero) {
-          raw.add(
-            _RawStatementRow(
-              date: DateTime(2000),
-              description: AppLocalizations.isArabic(
-                ref.read(localeProvider),
-              )
-                  ? 'رصيد افتتاحي'
-                  : 'Opening balance',
-              debit: isSupplier ? zero : opening,
-              credit: isSupplier ? opening : zero,
-            ),
-          );
-        }
-        for (final Map<String, Object?> doc in documents) {
-          if (doc['contact_id'] != contactId) continue;
-          if (doc['status'] == DocumentStatus.cancelled.name) continue;
-          final String docKind = (doc['kind'] as String?) ?? '';
-          final Money total =
-              Money.tryParse(doc['total'] as String?, currency) ?? zero;
-          final DateTime? date = DateTime.tryParse(
-            (doc['date'] as String?) ?? '',
-          );
-          if (date == null) continue;
-          final String number = (doc['number'] as String?) ?? '';
-          if (!isSupplier &&
-              (docKind == DocumentKind.salesInvoice.code ||
-                  docKind == DocumentKind.creditNote.code)) {
-            final bool isInvoice = docKind == DocumentKind.salesInvoice.code;
-            raw.add(
-              _RawStatementRow(
-                date: date,
-                description: isInvoice
-                    ? 'Invoice $number'
-                    : 'Credit note $number',
-                debit: isInvoice ? total : zero,
-                credit: isInvoice ? zero : total,
-              ),
-            );
-          } else if (isSupplier &&
-              (docKind == DocumentKind.purchaseBill.code ||
-                  docKind == DocumentKind.debitNote.code)) {
-            final bool isBill = docKind == DocumentKind.purchaseBill.code;
-            raw.add(
-              _RawStatementRow(
-                date: date,
-                description: isBill ? 'Bill $number' : 'Debit note $number',
-                debit: isBill ? zero : total,
-                credit: isBill ? total : zero,
-              ),
-            );
-          }
-        }
-        for (final Map<String, Object?> payment in payments) {
-          if (payment['contact_id'] != contactId) continue;
-          final String paymentKind = (payment['kind'] as String?) ?? '';
-          final bool receipt = paymentKind == PaymentKind.receipt.name;
-          if (isSupplier == receipt) continue;
-          final Money amount =
-              Money.tryParse(payment['amount'] as String?, currency) ?? zero;
-          final DateTime? date = DateTime.tryParse(
-            (payment['date'] as String?) ?? '',
-          );
-          if (date == null) continue;
-          raw.add(
-            _RawStatementRow(
-              date: date,
-              description:
-                  '${receipt ? 'Receipt' : 'Payment'} ${(payment['reference'] as String?) ?? ''}',
-              debit: isSupplier ? amount : zero,
-              credit: isSupplier ? zero : amount,
-            ),
-          );
-        }
-        raw.sort((_RawStatementRow a, _RawStatementRow b) {
-          final int cmp = a.date.compareTo(b.date);
-          return cmp;
-        });
-        Money running = zero;
-        final List<StatementLine> lines = <StatementLine>[];
-        for (final _RawStatementRow row in raw) {
-          if (isSupplier) {
-            running = running + row.credit - row.debit;
-          } else {
-            running = running + row.debit - row.credit;
-          }
-          lines.add(
-            StatementLine(
-              date: row.date,
-              description: row.description,
-              debit: row.debit,
-              credit: row.credit,
-              balance: running,
-            ),
-          );
-        }
-        statements.add(
-          ContactStatement(
-            contactId: contactId,
-            name: (contact['name'] as String?) ?? '',
-            lines: lines,
-            closingBalance: running,
+      } else if (isSupplier &&
+          (docKind == DocumentKind.purchaseBill.code ||
+              docKind == DocumentKind.debitNote.code)) {
+        final bool isBill = docKind == DocumentKind.purchaseBill.code;
+        raw.add(
+          _RawStatementRow(
+            date: date,
+            description: isBill ? 'Bill $number' : 'Debit note $number',
+            debit: isBill ? zero : total,
+            credit: isBill ? total : zero,
           ),
         );
       }
-      return StatementsData(statements: statements, currency: currency);
+    }
+    for (final Map<String, Object?> payment in payments) {
+      if (payment['contact_id'] != contactId) continue;
+      final String paymentKind = (payment['kind'] as String?) ?? '';
+      final bool receipt = paymentKind == PaymentKind.receipt.name;
+      if (isSupplier == receipt) continue;
+      final Money amount =
+          Money.tryParse(payment['amount'] as String?, currency) ?? zero;
+      final DateTime? date = DateTime.tryParse(
+        (payment['date'] as String?) ?? '',
+      );
+      if (date == null) continue;
+      raw.add(
+        _RawStatementRow(
+          date: date,
+          description:
+              '${receipt ? 'Receipt' : 'Payment'} ${(payment['reference'] as String?) ?? ''}',
+          debit: isSupplier ? amount : zero,
+          credit: isSupplier ? zero : amount,
+        ),
+      );
+    }
+    raw.sort((_RawStatementRow a, _RawStatementRow b) {
+      final int cmp = a.date.compareTo(b.date);
+      return cmp;
     });
+    Money running = zero;
+    final List<StatementLine> lines = <StatementLine>[];
+    for (final _RawStatementRow row in raw) {
+      if (isSupplier) {
+        running = running + row.credit - row.debit;
+      } else {
+        running = running + row.debit - row.credit;
+      }
+      lines.add(
+        StatementLine(
+          date: row.date,
+          description: row.description,
+          debit: row.debit,
+          credit: row.credit,
+          balance: running,
+        ),
+      );
+    }
+    statements.add(
+      ContactStatement(
+        contactId: contactId,
+        name: (contact['name'] as String?) ?? '',
+        lines: lines,
+        closingBalance: running,
+      ),
+    );
+  }
+  return StatementsData(statements: statements, currency: currency);
+});
 
 class _RawStatementRow {
   const _RawStatementRow({
@@ -272,7 +266,9 @@ class _StatementsScreenState extends ConsumerState<StatementsScreen> {
   @override
   Widget build(BuildContext context) {
     final AppStrings s = AppLocalizations.of(context);
-    final bool arabic = AppLocalizations.isArabic(Localizations.localeOf(context));
+    final bool arabic = AppLocalizations.isArabic(
+      Localizations.localeOf(context),
+    );
     final String locale = arabic ? 'ar' : 'en';
     final AsyncValue<StatementsData> value = ref.watch(
       statementsProvider(widget.isSupplier),
@@ -289,7 +285,8 @@ class _StatementsScreenState extends ConsumerState<StatementsScreen> {
           );
         }
         final ContactStatement selected = data.statements.firstWhere(
-          (ContactStatement c) => c.contactId == (_selectedId ?? data.statements.first.contactId),
+          (ContactStatement c) =>
+              c.contactId == (_selectedId ?? data.statements.first.contactId),
           orElse: () => data.statements.first,
         );
         return ListView(
@@ -300,7 +297,10 @@ class _StatementsScreenState extends ConsumerState<StatementsScreen> {
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 4),
-            Text(s.contactStatementNote, style: Theme.of(context).textTheme.bodySmall),
+            Text(
+              s.contactStatementNote,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
             const SizedBox(height: 14),
             SectionCard(
               title: widget.isSupplier ? s.selectSupplier : s.selectCustomer,
@@ -348,8 +348,12 @@ class _StatementsScreenState extends ConsumerState<StatementsScreen> {
                                 cells: <DataCell>[
                                   DataCell(Text(formatDate(line.date, locale))),
                                   DataCell(Text(line.description)),
-                                  DataCell(Text(line.debit.format(locale: locale))),
-                                  DataCell(Text(line.credit.format(locale: locale))),
+                                  DataCell(
+                                    Text(line.debit.format(locale: locale)),
+                                  ),
+                                  DataCell(
+                                    Text(line.credit.format(locale: locale)),
+                                  ),
                                   DataCell(
                                     Text(line.balance.format(locale: locale)),
                                   ),
@@ -446,21 +450,27 @@ final _openingBalancesProvider = FutureProvider<_OpeningBalancesData>((
       <String, Map<String, Object?>>{
         for (final Map<String, Object?> p in periods) p['id'] as String: p,
       };
-  final List<_OpeningBalanceRow> rows = balances.map((Map<String, Object?> b) {
-    final Map<String, Object?>? account =
-        accountById[b['account_id'] as String];
-    final Map<String, Object?>? period =
-        periodById[b['period_id'] as String?];
-    return _OpeningBalanceRow(
-      id: b['id'] as String,
-      accountName: (account?['name'] as String?) ?? '',
-      accountCode: (account?['code'] as String?) ?? '',
-      periodName: (period?['name'] as String?) ?? '',
-      debit: Money.tryParse(b['debit'] as String?, currency) ?? Money.zero(currency),
-      credit: Money.tryParse(b['credit'] as String?, currency) ?? Money.zero(currency),
-      posted: b['journal_entry_id'] != null,
-    );
-  }).toList(growable: false);
+  final List<_OpeningBalanceRow> rows = balances
+      .map((Map<String, Object?> b) {
+        final Map<String, Object?>? account =
+            accountById[b['account_id'] as String];
+        final Map<String, Object?>? period =
+            periodById[b['period_id'] as String?];
+        return _OpeningBalanceRow(
+          id: b['id'] as String,
+          accountName: (account?['name'] as String?) ?? '',
+          accountCode: (account?['code'] as String?) ?? '',
+          periodName: (period?['name'] as String?) ?? '',
+          debit:
+              Money.tryParse(b['debit'] as String?, currency) ??
+              Money.zero(currency),
+          credit:
+              Money.tryParse(b['credit'] as String?, currency) ??
+              Money.zero(currency),
+          posted: b['journal_entry_id'] != null,
+        );
+      })
+      .toList(growable: false);
   return _OpeningBalancesData(
     accounts: accounts,
     periods: periods,
@@ -475,7 +485,9 @@ class OpeningBalancesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings s = AppLocalizations.of(context);
-    final bool arabic = AppLocalizations.isArabic(Localizations.localeOf(context));
+    final bool arabic = AppLocalizations.isArabic(
+      Localizations.localeOf(context),
+    );
     final String locale = arabic ? 'ar' : 'en';
     final AsyncValue<_OpeningBalancesData> value = ref.watch(
       _openingBalancesProvider,
@@ -493,7 +505,9 @@ class OpeningBalancesScreen extends ConsumerWidget {
           totalCredit += row.credit;
         }
         final bool balanced = totalDebit == totalCredit;
-        final bool hasUnposted = data.rows.any((_OpeningBalanceRow r) => !r.posted);
+        final bool hasUnposted = data.rows.any(
+          (_OpeningBalanceRow r) => !r.posted,
+        );
         return ListView(
           padding: const EdgeInsets.all(18),
           children: <Widget>[
@@ -513,7 +527,10 @@ class OpeningBalancesScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 4),
-            Text(s.openingBalanceHint, style: Theme.of(context).textTheme.bodySmall),
+            Text(
+              s.openingBalanceHint,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
             const SizedBox(height: 14),
             responsiveGrid(
               context: context,
@@ -531,7 +548,9 @@ class OpeningBalancesScreen extends ConsumerWidget {
                 MetricCard(
                   label: s.balance,
                   value: balanced ? s.balanced : s.unbalanced,
-                  icon: balanced ? Icons.check_circle_outline : Icons.warning_amber,
+                  icon: balanced
+                      ? Icons.check_circle_outline
+                      : Icons.warning_amber,
                 ),
               ],
             ),
@@ -540,9 +559,7 @@ class OpeningBalancesScreen extends ConsumerWidget {
               Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: FilledButton.icon(
-                  onPressed: balanced
-                      ? () => _post(context, ref)
-                      : null,
+                  onPressed: balanced ? () => _post(context, ref) : null,
                   icon: const Icon(Icons.post_add_outlined),
                   label: Text(s.postOpeningBalances),
                 ),
@@ -552,7 +569,9 @@ class OpeningBalancesScreen extends ConsumerWidget {
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
                     s.openingBalanceUnbalanced,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ),
               const SizedBox(height: 10),
@@ -586,7 +605,8 @@ class OpeningBalancesScreen extends ConsumerWidget {
                                   : IconButton(
                                       tooltip: s.delete,
                                       icon: const Icon(Icons.delete_outline),
-                                      onPressed: () => _delete(context, ref, row),
+                                      onPressed: () =>
+                                          _delete(context, ref, row),
                                     ),
                             ),
                           )
@@ -736,13 +756,19 @@ class OpeningBalancesScreen extends ConsumerWidget {
               debit: debitMoney,
               credit: creditMoney,
             );
-        await _audit(tx, ref, org.id, 'opening_balance.stage', 'opening_balance', accountId);
+        await _audit(
+          tx,
+          ref,
+          org.id,
+          'opening_balance.stage',
+          'opening_balance',
+          accountId,
+        );
       });
       if (!context.mounted) return;
       ref.read(dataRevisionProvider.notifier).bump();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(s.openingBalanceSaved)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.openingBalanceSaved)));
     } catch (error) {
       if (context.mounted) showFailure(context, error);
     }
@@ -768,11 +794,7 @@ class OpeningBalancesScreen extends ConsumerWidget {
       await storage.transaction((StorageExecutor tx) async {
         await ref
             .read(extendedServiceProvider)
-            .deleteOpeningBalance(
-              tx,
-              organizationId: org.id,
-              id: row.id,
-            );
+            .deleteOpeningBalance(tx, organizationId: org.id, id: row.id);
       });
       if (context.mounted) ref.read(dataRevisionProvider.notifier).bump();
     } catch (error) {
@@ -806,9 +828,8 @@ class OpeningBalancesScreen extends ConsumerWidget {
       });
       if (!context.mounted) return;
       ref.read(dataRevisionProvider.notifier).bump();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(s.openingBalancesPosted)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.openingBalancesPosted)));
     } catch (error) {
       if (context.mounted) showFailure(context, error);
     }
@@ -969,40 +990,46 @@ final ModuleDefinition closingEntriesDefinition = ModuleDefinition(
     ModuleAction(
       label: (AppStrings s) => s.postClosingEntry,
       icon: Icons.post_add_outlined,
-      run: (BuildContext context, WidgetRef ref, Map<String, Object?>? row) async {
-        if (row == null) return;
-        final AppStrings s = AppLocalizations.of(context);
-        if (!ensurePermission(context, ref, Permissions.journalPost)) return;
-        final Organization? org = await ref.read(
-          activeOrganizationProvider.future,
-        );
-        if (org == null || !context.mounted) return;
-        try {
-          final Storage storage = await ref.read(storageProvider.future);
-          final String actorId = ref.read(currentUserProvider)?.id ?? '';
-          final JournalEntry? journal = await storage.transaction(
-            (StorageExecutor tx) => ref
-                .read(extendedServiceProvider)
-                .postClosingEntry(
-                  tx,
-                  organization: org,
-                  period: row,
-                  actorId: actorId,
+      run:
+          (
+            BuildContext context,
+            WidgetRef ref,
+            Map<String, Object?>? row,
+          ) async {
+            if (row == null) return;
+            final AppStrings s = AppLocalizations.of(context);
+            if (!ensurePermission(context, ref, Permissions.journalPost))
+              return;
+            final Organization? org = await ref.read(
+              activeOrganizationProvider.future,
+            );
+            if (org == null || !context.mounted) return;
+            try {
+              final Storage storage = await ref.read(storageProvider.future);
+              final String actorId = ref.read(currentUserProvider)?.id ?? '';
+              final JournalEntry? journal = await storage.transaction(
+                (StorageExecutor tx) => ref
+                    .read(extendedServiceProvider)
+                    .postClosingEntry(
+                      tx,
+                      organization: org,
+                      period: row,
+                      actorId: actorId,
+                    ),
+              );
+              if (!context.mounted) return;
+              ref.read(dataRevisionProvider.notifier).bump();
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    journal == null ? s.noClosingBalance : s.closingEntryPosted,
+                  ),
                 ),
-          );
-          if (!context.mounted) return;
-          ref.read(dataRevisionProvider.notifier).bump();
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                journal == null ? s.noClosingBalance : s.closingEntryPosted,
-              ),
-            ),
-          );
-        } catch (error) {
-          if (context.mounted) showFailure(context, error);
-        }
-      },
+              );
+            } catch (error) {
+              if (context.mounted) showFailure(context, error);
+            }
+          },
     ),
   ],
   permissionView: Permissions.accountView,
@@ -1013,9 +1040,7 @@ final ModuleDefinition closingEntriesDefinition = ModuleDefinition(
 // Roles, permissions matrix and cashiers
 // ---------------------------------------------------------------------------
 
-final _rolesProvider = FutureProvider<List<Map<String, Object?>>>((
-  ref,
-) async {
+final _rolesProvider = FutureProvider<List<Map<String, Object?>>>((ref) async {
   final Storage storage = await ref.watch(storageProvider.future);
   final Organization? org = await ref.watch(activeOrganizationProvider.future);
   ref.watch(dataRevisionProvider);
@@ -1054,78 +1079,80 @@ class RolesScreen extends ConsumerWidget {
     return AsyncView<List<Map<String, Object?>>>(
       value: roles,
       onRetry: () => ref.invalidate(_rolesProvider),
-      builder: (BuildContext context, List<Map<String, Object?>> data) =>
-          ListView(
-            padding: const EdgeInsets.all(18),
+      builder: (BuildContext context, List<Map<String, Object?>> data) => ListView(
+        padding: const EdgeInsets.all(18),
+        children: <Widget>[
+          Row(
             children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      s.roles,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
-                  FilledButton.icon(
-                    onPressed: () => _editRole(context, ref, null),
-                    icon: const Icon(Icons.add),
-                    label: Text(s.addRole),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              if (data.isEmpty)
-                Card(
-                  child: EmptyState(
-                    title: s.noRoles,
-                    message: s.rolePermissions,
-                    icon: Icons.admin_panel_settings_outlined,
-                  ),
-                )
-              else
-                Card(
-                  child: Column(
-                    children: data
-                        .map(
-                          (Map<String, Object?> role) => ListTile(
-                            leading: const Icon(Icons.admin_panel_settings_outlined),
-                            title: Text((role['name'] as String?) ?? ''),
-                            subtitle: Text(
-                              '${s.permissions}: ${_decodePermissions(role['permissions_json']).length}',
-                            ),
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                if ((role['is_system'] as int?) == 1)
-                                  Padding(
-                                    padding: const EdgeInsetsDirectional.only(
-                                      end: 8,
-                                    ),
-                                    child: Text(
-                                      s.systemRoles,
-                                      style: Theme.of(context).textTheme.bodySmall,
-                                    ),
-                                  ),
-                                IconButton(
-                                  tooltip: s.edit,
-                                  icon: const Icon(Icons.edit_outlined),
-                                  onPressed: () => _editRole(context, ref, role),
-                                ),
-                                if ((role['is_system'] as int?) != 1)
-                                  IconButton(
-                                    tooltip: s.delete,
-                                    icon: const Icon(Icons.delete_outline),
-                                    onPressed: () => _deleteRole(context, ref, role),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        )
-                        .toList(),
-                  ),
+              Expanded(
+                child: Text(
+                  s.roles,
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
+              ),
+              FilledButton.icon(
+                onPressed: () => _editRole(context, ref, null),
+                icon: const Icon(Icons.add),
+                label: Text(s.addRole),
+              ),
             ],
           ),
+          const SizedBox(height: 14),
+          if (data.isEmpty)
+            Card(
+              child: EmptyState(
+                title: s.noRoles,
+                message: s.rolePermissions,
+                icon: Icons.admin_panel_settings_outlined,
+              ),
+            )
+          else
+            Card(
+              child: Column(
+                children: data
+                    .map(
+                      (Map<String, Object?> role) => ListTile(
+                        leading: const Icon(
+                          Icons.admin_panel_settings_outlined,
+                        ),
+                        title: Text((role['name'] as String?) ?? ''),
+                        subtitle: Text(
+                          '${s.permissions}: ${_decodePermissions(role['permissions_json']).length}',
+                        ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            if ((role['is_system'] as int?) == 1)
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  end: 8,
+                                ),
+                                child: Text(
+                                  s.systemRoles,
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ),
+                            IconButton(
+                              tooltip: s.edit,
+                              icon: const Icon(Icons.edit_outlined),
+                              onPressed: () => _editRole(context, ref, role),
+                            ),
+                            if ((role['is_system'] as int?) != 1)
+                              IconButton(
+                                tooltip: s.delete,
+                                icon: const Icon(Icons.delete_outline),
+                                onPressed: () =>
+                                    _deleteRole(context, ref, role),
+                              ),
+                          ],
+                        ),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -1172,8 +1199,7 @@ class RolesScreen extends ConsumerWidget {
                       child: Text(s.selectAll),
                     ),
                     TextButton(
-                      onPressed: () =>
-                          setDialogState(selected.clear),
+                      onPressed: () => setDialogState(selected.clear),
                       child: Text(s.clearAll),
                     ),
                   ],
@@ -1254,9 +1280,8 @@ class RolesScreen extends ConsumerWidget {
       });
       if (!context.mounted) return;
       ref.read(dataRevisionProvider.notifier).bump();
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(s.roleSaved)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.roleSaved)));
     } catch (error) {
       if (context.mounted) showFailure(context, error);
     }
@@ -1285,7 +1310,14 @@ class RolesScreen extends ConsumerWidget {
           where: 'id = ? AND organization_id = ? AND is_system = 0',
           whereArgs: <Object?>[role['id'], org.id],
         );
-        await _audit(tx, ref, org.id, 'role.delete', 'role', role['id'] as String);
+        await _audit(
+          tx,
+          ref,
+          org.id,
+          'role.delete',
+          'role',
+          role['id'] as String,
+        );
       });
       if (context.mounted) ref.read(dataRevisionProvider.notifier).bump();
     } catch (error) {
@@ -1320,10 +1352,7 @@ class PermissionsMatrixScreen extends ConsumerWidget {
         return ListView(
           padding: const EdgeInsets.all(18),
           children: <Widget>[
-            Text(
-              s.permissions,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            Text(s.permissions, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 14),
             SectionCard(
               title: s.systemRoles,
@@ -1363,17 +1392,17 @@ class PermissionsMatrixScreen extends ConsumerWidget {
               title: s.customRoles,
               child: Column(
                 children: data
-                    .where((Map<String, Object?> r) => (r['is_system'] as int?) != 1)
+                    .where(
+                      (Map<String, Object?> r) => (r['is_system'] as int?) != 1,
+                    )
                     .map(
                       (Map<String, Object?> role) => ListTile(
                         dense: true,
                         title: Text((role['name'] as String?) ?? ''),
                         subtitle: Text(
                           (_decodePermissions(
-                                    role['permissions_json'],
-                                  ).toList()
-                                ..sort())
-                              .join(', '),
+                            role['permissions_json'],
+                          ).toList()..sort()).join(', '),
                         ),
                       ),
                     )
@@ -1441,12 +1470,17 @@ class CashierManagementScreen extends ConsumerWidget {
                         children: data
                             .map(
                               (Map<String, Object?> user) => ListTile(
-                                leading: const Icon(Icons.point_of_sale_outlined),
+                                leading: const Icon(
+                                  Icons.point_of_sale_outlined,
+                                ),
                                 title: Text(
                                   (user['display_name'] as String?) ?? '',
                                 ),
-                                subtitle: Text((user['email'] as String?) ?? ''),
-                                trailing: ((user['is_active'] as int?) ?? 1) != 0
+                                subtitle: Text(
+                                  (user['email'] as String?) ?? '',
+                                ),
+                                trailing:
+                                    ((user['is_active'] as int?) ?? 1) != 0
                                     ? Text(s.active)
                                     : Text(s.inactive),
                               ),
@@ -1547,9 +1581,8 @@ class CashierManagementScreen extends ConsumerWidget {
       });
       if (!context.mounted) return;
       ref.read(dataRevisionProvider.notifier).bump();
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(s.userSaved)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.userSaved)));
     } catch (error) {
       if (context.mounted) showFailure(context, error);
     }
@@ -1581,7 +1614,10 @@ class _BranchMetric {
 }
 
 class _BranchPerformanceData {
-  const _BranchPerformanceData({required this.branches, required this.currency});
+  const _BranchPerformanceData({
+    required this.branches,
+    required this.currency,
+  });
 
   final List<_BranchMetric> branches;
   final String currency;
@@ -1660,7 +1696,9 @@ class BranchPerformanceScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings s = AppLocalizations.of(context);
-    final bool arabic = AppLocalizations.isArabic(Localizations.localeOf(context));
+    final bool arabic = AppLocalizations.isArabic(
+      Localizations.localeOf(context),
+    );
     final String locale = arabic ? 'ar' : 'en';
     final AsyncValue<_BranchPerformanceData> value = ref.watch(
       _branchPerformanceProvider,
@@ -1684,7 +1722,10 @@ class BranchPerformanceScreen extends ConsumerWidget {
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 4),
-            Text(s.performanceNote, style: Theme.of(context).textTheme.bodySmall),
+            Text(
+              s.performanceNote,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
             const SizedBox(height: 14),
             SectionCard(
               title: s.performanceSalesTrend,
@@ -1702,9 +1743,13 @@ class BranchPerformanceScreen extends ConsumerWidget {
                       .map(
                         (_BranchMetric b) => DataRow(
                           cells: <DataCell>[
-                            DataCell(Text(
-                              b.code.isEmpty ? b.name : '${b.name} · ${b.code}',
-                            )),
+                            DataCell(
+                              Text(
+                                b.code.isEmpty
+                                    ? b.name
+                                    : '${b.name} · ${b.code}',
+                              ),
+                            ),
                             DataCell(Text(b.sales.format(locale: locale))),
                             DataCell(Text(b.purchases.format(locale: locale))),
                             DataCell(Text(b.receipts.format(locale: locale))),
@@ -1774,14 +1819,17 @@ final _lowStockProvider = FutureProvider<_LowStockData>((ref) async {
   final Map<String, Decimal> quantities = <String, Decimal>{};
   for (final Map<String, Object?> b in balances) {
     final String productId = b['product_id'] as String;
-    final Decimal quantity = Decimal.tryParse((b['quantity'] as String?) ?? '0') ?? Decimal.zero;
+    final Decimal quantity =
+        Decimal.tryParse((b['quantity'] as String?) ?? '0') ?? Decimal.zero;
     quantities[productId] = (quantities[productId] ?? Decimal.zero) + quantity;
   }
   final List<_LowStockItem> items = <_LowStockItem>[];
   for (final Map<String, Object?> p in products) {
     final String id = p['id'] as String;
     final Decimal quantity = quantities[id] ?? Decimal.zero;
-    final Decimal reorder = Decimal.tryParse((p['reorder_level'] as String?) ?? '5') ?? Decimal.fromInt(5);
+    final Decimal reorder =
+        Decimal.tryParse((p['reorder_level'] as String?) ?? '5') ??
+        Decimal.fromInt(5);
     if (quantity <= reorder) {
       items.add(
         _LowStockItem(
@@ -1793,7 +1841,9 @@ final _lowStockProvider = FutureProvider<_LowStockData>((ref) async {
       );
     }
   }
-  items.sort((_LowStockItem a, _LowStockItem b) => a.quantity.compareTo(b.quantity));
+  items.sort(
+    (_LowStockItem a, _LowStockItem b) => a.quantity.compareTo(b.quantity),
+  );
   return _LowStockData(items: items, warehouses: warehouses);
 });
 
@@ -1867,7 +1917,6 @@ class LowStockScreen extends ConsumerWidget {
   }
 }
 
-
 // ---------------------------------------------------------------------------
 // Settings categories
 // ---------------------------------------------------------------------------
@@ -1901,15 +1950,25 @@ List<_SettingDef> _settingsSchema(String category) {
         _SettingDef('invoice_prefix', (AppStrings s) => s.invoicePrefix),
         _SettingDef('default_tax', (AppStrings s) => s.defaultTaxLabel),
         _SettingDef('payment_terms', (AppStrings s) => s.paymentTermsLabel),
-        _SettingDef('default_warehouse', (AppStrings s) => s.defaultWarehouseLabel),
+        _SettingDef(
+          'default_warehouse',
+          (AppStrings s) => s.defaultWarehouseLabel,
+        ),
         _SettingDef('auto_post', (AppStrings s) => s.autoPost, isBool: true),
       ];
     case 'pos':
       return <_SettingDef>[
         _SettingDef('default_customer', (AppStrings s) => s.posDefaultCustomer),
-        _SettingDef('auto_print', (AppStrings s) => s.posAutoPrint, isBool: true),
+        _SettingDef(
+          'auto_print',
+          (AppStrings s) => s.posAutoPrint,
+          isBool: true,
+        ),
         _SettingDef('receipt_footer', (AppStrings s) => s.receiptFooter),
-        _SettingDef('default_warehouse', (AppStrings s) => s.defaultWarehouseLabel),
+        _SettingDef(
+          'default_warehouse',
+          (AppStrings s) => s.defaultWarehouseLabel,
+        ),
       ];
     case 'purchase':
       return <_SettingDef>[
@@ -1919,9 +1978,19 @@ List<_SettingDef> _settingsSchema(String category) {
       ];
     case 'inventory':
       return <_SettingDef>[
-        _SettingDef('allow_negative', (AppStrings s) => s.allowNegative, isBool: true),
-        _SettingDef('low_stock_threshold', (AppStrings s) => s.lowStockThresholdLabel),
-        _SettingDef('default_warehouse', (AppStrings s) => s.defaultWarehouseLabel),
+        _SettingDef(
+          'allow_negative',
+          (AppStrings s) => s.allowNegative,
+          isBool: true,
+        ),
+        _SettingDef(
+          'low_stock_threshold',
+          (AppStrings s) => s.lowStockThresholdLabel,
+        ),
+        _SettingDef(
+          'default_warehouse',
+          (AppStrings s) => s.defaultWarehouseLabel,
+        ),
       ];
     case 'customer':
       return <_SettingDef>[
@@ -1943,7 +2012,10 @@ List<_SettingDef> _settingsSchema(String category) {
       ];
     case 'finance':
       return <_SettingDef>[
-        _SettingDef('default_cash_account', (AppStrings s) => s.defaultCashAccount),
+        _SettingDef(
+          'default_cash_account',
+          (AppStrings s) => s.defaultCashAccount,
+        ),
         _SettingDef('decimal_places', (AppStrings s) => s.decimalPlacesLabel),
       ];
     case 'hr':
@@ -1954,7 +2026,11 @@ List<_SettingDef> _settingsSchema(String category) {
       ];
     case 'electronic_invoicing':
       return <_SettingDef>[
-        _SettingDef('enabled', (AppStrings s) => s.eInvoiceEnabled, isBool: true),
+        _SettingDef(
+          'enabled',
+          (AppStrings s) => s.eInvoiceEnabled,
+          isBool: true,
+        ),
         _SettingDef('environment', (AppStrings s) => s.eInvoiceEnvironment),
         _SettingDef('endpoint', (AppStrings s) => s.eInvoiceEndpoint),
         _SettingDef('certificate', (AppStrings s) => s.eInvoiceCertificate),
@@ -1973,10 +2049,18 @@ List<_SettingDef> _settingsSchema(String category) {
       ];
     case 'notifications':
       return <_SettingDef>[
-        _SettingDef('daily_summary', (AppStrings s) => s.dailySummary, isBool: true),
+        _SettingDef(
+          'daily_summary',
+          (AppStrings s) => s.dailySummary,
+          isBool: true,
+        ),
         _SettingDef('overdue', (AppStrings s) => s.overdueNotif, isBool: true),
         _SettingDef('expiry', (AppStrings s) => s.expiryNotif, isBool: true),
-        _SettingDef('low_stock', (AppStrings s) => s.lowStockNotif, isBool: true),
+        _SettingDef(
+          'low_stock',
+          (AppStrings s) => s.lowStockNotif,
+          isBool: true,
+        ),
       ];
     case 'language':
       return <_SettingDef>[
@@ -1994,33 +2078,36 @@ List<_SettingDef> _settingsSchema(String category) {
   }
 }
 
-String _settingsCategoryTitle(String category, AppStrings s) => switch (category) {
-  'general' => s.generalSettings,
-  'sales' => s.salesSettings,
-  'pos' => s.posSettings,
-  'purchase' => s.purchaseSettings,
-  'inventory' => s.inventorySettings,
-  'customer' => s.customerSettings,
-  'supplier' => s.supplierSettings,
-  'accounting' => s.accountingSettings,
-  'finance' => s.financeSettings,
-  'hr' => s.hrSettings,
-  'taxes' => s.taxSettings,
-  'payment_methods' => s.paymentMethods,
-  'custom_fields' => s.customFields,
-  'electronic_invoicing' => s.electronicInvoicing,
-  'import' => s.importLabel,
-  'export' => s.exportLabel,
-  'api_integration' => s.apiIntegration,
-  'printer' => s.printerSettings,
-  'backup_restore' => s.backupRestore,
-  'notifications' => s.notificationSettings,
-  'language' => s.languageRegion,
-  'appearance' => s.appearanceThemes,
-  _ => s.settings,
-};
+String _settingsCategoryTitle(String category, AppStrings s) =>
+    switch (category) {
+      'general' => s.generalSettings,
+      'sales' => s.salesSettings,
+      'pos' => s.posSettings,
+      'purchase' => s.purchaseSettings,
+      'inventory' => s.inventorySettings,
+      'customer' => s.customerSettings,
+      'supplier' => s.supplierSettings,
+      'accounting' => s.accountingSettings,
+      'finance' => s.financeSettings,
+      'hr' => s.hrSettings,
+      'taxes' => s.taxSettings,
+      'payment_methods' => s.paymentMethods,
+      'custom_fields' => s.customFields,
+      'electronic_invoicing' => s.electronicInvoicing,
+      'import' => s.importLabel,
+      'export' => s.exportLabel,
+      'api_integration' => s.apiIntegration,
+      'printer' => s.printerSettings,
+      'backup_restore' => s.backupRestore,
+      'notifications' => s.notificationSettings,
+      'language' => s.languageRegion,
+      'appearance' => s.appearanceThemes,
+      _ => s.settings,
+    };
 
-final _appSettingsMapProvider = FutureProvider<Map<String, String>>((ref) async {
+final _appSettingsMapProvider = FutureProvider<Map<String, String>>((
+  ref,
+) async {
   final Storage storage = await ref.watch(storageProvider.future);
   ref.watch(dataRevisionProvider);
   final List<Map<String, Object?>> rows = await storage.query('app_settings');
@@ -2040,7 +2127,8 @@ class SettingsCategoryScreen extends ConsumerStatefulWidget {
       _SettingsCategoryScreenState();
 }
 
-class _SettingsCategoryScreenState extends ConsumerState<SettingsCategoryScreen> {
+class _SettingsCategoryScreenState
+    extends ConsumerState<SettingsCategoryScreen> {
   final Map<String, TextEditingController> _controllers =
       <String, TextEditingController>{};
   final Map<String, bool> _booleans = <String, bool>{};
@@ -2098,9 +2186,8 @@ class _SettingsCategoryScreenState extends ConsumerState<SettingsCategoryScreen>
       });
       if (!mounted) return;
       ref.read(dataRevisionProvider.notifier).bump();
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(s.settingsCategorySaved)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.settingsCategorySaved)));
     } catch (error) {
       if (mounted) showFailure(context, error);
     }
@@ -2139,7 +2226,8 @@ class _SettingsCategoryScreenState extends ConsumerState<SettingsCategoryScreen>
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
-                if (category == 'api_integration' || category == 'backup_restore')
+                if (category == 'api_integration' ||
+                    category == 'backup_restore')
                   OutlinedButton.icon(
                     onPressed: () => context.go('/settings'),
                     icon: const Icon(Icons.open_in_new),
@@ -2172,9 +2260,8 @@ class _SettingsCategoryScreenState extends ConsumerState<SettingsCategoryScreen>
                         .read(themeModeProvider.notifier)
                         .setThemeMode(value.first);
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(s.themeSaved)),
-                      );
+                      ScaffoldMessenger.of(context)
+                          .showSnackBar(SnackBar(content: Text(s.themeSaved)));
                     }
                   },
                 ),
@@ -2197,11 +2284,12 @@ class _SettingsCategoryScreenState extends ConsumerState<SettingsCategoryScreen>
                   ],
                   selected: <Locale>{ref.watch(localeProvider)},
                   onSelectionChanged: (Set<Locale> value) async {
-                    await ref.read(localeProvider.notifier).setLocale(value.first);
+                    await ref
+                        .read(localeProvider.notifier)
+                        .setLocale(value.first);
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(s.localeSaved)),
-                      );
+                      ScaffoldMessenger.of(context)
+                          .showSnackBar(SnackBar(content: Text(s.localeSaved)));
                     }
                   },
                 ),
@@ -2380,7 +2468,9 @@ class WhatsNewScreen extends ConsumerWidget {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      next.release != null ? s.updateAvailableTitle : s.upToDate,
+                      next.release != null
+                          ? s.updateAvailableTitle
+                          : s.upToDate,
                     ),
                   ),
                 );
@@ -2466,10 +2556,7 @@ class WhatsNewScreen extends ConsumerWidget {
                 ),
         ),
         const SizedBox(height: 14),
-        SectionCard(
-          title: s.aboutMuss,
-          child: Text(s.aboutText),
-        ),
+        SectionCard(title: s.aboutMuss, child: Text(s.aboutText)),
       ],
     );
   }
@@ -2553,7 +2640,10 @@ class TechnicalSupportScreen extends ConsumerWidget {
       children: <Widget>[
         Text(s.technicalSupport, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 4),
-        Text(s.supportContactHint, style: Theme.of(context).textTheme.bodySmall),
+        Text(
+          s.supportContactHint,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
         const SizedBox(height: 14),
         SectionCard(
           title: s.aboutMuss,
@@ -2567,9 +2657,8 @@ class TechnicalSupportScreen extends ConsumerWidget {
                 runSpacing: 10,
                 children: <Widget>[
                   OutlinedButton.icon(
-                    onPressed: () => launchUrl(
-                      Uri(scheme: 'mailto', path: s.supportEmail),
-                    ),
+                    onPressed: () =>
+                        launchUrl(Uri(scheme: 'mailto', path: s.supportEmail)),
                     icon: const Icon(Icons.email_outlined),
                     label: Text(s.emailSupport),
                   ),
@@ -2640,9 +2729,7 @@ class TechnicalSupportScreen extends ConsumerWidget {
                     ),
                     title: Text(s.databaseIntegrity),
                     subtitle: Text(data.integrityMessage),
-                    trailing: Text(
-                      data.integrityOk ? s.integrityOk : s.failed,
-                    ),
+                    trailing: Text(data.integrityOk ? s.integrityOk : s.failed),
                   ),
                   const Divider(),
                   for (final MapEntry<String, int> entry in data.counts.entries)
@@ -2667,21 +2754,20 @@ class TechnicalSupportScreen extends ConsumerWidget {
 // Barcode management
 // ---------------------------------------------------------------------------
 
-final _barcodeProductsProvider =
-    FutureProvider<List<Map<String, Object?>>>((ref) async {
-      final Storage storage = await ref.watch(storageProvider.future);
-      final Organization? org = await ref.watch(
-        activeOrganizationProvider.future,
-      );
-      ref.watch(dataRevisionProvider);
-      if (org == null) return const <Map<String, Object?>>[];
-      return storage.query(
-        'products',
-        where: 'organization_id = ? AND is_active = 1',
-        whereArgs: <Object?>[org.id],
-        orderBy: 'name ASC',
-      );
-    });
+final _barcodeProductsProvider = FutureProvider<List<Map<String, Object?>>>((
+  ref,
+) async {
+  final Storage storage = await ref.watch(storageProvider.future);
+  final Organization? org = await ref.watch(activeOrganizationProvider.future);
+  ref.watch(dataRevisionProvider);
+  if (org == null) return const <Map<String, Object?>>[];
+  return storage.query(
+    'products',
+    where: 'organization_id = ? AND is_active = 1',
+    whereArgs: <Object?>[org.id],
+    orderBy: 'name ASC',
+  );
+});
 
 class BarcodeManagementScreen extends ConsumerStatefulWidget {
   const BarcodeManagementScreen({super.key});
@@ -2768,9 +2854,8 @@ class _BarcodeManagementScreenState
       });
       if (!context.mounted) return;
       ref.read(dataRevisionProvider.notifier).bump();
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(s.barcodeSaved)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.barcodeSaved)));
     } catch (error) {
       if (context.mounted) showFailure(context, error);
     }
@@ -2789,14 +2874,11 @@ class _BarcodeManagementScreenState
         final String query = _search.trim().toLowerCase();
         final List<Map<String, Object?>> filtered = query.isEmpty
             ? data
-            : data
-                  .where((Map<String, Object?> p) {
-                    final String haystack =
-                        '${p['name']} ${p['sku']} ${p['barcode']}'
-                            .toLowerCase();
-                    return haystack.contains(query);
-                  })
-                  .toList();
+            : data.where((Map<String, Object?> p) {
+                final String haystack =
+                    '${p['name']} ${p['sku']} ${p['barcode']}'.toLowerCase();
+                return haystack.contains(query);
+              }).toList();
         final List<Map<String, Object?>> missing = data
             .where(
               (Map<String, Object?> p) =>

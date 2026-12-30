@@ -1620,13 +1620,7 @@ class _InventoryOverviewSection extends StatelessWidget {
       DashboardTableCard(
         title: s.inventoryValuation,
         icon: Icons.warehouse_outlined,
-        columns: <String>[
-          s.product,
-          s.sku,
-          s.quantity,
-          s.unitCost,
-          s.value,
-        ],
+        columns: <String>[s.product, s.sku, s.quantity, s.unitCost, s.value],
         rows: snapshot.inventoryValuation
             .take(8)
             .map(
@@ -1668,10 +1662,7 @@ class _InventoryOverviewSection extends StatelessWidget {
 }
 
 class _SalesRankingSection extends StatelessWidget {
-  const _SalesRankingSection({
-    required this.snapshot,
-    required this.locale,
-  });
+  const _SalesRankingSection({required this.snapshot, required this.locale});
 
   final DashboardSnapshot snapshot;
   final String locale;
@@ -1723,10 +1714,7 @@ class _SalesRankingSection extends StatelessWidget {
 }
 
 class _ComparisonSection extends StatelessWidget {
-  const _ComparisonSection({
-    required this.snapshot,
-    required this.locale,
-  });
+  const _ComparisonSection({required this.snapshot, required this.locale});
 
   final DashboardSnapshot snapshot;
   final String locale;
@@ -1792,13 +1780,7 @@ class _RecentTransactionsSection extends StatelessWidget {
     return DashboardTableCard(
       title: s.recentTransactions,
       icon: Icons.swap_horiz_outlined,
-      columns: <String>[
-        s.reference,
-        s.customer,
-        s.date,
-        s.amount,
-        s.status,
-      ],
+      columns: <String>[s.reference, s.customer, s.date, s.amount, s.status],
       rows: snapshot.recentTransactions
           .map(
             (RecentDocumentRow row) => <String>[

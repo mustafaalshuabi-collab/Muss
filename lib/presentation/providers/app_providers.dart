@@ -89,7 +89,6 @@ final extendedServiceProvider = Provider<ExtendedService>(
   ),
 );
 
-
 /// Bumped after any local mutation so feature lists and the dashboard refresh.
 class DataRevisionNotifier extends Notifier<int> {
   @override

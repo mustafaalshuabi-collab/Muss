@@ -57,10 +57,7 @@ class LocalAuthService {
       whereArgs: <Object?>[organizationId, normalized],
       limit: 1,
     );
-    Future<void> record({
-      required bool success,
-      String userId = '',
-    }) async {
+    Future<void> record({required bool success, String userId = ''}) async {
       try {
         await tx.insert('login_history', <String, Object?>{
           'id': const IdGenerator().newId(),

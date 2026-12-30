@@ -74,8 +74,7 @@ class DocumentsScreen extends ConsumerWidget {
   bool get _isSales => _docKind.isSales;
 
   bool get _isReturn =>
-      _docKind == DocumentKind.creditNote ||
-      _docKind == DocumentKind.debitNote;
+      _docKind == DocumentKind.creditNote || _docKind == DocumentKind.debitNote;
 
   String _addLabel(AppStrings s) => switch (_docKind) {
     DocumentKind.salesInvoice => s.newSalesInvoice,
@@ -93,9 +92,7 @@ class DocumentsScreen extends ConsumerWidget {
     DocumentKind.purchaseOrder => Icons.request_quote_outlined,
     DocumentKind.creditNote ||
     DocumentKind.debitNote => Icons.keyboard_return_outlined,
-    _ => _isSales
-        ? Icons.receipt_long_outlined
-        : Icons.shopping_cart_outlined,
+    _ => _isSales ? Icons.receipt_long_outlined : Icons.shopping_cart_outlined,
   };
 
   @override

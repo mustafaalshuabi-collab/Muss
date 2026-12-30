@@ -418,10 +418,7 @@ GoRouter createAppRouter(Ref ref, {GlobalKey<NavigatorState>? navigatorKey}) {
           _route(AppRoutes.businessOverview, () => const DashboardScreen()),
 
           // Sales
-          _route(
-            AppRoutes.sales,
-            () => const DocumentsScreen(kind: 'sales'),
-          ),
+          _route(AppRoutes.sales, () => const DocumentsScreen(kind: 'sales')),
           _route(
             AppRoutes.salesReturns,
             () => const DocumentsScreen(kind: 'sales_return'),
@@ -534,9 +531,7 @@ GoRouter createAppRouter(Ref ref, {GlobalKey<NavigatorState>? navigatorKey}) {
           _route(AppRoutes.financeIncome, () => const ExpensesRevenueScreen()),
           _route(
             AppRoutes.paymentVouchers,
-            () => ModuleScreen(
-              definition: voucherPaymentsDefinition(false),
-            ),
+            () => ModuleScreen(definition: voucherPaymentsDefinition(false)),
           ),
           _route(
             AppRoutes.receiptVouchers,

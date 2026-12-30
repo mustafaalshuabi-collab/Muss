@@ -710,9 +710,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.location != widget.location) {
       for (final _NavGroup group in _navGroups()) {
-        if (group.items.any(
-          (_NavItem item) => item.path == widget.location,
-        )) {
+        if (group.items.any((_NavItem item) => item.path == widget.location)) {
           _expanded.add(group.id);
         }
       }

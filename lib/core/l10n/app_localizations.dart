@@ -824,10 +824,12 @@ class AppStrings {
 
   // Full module navigation labels
   String get mainDashboard => _pick('Main Dashboard', 'لوحة التحكم الرئيسية');
-  String get businessOverview => _pick('Business Overview', 'نظرة عامة على الأعمال');
+  String get businessOverview =>
+      _pick('Business Overview', 'نظرة عامة على الأعمال');
   String get salesInvoices => _pick('Sales Invoices', 'فواتير المبيعات');
   String get salesReturns => _pick('Sales Returns', 'مرتجعات المبيعات');
-  String get customerStatements => _pick('Customer Statements', 'كشوف حساب العملاء');
+  String get customerStatements =>
+      _pick('Customer Statements', 'كشوف حساب العملاء');
   String get salesSessions => _pick('Sales Sessions', 'جلسات البيع');
   String get posDevices => _pick('POS Devices', 'أجهزة نقاط البيع');
   String get cashierManagement => _pick('Cashier Management', 'إدارة الكاشير');
@@ -839,8 +841,10 @@ class AppStrings {
   String get stockAdjustments => _pick('Stock Adjustments', 'تسويات المخزون');
   String get stocktaking => _pick('Stocktaking', 'الجرد الفعلي');
   String get barcodeManagement => _pick('Barcode Management', 'إدارة الباركود');
-  String get lowStockAlerts => _pick('Low Stock Alerts', 'تنبيهات المخزون المنخفض');
-  String get expiryTracking => _pick('Expiry Tracking', 'متابعة تواريخ الانتهاء');
+  String get lowStockAlerts =>
+      _pick('Low Stock Alerts', 'تنبيهات المخزون المنخفض');
+  String get expiryTracking =>
+      _pick('Expiry Tracking', 'متابعة تواريخ الانتهاء');
   String get purchaseInvoices => _pick('Purchase Invoices', 'فواتير المشتريات');
   String get purchaseReturns => _pick('Purchase Returns', 'مرتجعات المشتريات');
   String get purchaseOrders => _pick('Purchase Orders', 'أوامر الشراء');
@@ -857,7 +861,8 @@ class AppStrings {
   String get openingBalances => _pick('Opening Balances', 'الأرصدة الافتتاحية');
   String get closingEntries => _pick('Closing Entries', 'قيود الإقفال');
   String get contracts => _pick('Contracts', 'العقود');
-  String get salaryTransactions => _pick('Salary Transactions', 'معاملات الرواتب');
+  String get salaryTransactions =>
+      _pick('Salary Transactions', 'معاملات الرواتب');
   String get attendance => _pick('Attendance', 'الحضور والانصراف');
   String get leaves => _pick('Leaves', 'الإجازات');
   String get employeeLoans => _pick('Employee Loans', 'سلف الموظفين');
@@ -865,7 +870,8 @@ class AppStrings {
   String get departments => _pick('Departments', 'الأقسام');
   String get salesReports => _pick('Sales Reports', 'تقارير المبيعات');
   String get purchaseReports => _pick('Purchase Reports', 'تقارير المشتريات');
-  String get accountingReports => _pick('Accounting Reports', 'التقارير المحاسبية');
+  String get accountingReports =>
+      _pick('Accounting Reports', 'التقارير المحاسبية');
   String get customerReports => _pick('Customer Reports', 'تقارير العملاء');
   String get supplierReports => _pick('Supplier Reports', 'تقارير الموردين');
   String get inventoryReports => _pick('Inventory Reports', 'تقارير المخزون');
@@ -878,7 +884,8 @@ class AppStrings {
   String get activityLogs => _pick('Activity Logs', 'سجلات النشاط');
   String get loginHistory => _pick('Login History', 'سجل تسجيل الدخول');
   String get branchManagement => _pick('Branch Management', 'إدارة الفروع');
-  String get branchTransfers => _pick('Branch Transfers', 'التحويلات بين الفروع');
+  String get branchTransfers =>
+      _pick('Branch Transfers', 'التحويلات بين الفروع');
   String get branchPerformance => _pick('Branch Performance', 'أداء الفروع');
   String get generalTemplates => _pick('General', 'عامة');
   String get invoiceTemplates => _pick('Invoice', 'الفواتير');
@@ -898,44 +905,63 @@ class AppStrings {
   String get taxSettings => _pick('Tax', 'الضرائب');
   String get paymentMethods => _pick('Payment Methods', 'طرق الدفع');
   String get customFields => _pick('Custom Fields', 'الحقول المخصصة');
-  String get electronicInvoicing => _pick('Electronic Invoicing', 'الفوترة الإلكترونية');
+  String get electronicInvoicing =>
+      _pick('Electronic Invoicing', 'الفوترة الإلكترونية');
   String get importData => _pick('Import', 'استيراد');
   String get exportData => _pick('Export', 'تصدير');
   String get apiIntegration => _pick('API Integration', 'تكامل API');
   String get printerSettings => _pick('Printer', 'الطابعة');
-  String get backupRestore => _pick('Backup & Restore', 'النسخ الاحتياطي والاستعادة');
+  String get backupRestore =>
+      _pick('Backup & Restore', 'النسخ الاحتياطي والاستعادة');
   String get notificationSettings => _pick('Notifications', 'الإشعارات');
   String get languageRegion => _pick('Language & Region', 'اللغة والمنطقة');
   String get appearanceThemes => _pick('Appearance & Themes', 'المظهر والسمات');
   String get technicalSupport => _pick('Technical Support', 'الدعم الفني');
 
   // Dashboard extensions
-  String get recentTransactions => _pick('Recent Transactions', 'أحدث المعاملات');
-  String get topSellingProducts => _pick('Top-Selling Products', 'المنتجات الأكثر مبيعًا');
+  String get recentTransactions =>
+      _pick('Recent Transactions', 'أحدث المعاملات');
+  String get topSellingProducts =>
+      _pick('Top-Selling Products', 'المنتجات الأكثر مبيعًا');
   String get bestCustomers => _pick('Best Customers', 'أفضل العملاء');
-  String get inventoryValuation => _pick('Inventory Valuation', 'تقييم المخزون');
+  String get inventoryValuation =>
+      _pick('Inventory Valuation', 'تقييم المخزون');
   String get monthlyComparison => _pick('Monthly Comparison', 'مقارنة شهرية');
   String get yearlyComparison => _pick('Yearly Comparison', 'مقارنة سنوية');
-  String get financialIndicators => _pick('Financial Indicators', 'المؤشرات المالية');
-  String get noSalesYet => _pick('No sales in this period', 'لا توجد مبيعات في هذه الفترة');
-  String get noCustomersYet => _pick('No customer activity in this period', 'لا يوجد نشاط عملاء في هذه الفترة');
-  String get lowStockItems => _pick('Low Stock Items', 'المنتجات منخفضة المخزون');
+  String get financialIndicators =>
+      _pick('Financial Indicators', 'المؤشرات المالية');
+  String get noSalesYet =>
+      _pick('No sales in this period', 'لا توجد مبيعات في هذه الفترة');
+  String get noCustomersYet => _pick(
+    'No customer activity in this period',
+    'لا يوجد نشاط عملاء في هذه الفترة',
+  );
+  String get lowStockItems =>
+      _pick('Low Stock Items', 'المنتجات منخفضة المخزون');
   String get quantitySold => _pick('Quantity Sold', 'الكمية المباعة');
   String get salesValue => _pick('Sales Value', 'قيمة المبيعات');
   String get totalSpent => _pick('Total Spent', 'إجمالي الإنفاق');
   String get invoicesCount => _pick('Invoices', 'الفواتير');
-  String get allClearStock => _pick('Stock levels are healthy', 'مستويات المخزون جيدة');
+  String get allClearStock =>
+      _pick('Stock levels are healthy', 'مستويات المخزون جيدة');
 
   // Generic CRUD and workflow copy
   String get addRecord => _pick('Add', 'إضافة');
   String get editRecord => _pick('Edit', 'تعديل');
   String get deleteRecord => _pick('Delete', 'حذف');
-  String get deleteConfirm => _pick('Are you sure you want to delete this record? This action is persisted and cannot be undone.', 'هل أنت متأكد من حذف هذا السجل؟ سيُحذف نهائيًا ولا يمكن التراجع.');
+  String get deleteConfirm => _pick(
+    'Are you sure you want to delete this record? This action is persisted and cannot be undone.',
+    'هل أنت متأكد من حذف هذا السجل؟ سيُحذف نهائيًا ولا يمكن التراجع.',
+  );
   String get searchRecords => _pick('Search records…', 'ابحث في السجلات…');
   String get noRecords => _pick('No records yet', 'لا توجد سجلات بعد');
-  String get noRecordsHint => _pick('Use the add button to create your first record.', 'استخدم زر الإضافة لإنشاء أول سجل.');
+  String get noRecordsHint => _pick(
+    'Use the add button to create your first record.',
+    'استخدم زر الإضافة لإنشاء أول سجل.',
+  );
   String get savedSuccessfully => _pick('Saved successfully', 'تم الحفظ بنجاح');
-  String get deletedSuccessfully => _pick('Deleted successfully', 'تم الحذف بنجاح');
+  String get deletedSuccessfully =>
+      _pick('Deleted successfully', 'تم الحذف بنجاح');
   String get activeOnly => _pick('Active', 'نشط');
   String get activeStatus => _pick('Active', 'نشط');
   String get inactiveStatus => _pick('Inactive', 'غير نشط');
@@ -962,7 +988,8 @@ class AppStrings {
   String get productId => _pick('Product', 'المنتج');
   String get branchId => _pick('Branch', 'الفرع');
   String get accountId => _pick('Account', 'الحساب');
-  String get cashAccountId => _pick('Cash / Bank Account', 'حساب النقدية / البنك');
+  String get cashAccountId =>
+      _pick('Cash / Bank Account', 'حساب النقدية / البنك');
   String get fromAccount => _pick('From Account', 'من حساب');
   String get toAccount => _pick('To Account', 'إلى حساب');
   String get fromBranch => _pick('From Branch', 'من فرع');
@@ -986,7 +1013,8 @@ class AppStrings {
   String get remaining => _pick('Remaining', 'المتبقي');
   String get fieldLabel => _pick('Field Name', 'اسم الحقل');
   String get fieldType => _pick('Field Type', 'نوع الحقل');
-  String get options => _pick('Options (comma separated)', 'الخيارات (مفصولة بفاصلة)');
+  String get options =>
+      _pick('Options (comma separated)', 'الخيارات (مفصولة بفاصلة)');
   String get required => _pick('Required', 'مطلوب');
   String get module => _pick('Module', 'الوحدة');
   String get content => _pick('Content', 'المحتوى');
@@ -1017,24 +1045,47 @@ class AppStrings {
   String get clear => _pick('Clear', 'مسح');
   String get totalRecords => _pick('Records', 'السجلات');
   String get operationCompleted => _pick('Operation completed', 'تمت العملية');
-  String get permissionDenied => _pick('You do not have permission for this action', 'لا تملك صلاحية تنفيذ هذا الإجراء');
-  String get invalidAmount => _pick('Enter a valid positive amount', 'أدخل مبلغًا صحيحًا موجبًا');
-  String get requiredFields => _pick('Please fill all required fields', 'يرجى تعبئة جميع الحقول المطلوبة');
+  String get permissionDenied => _pick(
+    'You do not have permission for this action',
+    'لا تملك صلاحية تنفيذ هذا الإجراء',
+  );
+  String get invalidAmount =>
+      _pick('Enter a valid positive amount', 'أدخل مبلغًا صحيحًا موجبًا');
+  String get requiredFields => _pick(
+    'Please fill all required fields',
+    'يرجى تعبئة جميع الحقول المطلوبة',
+  );
   String get selectLookup => _pick('Select…', 'اختر…');
-  String get retentionNote => _pick('Financial records are never silently deleted.', 'لا تُحذف السجلات المالية بصمت.');
+  String get retentionNote => _pick(
+    'Financial records are never silently deleted.',
+    'لا تُحذف السجلات المالية بصمت.',
+  );
 
   // Finance & POS workflow copy
   String get internalTransfer => _pick('Internal Transfer', 'تحويل داخلي');
-  String get transferBetweenAccounts => _pick('Transfer between cash and bank accounts', 'تحويل بين حسابات النقدية والبنوك');
-  String get transferCompleted => _pick('Transfer posted successfully', 'تم ترحيل التحويل بنجاح');
-  String get sameAccountError => _pick('Source and destination accounts must differ', 'يجب أن يختلف الحساب المصدر عن الحساب الوجهة');
+  String get transferBetweenAccounts => _pick(
+    'Transfer between cash and bank accounts',
+    'تحويل بين حسابات النقدية والبنوك',
+  );
+  String get transferCompleted =>
+      _pick('Transfer posted successfully', 'تم ترحيل التحويل بنجاح');
+  String get sameAccountError => _pick(
+    'Source and destination accounts must differ',
+    'يجب أن يختلف الحساب المصدر عن الحساب الوجهة',
+  );
   String get addCashAccount => _pick('Add Account', 'إضافة حساب');
   String get openSession => _pick('Open Session', 'فتح جلسة');
   String get closeSession => _pick('Close Session', 'إغلاق الجلسة');
-  String get sessionOpened => _pick('POS session opened', 'تم فتح جلسة نقطة البيع');
-  String get sessionClosed => _pick('POS session closed', 'تم إغلاق جلسة نقطة البيع');
-  String get noOpenSession => _pick('No open POS session', 'لا توجد جلسة نقطة بيع مفتوحة');
-  String get sessionRequired => _pick('Open a POS session before checkout', 'افتح جلسة نقطة بيع قبل إتمام البيع');
+  String get sessionOpened =>
+      _pick('POS session opened', 'تم فتح جلسة نقطة البيع');
+  String get sessionClosed =>
+      _pick('POS session closed', 'تم إغلاق جلسة نقطة البيع');
+  String get noOpenSession =>
+      _pick('No open POS session', 'لا توجد جلسة نقطة بيع مفتوحة');
+  String get sessionRequired => _pick(
+    'Open a POS session before checkout',
+    'افتح جلسة نقطة بيع قبل إتمام البيع',
+  );
   String get sessionReport => _pick('Session Report', 'تقرير الجلسة');
   String get openSessions => _pick('Open', 'مفتوحة');
   String get closedSessions => _pick('Closed', 'مغلقة');
@@ -1048,14 +1099,29 @@ class AppStrings {
   String get addTransfer => _pick('New Transfer', 'تحويل جديد');
   String get transferAmount => _pick('Amount', 'المبلغ');
   String get transferDescription => _pick('Description', 'الوصف');
-  String get statementSaved => _pick('Opening balance journal posted', 'تم ترحيل قيد الأرصدة الافتتاحية');
-  String get unbalancedOpening => _pick('Total debits must equal total credits', 'يجب أن يتساوى إجمالي المدين مع إجمالي الدائن');
-  String get saveOpeningBalances => _pick('Post Opening Balances', 'ترحيل الأرصدة الافتتاحية');
+  String get statementSaved => _pick(
+    'Opening balance journal posted',
+    'تم ترحيل قيد الأرصدة الافتتاحية',
+  );
+  String get unbalancedOpening => _pick(
+    'Total debits must equal total credits',
+    'يجب أن يتساوى إجمالي المدين مع إجمالي الدائن',
+  );
+  String get saveOpeningBalances =>
+      _pick('Post Opening Balances', 'ترحيل الأرصدة الافتتاحية');
   String get periodClosedSuccess => _pick('Period closed', 'تم إغلاق الفترة');
-  String get closingEntryNote => _pick('Closing entries transfer income and expense balances to retained earnings for the selected period.', 'تنقل قيود الإقفال أرصدة الإيرادات والمصروفات إلى الأرباح المحتجزة للفترة المحددة.');
-  String get postClosingEntry => _pick('Post Closing Entry', 'ترحيل قيد الإقفال');
-  String get closingEntryPosted => _pick('Closing entry posted', 'تم ترحيل قيد الإقفال');
-  String get noClosingBalance => _pick('No income or expense balances to close for this period', 'لا توجد أرصدة إيرادات أو مصروفات لإقفالها في هذه الفترة');
+  String get closingEntryNote => _pick(
+    'Closing entries transfer income and expense balances to retained earnings for the selected period.',
+    'تنقل قيود الإقفال أرصدة الإيرادات والمصروفات إلى الأرباح المحتجزة للفترة المحددة.',
+  );
+  String get postClosingEntry =>
+      _pick('Post Closing Entry', 'ترحيل قيد الإقفال');
+  String get closingEntryPosted =>
+      _pick('Closing entry posted', 'تم ترحيل قيد الإقفال');
+  String get noClosingBalance => _pick(
+    'No income or expense balances to close for this period',
+    'لا توجد أرصدة إيرادات أو مصروفات لإقفالها في هذه الفترة',
+  );
 
   // Settings / security / misc
   String get organizationName => _pick('Organization Name', 'اسم المنشأة');
@@ -1065,64 +1131,104 @@ class AppStrings {
   String get disabled => _pick('Disabled', 'معطل');
   String get yesNo => _pick('Yes / No', 'نعم / لا');
   String get invoicePrefix => _pick('Invoice Prefix', 'بادئة الفاتورة');
-  String get defaultTaxRate => _pick('Default Tax Rate', 'نسبة الضريبة الافتراضية');
-  String get lowStockThreshold => _pick('Low Stock Threshold', 'حد المخزون المنخفض');
+  String get defaultTaxRate =>
+      _pick('Default Tax Rate', 'نسبة الضريبة الافتراضية');
+  String get lowStockThreshold =>
+      _pick('Low Stock Threshold', 'حد المخزون المنخفض');
   String get receiptFooter => _pick('Receipt Footer', 'تذييل الإيصال');
   String get invoiceTerms => _pick('Invoice Terms', 'شروط الفاتورة');
-  String get autoPostJournals => _pick('Auto-post journals', 'ترحيل القيود تلقائيًا');
-  String get allowNegativeStock => _pick('Allow negative stock', 'السماح بالمخزون السالب');
-  String get defaultWarehouse => _pick('Default Warehouse', 'المستودع الافتراضي');
+  String get autoPostJournals =>
+      _pick('Auto-post journals', 'ترحيل القيود تلقائيًا');
+  String get allowNegativeStock =>
+      _pick('Allow negative stock', 'السماح بالمخزون السالب');
+  String get defaultWarehouse =>
+      _pick('Default Warehouse', 'المستودع الافتراضي');
   String get defaultBranch => _pick('Default Branch', 'الفرع الافتراضي');
-  String get creditLimitDefault => _pick('Default Credit Limit', 'حد الائتمان الافتراضي');
-  String get paymentTermsDefault => _pick('Default Payment Terms (days)', 'شروط السداد الافتراضية (أيام)');
-  String get fiscalYearStart => _pick('Fiscal Year Start Month', 'شهر بداية السنة المالية');
+  String get creditLimitDefault =>
+      _pick('Default Credit Limit', 'حد الائتمان الافتراضي');
+  String get paymentTermsDefault =>
+      _pick('Default Payment Terms (days)', 'شروط السداد الافتراضية (أيام)');
+  String get fiscalYearStart =>
+      _pick('Fiscal Year Start Month', 'شهر بداية السنة المالية');
   String get decimalPlaces => _pick('Decimal Places', 'عدد الخانات العشرية');
   String get dateFormat => _pick('Date Format', 'صيغة التاريخ');
   String get numberLocale => _pick('Number Locale', 'لغة الأرقام');
   String get timezone => _pick('Timezone', 'المنطقة الزمنية');
   String get taxAuthority => _pick('Tax Authority', 'الهيئة الضريبية');
-  String get taxRegistration => _pick('Tax Registration Number', 'الرقم الضريبي');
-  String get eInvoiceEnabled => _pick('Enable E-Invoicing', 'تفعيل الفوترة الإلكترونية');
+  String get taxRegistration =>
+      _pick('Tax Registration Number', 'الرقم الضريبي');
+  String get eInvoiceEnabled =>
+      _pick('Enable E-Invoicing', 'تفعيل الفوترة الإلكترونية');
   String get eInvoiceEnvironment => _pick('Environment', 'البيئة');
-  String get eInvoiceCertificate => _pick('Certificate Reference', 'مرجع الشهادة');
+  String get eInvoiceCertificate =>
+      _pick('Certificate Reference', 'مرجع الشهادة');
   String get eInvoiceEndpoint => _pick('API Endpoint', 'عنوان الخدمة');
   String get backupPath => _pick('Backup Folder', 'مجلد النسخ الاحتياطي');
   String get autoBackup => _pick('Automatic Backup', 'نسخ احتياطي تلقائي');
-  String get backupIntervalDays => _pick('Backup Interval (days)', 'فترة النسخ الاحتياطي (أيام)');
-  String get notificationLowStock => _pick('Low stock notifications', 'إشعارات المخزون المنخفض');
-  String get notificationOverdue => _pick('Overdue invoice notifications', 'إشعارات الفواتير المتأخرة');
-  String get notificationExpiry => _pick('Expiry notifications', 'إشعارات انتهاء الصلاحية');
-  String get notificationDailySummary => _pick('Daily summary', 'الملخص اليومي');
+  String get backupIntervalDays =>
+      _pick('Backup Interval (days)', 'فترة النسخ الاحتياطي (أيام)');
+  String get notificationLowStock =>
+      _pick('Low stock notifications', 'إشعارات المخزون المنخفض');
+  String get notificationOverdue =>
+      _pick('Overdue invoice notifications', 'إشعارات الفواتير المتأخرة');
+  String get notificationExpiry =>
+      _pick('Expiry notifications', 'إشعارات انتهاء الصلاحية');
+  String get notificationDailySummary =>
+      _pick('Daily summary', 'الملخص اليومي');
   String get printerPaperSize => _pick('Paper Size', 'حجم الورق');
   String get printerCopies => _pick('Copies', 'عدد النسخ');
-  String get printerAutoPrint => _pick('Auto print after sale', 'طباعة تلقائية بعد البيع');
-  String get importHint => _pick('Import contacts or products from a UTF-8 CSV file. The first row must be headers.', 'استورد العملاء أو المنتجات من ملف CSV بترميز UTF-8. يجب أن يحتوي الصف الأول على العناوين.');
+  String get printerAutoPrint =>
+      _pick('Auto print after sale', 'طباعة تلقائية بعد البيع');
+  String get importHint => _pick(
+    'Import contacts or products from a UTF-8 CSV file. The first row must be headers.',
+    'استورد العملاء أو المنتجات من ملف CSV بترميز UTF-8. يجب أن يحتوي الصف الأول على العناوين.',
+  );
   String get importType => _pick('Import Type', 'نوع البيانات');
   String get chooseFile => _pick('Choose CSV File', 'اختر ملف CSV');
   String get importRun => _pick('Import', 'استيراد');
-  String get importSuccess => _pick('Rows imported successfully', 'تم استيراد الصفوف بنجاح');
-  String get exportHint => _pick('Export business data as CSV files stored in the application documents folder.', 'صدّر بيانات الأعمال كملفات CSV في مجلد مستندات التطبيق.');
-  String get exportContacts => _pick('Export Contacts CSV', 'تصدير العملاء CSV');
-  String get exportProducts => _pick('Export Products CSV', 'تصدير المنتجات CSV');
+  String get importSuccess =>
+      _pick('Rows imported successfully', 'تم استيراد الصفوف بنجاح');
+  String get exportHint => _pick(
+    'Export business data as CSV files stored in the application documents folder.',
+    'صدّر بيانات الأعمال كملفات CSV في مجلد مستندات التطبيق.',
+  );
+  String get exportContacts =>
+      _pick('Export Contacts CSV', 'تصدير العملاء CSV');
+  String get exportProducts =>
+      _pick('Export Products CSV', 'تصدير المنتجات CSV');
   String get exportStock => _pick('Export Stock CSV', 'تصدير المخزون CSV');
   String get exportDone => _pick('Export completed', 'تم التصدير بنجاح');
   String get apiServerUrl => _pick('Backend URL', 'رابط الخادم');
   String get apiAnonKey => _pick('Anon Key', 'المفتاح العام');
   String get apiSaveConfig => _pick('Save Integration', 'حفظ التكامل');
-  String get apiConfigSaved => _pick('Integration settings saved securely on device', 'تم حفظ إعدادات التكامل بأمان على الجهاز');
+  String get apiConfigSaved => _pick(
+    'Integration settings saved securely on device',
+    'تم حفظ إعدادات التكامل بأمان على الجهاز',
+  );
   String get apiSyncNow => _pick('Sync Now', 'مزامنة الآن');
-  String get apiNote => _pick('Secrets are stored only in the device secure storage and are never written to source code.', 'تُحفظ المفاتيح في التخزين الآمن للجهاز فقط ولا تُكتب في الشيفرة المصدرية.');
-  String get importRequiredType => _pick('Select an import type first', 'اختر نوع الاستيراد أولًا');
-  String get fileReadError => _pick('Could not read the selected file', 'تعذرت قراءة الملف المحدد');
+  String get apiNote => _pick(
+    'Secrets are stored only in the device secure storage and are never written to source code.',
+    'تُحفظ المفاتيح في التخزين الآمن للجهاز فقط ولا تُكتب في الشيفرة المصدرية.',
+  );
+  String get importRequiredType =>
+      _pick('Select an import type first', 'اختر نوع الاستيراد أولًا');
+  String get fileReadError =>
+      _pick('Could not read the selected file', 'تعذرت قراءة الملف المحدد');
   String get printPreview => _pick('Print Preview', 'معاينة الطباعة');
-  String get noVersionInfo => _pick('Could not load release notes', 'تعذر تحميل ملاحظات الإصدار');
-  String get checkUpdateAgain => _pick('Check for Updates', 'التحقق من التحديثات');
+  String get noVersionInfo =>
+      _pick('Could not load release notes', 'تعذر تحميل ملاحظات الإصدار');
+  String get checkUpdateAgain =>
+      _pick('Check for Updates', 'التحقق من التحديثات');
   String get currentReleaseNotes => _pick('Release Notes', 'ملاحظات الإصدار');
   String get supportEmail => _pick('support@muss.app', 'support@muss.app');
-  String get supportIntro => _pick('Technical support and troubleshooting', 'الدعم الفني وحل المشكلات');
+  String get supportIntro => _pick(
+    'Technical support and troubleshooting',
+    'الدعم الفني وحل المشكلات',
+  );
   String get systemDiagnostics => _pick('System Diagnostics', 'تشخيص النظام');
   String get databaseTables => _pick('Database Tables', 'جداول قاعدة البيانات');
-  String get pendingSyncEvents => _pick('Pending Sync Events', 'أحداث المزامنة المعلقة');
+  String get pendingSyncEvents =>
+      _pick('Pending Sync Events', 'أحداث المزامنة المعلقة');
   String get connectivityStatus => _pick('Connectivity', 'حالة الاتصال');
   String get rolePermissions => _pick('Role Permissions', 'صلاحيات الدور');
   String get systemRoles => _pick('System Roles', 'الأدوار النظامية');
@@ -1131,8 +1237,12 @@ class AppStrings {
   String get roleName => _pick('Role Name', 'اسم الدور');
   String get selectAll => _pick('Select All', 'تحديد الكل');
   String get clearAll => _pick('Clear All', 'مسح الكل');
-  String get noActivity => _pick('No activity recorded yet', 'لا يوجد نشاط مسجل بعد');
-  String get noLoginHistory => _pick('No login attempts recorded yet', 'لا توجد محاولات تسجيل دخول مسجلة');
+  String get noActivity =>
+      _pick('No activity recorded yet', 'لا يوجد نشاط مسجل بعد');
+  String get noLoginHistory => _pick(
+    'No login attempts recorded yet',
+    'لا توجد محاولات تسجيل دخول مسجلة',
+  );
   String get success => _pick('Success', 'ناجح');
   String get failedLogin => _pick('Failed', 'فاشل');
   String get device => _pick('Device', 'الجهاز');
@@ -1141,22 +1251,34 @@ class AppStrings {
   String get branchExpenses => _pick('Expenses', 'المصروفات');
   String get branchProfit => _pick('Net Profit', 'صافي الربح');
   String get branchInvoices => _pick('Invoices', 'الفواتير');
-  String get performanceNote => _pick('Calculated from posted journals and documents for each branch', 'تُحتسب من القيود المرحلة والمستندات لكل فرع');
+  String get performanceNote => _pick(
+    'Calculated from posted journals and documents for each branch',
+    'تُحتسب من القيود المرحلة والمستندات لكل فرع',
+  );
   String get selectAccountRequired => _pick('Select an account', 'اختر حسابًا');
-  String get selectWarehouseRequired => _pick('Select a warehouse', 'اختر مستودعًا');
+  String get selectWarehouseRequired =>
+      _pick('Select a warehouse', 'اختر مستودعًا');
   String get selectProductRequired => _pick('Select a product', 'اختر منتجًا');
   String get currentQuantity => _pick('Current Quantity', 'الكمية الحالية');
-  String get adjustmentPosted => _pick('Stock adjustment posted', 'تم ترحيل تسوية المخزون');
-  String get stockCountSaved => _pick('Stock count saved and difference adjusted', 'تم حفظ الجرد وتسوية الفرق');
-  String get noDifference => _pick('No difference to adjust', 'لا يوجد فرق للتسوية');
-  String get transferWorkflowSaved => _pick('Stock transfer posted', 'تم ترحيل تحويل المخزون');
+  String get adjustmentPosted =>
+      _pick('Stock adjustment posted', 'تم ترحيل تسوية المخزون');
+  String get stockCountSaved => _pick(
+    'Stock count saved and difference adjusted',
+    'تم حفظ الجرد وتسوية الفرق',
+  );
+  String get noDifference =>
+      _pick('No difference to adjust', 'لا يوجد فرق للتسوية');
+  String get transferWorkflowSaved =>
+      _pick('Stock transfer posted', 'تم ترحيل تحويل المخزون');
   String get referenceNumber => _pick('Reference Number', 'رقم المرجع');
   String get value => _pick('Value', 'القيمة');
-  String get noExpiryLots => _pick('No expiry-tracked stock yet', 'لا توجد كميات متتبعة الصلاحية بعد');
+  String get noExpiryLots =>
+      _pick('No expiry-tracked stock yet', 'لا توجد كميات متتبعة الصلاحية بعد');
   String get expired => _pick('Expired', 'منتهي الصلاحية');
   String get expiringSoon => _pick('Expiring Soon', 'قارب على الانتهاء');
   String get valid => _pick('Valid', 'ساري');
-  String get productsWithoutBarcode => _pick('Products without barcode', 'منتجات بدون باركود');
+  String get productsWithoutBarcode =>
+      _pick('Products without barcode', 'منتجات بدون باركود');
   String get saveBarcode => _pick('Save Barcode', 'حفظ الباركود');
   String get barcodeSaved => _pick('Barcode saved', 'تم حفظ الباركود');
   String get noProducts => _pick('No products yet', 'لا توجد منتجات بعد');
@@ -1165,10 +1287,19 @@ class AppStrings {
   String get createdBy => _pick('Created By', 'أنشئ بواسطة');
   String get profit => _pick('Profit', 'الربح');
   String get margin => _pick('Margin', 'الهامش');
-  String get contactStatementNote => _pick('Balances are computed from posted ledgers', 'تُحتسب الأرصدة من القيود المرحلة');
-  String get customReportNote => _pick('Build a report by choosing a report type and filters above', 'أنشئ تقريرًا باختيار نوع التقرير وعوامل التصفية أعلاه');
+  String get contactStatementNote => _pick(
+    'Balances are computed from posted ledgers',
+    'تُحتسب الأرصدة من القيود المرحلة',
+  );
+  String get customReportNote => _pick(
+    'Build a report by choosing a report type and filters above',
+    'أنشئ تقريرًا باختيار نوع التقرير وعوامل التصفية أعلاه',
+  );
   String get notAvailable => _pick('Not available', 'غير متاح');
-  String get sessionClosedHint => _pick('Count the cash drawer and close the session to reconcile expected cash.', 'عدّ النقد في الصندوق وأغلق الجلسة لمطابقة النقد المتوقع.');
+  String get sessionClosedHint => _pick(
+    'Count the cash drawer and close the session to reconcile expected cash.',
+    'عدّ النقد في الصندوق وأغلق الجلسة لمطابقة النقد المتوقع.',
+  );
 
   // Extended modules, workflows, statements and settings.
   String get allWarehouses => _pick('All Warehouses', 'كل المستودعات');
@@ -1179,60 +1310,111 @@ class AppStrings {
   String get movementType => _pick('Movement Type', 'نوع الحركة');
   String get inbound => _pick('Inbound', 'إدخال');
   String get outbound => _pick('Outbound', 'إخراج');
-  String get supplierStatements => _pick('Supplier Statements', 'كشوف حساب الموردين');
+  String get supplierStatements =>
+      _pick('Supplier Statements', 'كشوف حساب الموردين');
   String get selectCustomer => _pick('Select Customer', 'اختر العميل');
   String get selectSupplier => _pick('Select Supplier', 'اختر المورد');
   String get runningBalance => _pick('Running Balance', 'الرصيد التراكمي');
-  String get noStatementData => _pick('No transactions for this contact', 'لا توجد حركات لهذه الجهة');
+  String get noStatementData =>
+      _pick('No transactions for this contact', 'لا توجد حركات لهذه الجهة');
   String get deviceInfo => _pick('Device Info', 'معلومات الجهاز');
   String get roleSaved => _pick('Role saved', 'تم حفظ الدور');
   String get copyDiagnostics => _pick('Copy Diagnostics', 'نسخ التشخيص');
-  String get diagnosticsCopied => _pick('Diagnostics copied to clipboard', 'تم نسخ التشخيص إلى الحافظة');
-  String get databaseIntegrity => _pick('Database Integrity', 'سلامة قاعدة البيانات');
-  String get integrityOk => _pick('Database integrity check passed', 'فحص سلامة قاعدة البيانات ناجح');
-  String get openFullSettings => _pick('Open Full Settings', 'فتح الإعدادات الكاملة');
+  String get diagnosticsCopied =>
+      _pick('Diagnostics copied to clipboard', 'تم نسخ التشخيص إلى الحافظة');
+  String get databaseIntegrity =>
+      _pick('Database Integrity', 'سلامة قاعدة البيانات');
+  String get integrityOk =>
+      _pick('Database integrity check passed', 'فحص سلامة قاعدة البيانات ناجح');
+  String get openFullSettings =>
+      _pick('Open Full Settings', 'فتح الإعدادات الكاملة');
   String get sortBy => _pick('Sort by', 'ترتيب حسب');
   String get reportCategory => _pick('Report Category', 'فئة التقرير');
   String get allReports => _pick('All Reports', 'كل التقارير');
   String get defaultLabel => _pick('Default', 'افتراضي');
-  String get postOpeningBalances => _pick('Post Opening Balances', 'ترحيل الأرصدة الافتتاحية');
-  String get openingBalanceSaved => _pick('Opening balance saved', 'تم حفظ الرصيد الافتتاحي');
-  String get openingBalancesPosted => _pick('Opening balances posted to the ledger', 'تم ترحيل الأرصدة الافتتاحية إلى الدفتر');
-  String get retainedEarningsNote => _pick('Revenue and expense accounts are closed to retained earnings.', 'تُقفل حسابات الإيرادات والمصروفات في الأرباح المحتجزة.');
+  String get postOpeningBalances =>
+      _pick('Post Opening Balances', 'ترحيل الأرصدة الافتتاحية');
+  String get openingBalanceSaved =>
+      _pick('Opening balance saved', 'تم حفظ الرصيد الافتتاحي');
+  String get openingBalancesPosted => _pick(
+    'Opening balances posted to the ledger',
+    'تم ترحيل الأرصدة الافتتاحية إلى الدفتر',
+  );
+  String get retainedEarningsNote => _pick(
+    'Revenue and expense accounts are closed to retained earnings.',
+    'تُقفل حسابات الإيرادات والمصروفات في الأرباح المحتجزة.',
+  );
   String get stockOut => _pick('Stock Out', 'إخراج مخزون');
   String get importLabel => _pick('Import', 'استيراد');
   String get exportLabel => _pick('Export', 'تصدير');
   String get releaseDate => _pick('Release Date', 'تاريخ الإصدار');
   String get changelog => _pick('Changelog', 'سجل التغييرات');
-  String get permissionsUpdated => _pick('Permissions updated', 'تم تحديث الصلاحيات');
-  String get settingsCategorySaved => _pick('Settings saved locally', 'تم حفظ الإعدادات محليًا');
-  String get backupHint => _pick('Use the full settings screen to export or restore a complete encrypted backup.', 'استخدم شاشة الإعدادات الكاملة لتصدير أو استعادة نسخة احتياطية كاملة.');
-  String get integrationHint => _pick('Cloud sync is optional. All data remains local and fully functional offline.', 'المزامنة السحابية اختيارية. جميع البيانات محلية وتعمل دون اتصال.');
-  String get appearanceHint => _pick('Choose light, dark or system theme and accent color.', 'اختر المظهر الفاتح أو الداكن أو حسب النظام ولون الواجهة.');
-  String get themeSaved => _pick('Theme preference applied', 'تم تطبيق تفضيل المظهر');
-  String get localeSaved => _pick('Language preference applied', 'تم تطبيق تفضيل اللغة');
+  String get permissionsUpdated =>
+      _pick('Permissions updated', 'تم تحديث الصلاحيات');
+  String get settingsCategorySaved =>
+      _pick('Settings saved locally', 'تم حفظ الإعدادات محليًا');
+  String get backupHint => _pick(
+    'Use the full settings screen to export or restore a complete encrypted backup.',
+    'استخدم شاشة الإعدادات الكاملة لتصدير أو استعادة نسخة احتياطية كاملة.',
+  );
+  String get integrationHint => _pick(
+    'Cloud sync is optional. All data remains local and fully functional offline.',
+    'المزامنة السحابية اختيارية. جميع البيانات محلية وتعمل دون اتصال.',
+  );
+  String get appearanceHint => _pick(
+    'Choose light, dark or system theme and accent color.',
+    'اختر المظهر الفاتح أو الداكن أو حسب النظام ولون الواجهة.',
+  );
+  String get themeSaved =>
+      _pick('Theme preference applied', 'تم تطبيق تفضيل المظهر');
+  String get localeSaved =>
+      _pick('Language preference applied', 'تم تطبيق تفضيل اللغة');
   String get fieldName => _pick('Field Name', 'اسم الحقل');
-  String get fieldOptions => _pick('Options (comma separated)', 'الخيارات (مفصولة بفواصل)');
+  String get fieldOptions =>
+      _pick('Options (comma separated)', 'الخيارات (مفصولة بفواصل)');
   String get defaultCurrency => _pick('Default Currency', 'العملة الافتراضية');
   String get defaultBranchLabel => _pick('Default Branch', 'الفرع الافتراضي');
-  String get defaultWarehouseLabel => _pick('Default Warehouse', 'المستودع الافتراضي');
-  String get lowStockThresholdLabel => _pick('Low Stock Threshold', 'حد المخزون المنخفض');
-  String get allowNegative => _pick('Allow negative stock', 'السماح بالمخزون السالب');
-  String get autoPost => _pick('Auto-post documents', 'ترحيل المستندات تلقائيًا');
+  String get defaultWarehouseLabel =>
+      _pick('Default Warehouse', 'المستودع الافتراضي');
+  String get lowStockThresholdLabel =>
+      _pick('Low Stock Threshold', 'حد المخزون المنخفض');
+  String get allowNegative =>
+      _pick('Allow negative stock', 'السماح بالمخزون السالب');
+  String get autoPost =>
+      _pick('Auto-post documents', 'ترحيل المستندات تلقائيًا');
   String get enableFeature => _pick('Enabled', 'مفعّل');
-  String get defaultTaxLabel => _pick('Default Tax Rate (%)', 'نسبة الضريبة الافتراضية (%)');
-  String get paymentTermsLabel => _pick('Default Payment Terms (days)', 'شروط الدفع الافتراضية (أيام)');
-  String get creditLimitLabel => _pick('Default Credit Limit', 'الحد الائتماني الافتراضي');
+  String get defaultTaxLabel =>
+      _pick('Default Tax Rate (%)', 'نسبة الضريبة الافتراضية (%)');
+  String get paymentTermsLabel =>
+      _pick('Default Payment Terms (days)', 'شروط الدفع الافتراضية (أيام)');
+  String get creditLimitLabel =>
+      _pick('Default Credit Limit', 'الحد الائتماني الافتراضي');
   String get dueDaysLabel => _pick('Invoice Due Days', 'أيام استحقاق الفاتورة');
-  String get posDefaultCustomer => _pick('Default POS Customer', 'عميل نقطة البيع الافتراضي');
-  String get posAutoPrint => _pick('Print receipt after sale', 'طباعة الإيصال بعد البيع');
+  String get posDefaultCustomer =>
+      _pick('Default POS Customer', 'عميل نقطة البيع الافتراضي');
+  String get posAutoPrint =>
+      _pick('Print receipt after sale', 'طباعة الإيصال بعد البيع');
   String get payrollDay => _pick('Payroll Day of Month', 'يوم صرف الرواتب');
-  String get annualLeaveDays => _pick('Annual Leave Days', 'أيام الإجازة السنوية');
-  String get workingHours => _pick('Working Hours per Day', 'ساعات العمل اليومية');
-  String get eInvoiceNote => _pick('Configure electronic invoicing endpoint and environment. Keep certificates secure.', 'اضبط رابط الفوترة الإلكترونية والبيئة. احفظ الشهادات بأمان.');
-  String get printerNote => _pick('Configure receipt and report printing preferences used across the app.', 'اضبط تفضيلات طباعة الإيصالات والتقارير المستخدمة في التطبيق.');
-  String get notificationsNote => _pick('Choose which in-app alerts and summaries are shown on the dashboard.', 'اختر التنبيهات والملخصات التي تظهر في لوحة التحكم.');
-  String get securityNote2 => _pick('All data is stored locally in SQLite. Role-based access control is enforced on routes and actions.', 'تُحفظ جميع البيانات محليًا في SQLite. يُفرض التحكم بالوصول حسب الأدوار على المسارات والإجراءات.');
+  String get annualLeaveDays =>
+      _pick('Annual Leave Days', 'أيام الإجازة السنوية');
+  String get workingHours =>
+      _pick('Working Hours per Day', 'ساعات العمل اليومية');
+  String get eInvoiceNote => _pick(
+    'Configure electronic invoicing endpoint and environment. Keep certificates secure.',
+    'اضبط رابط الفوترة الإلكترونية والبيئة. احفظ الشهادات بأمان.',
+  );
+  String get printerNote => _pick(
+    'Configure receipt and report printing preferences used across the app.',
+    'اضبط تفضيلات طباعة الإيصالات والتقارير المستخدمة في التطبيق.',
+  );
+  String get notificationsNote => _pick(
+    'Choose which in-app alerts and summaries are shown on the dashboard.',
+    'اختر التنبيهات والملخصات التي تظهر في لوحة التحكم.',
+  );
+  String get securityNote2 => _pick(
+    'All data is stored locally in SQLite. Role-based access control is enforced on routes and actions.',
+    'تُحفظ جميع البيانات محليًا في SQLite. يُفرض التحكم بالوصول حسب الأدوار على المسارات والإجراءات.',
+  );
   String get importDone => _pick('Import completed', 'تم الاستيراد');
   String get exportDoneMsg => _pick('Export completed', 'تم التصدير');
   String get backupNow => _pick('Backup Now', 'نسخ احتياطي الآن');
@@ -1242,8 +1424,10 @@ class AppStrings {
   String get viewStatement => _pick('View Statement', 'عرض الكشف');
   String get issueDate => _pick('Issue Date', 'تاريخ الإصدار');
   String get validity => _pick('Valid Until', 'صالح حتى');
-  String get convertToInvoice => _pick('Convert to Invoice', 'تحويل إلى فاتورة');
-  String get documentConverted => _pick('Document converted', 'تم تحويل المستند');
+  String get convertToInvoice =>
+      _pick('Convert to Invoice', 'تحويل إلى فاتورة');
+  String get documentConverted =>
+      _pick('Document converted', 'تم تحويل المستند');
   String get card => _pick('Card', 'بطاقة');
   String get other => _pick('Other', 'أخرى');
   String get today => _pick('Today', 'اليوم');
@@ -1252,19 +1436,31 @@ class AppStrings {
   String get supplierBalance => _pick('Supplier Balance', 'رصيد المورد');
   String get stockQuantity => _pick('Stock Quantity', 'كمية المخزون');
   String get lowStockOnly => _pick('Low stock only', 'المخزون المنخفض فقط');
-  String get expiryHorizon => _pick('Expiry Horizon (days)', 'أفق انتهاء الصلاحية (أيام)');
+  String get expiryHorizon =>
+      _pick('Expiry Horizon (days)', 'أفق انتهاء الصلاحية (أيام)');
   String get printed => _pick('Printed', 'مطبوع');
   String get saveAndPost => _pick('Save & Post', 'حفظ وترحيل');
-  String get noFinancialPeriods => _pick('No financial periods configured', 'لا توجد فترات مالية');
-  String get addFinancialPeriod => _pick('Add Financial Period', 'إضافة فترة مالية');
+  String get noFinancialPeriods =>
+      _pick('No financial periods configured', 'لا توجد فترات مالية');
+  String get addFinancialPeriod =>
+      _pick('Add Financial Period', 'إضافة فترة مالية');
   String get periodName => _pick('Period Name', 'اسم الفترة');
   String get periodStart => _pick('Start Date', 'تاريخ البداية');
   String get periodEnd => _pick('End Date', 'تاريخ النهاية');
-  String get periodCreated => _pick('Financial period created', 'تم إنشاء الفترة المالية');
-  String get periodReopened => _pick('Financial period reopened', 'تم إعادة فتح الفترة المالية');
-  String get confirmClosePeriod => _pick('Close this financial period for new postings?', 'هل تريد إغلاق هذه الفترة المالية أمام الترحيلات الجديدة؟');
-  String get confirmReopenPeriod => _pick('Reopen this financial period?', 'هل تريد إعادة فتح هذه الفترة المالية؟');
-  String get closePeriodSuccess => _pick('Financial period closed', 'تم إغلاق الفترة المالية');
+  String get periodCreated =>
+      _pick('Financial period created', 'تم إنشاء الفترة المالية');
+  String get periodReopened =>
+      _pick('Financial period reopened', 'تم إعادة فتح الفترة المالية');
+  String get confirmClosePeriod => _pick(
+    'Close this financial period for new postings?',
+    'هل تريد إغلاق هذه الفترة المالية أمام الترحيلات الجديدة؟',
+  );
+  String get confirmReopenPeriod => _pick(
+    'Reopen this financial period?',
+    'هل تريد إعادة فتح هذه الفترة المالية؟',
+  );
+  String get closePeriodSuccess =>
+      _pick('Financial period closed', 'تم إغلاق الفترة المالية');
   String get attendanceStatus => _pick('Attendance Status', 'حالة الحضور');
   String get present => _pick('Present', 'حاضر');
   String get absent => _pick('Absent', 'غائب');
@@ -1274,35 +1470,46 @@ class AppStrings {
   String get rejected => _pick('Rejected', 'مرفوض');
   String get approveLeave => _pick('Approve', 'موافقة');
   String get rejectLeave => _pick('Reject', 'رفض');
-  String get leaveApproved => _pick('Leave request approved', 'تمت الموافقة على طلب الإجازة');
-  String get leaveRejected => _pick('Leave request rejected', 'تم رفض طلب الإجازة');
+  String get leaveApproved =>
+      _pick('Leave request approved', 'تمت الموافقة على طلب الإجازة');
+  String get leaveRejected =>
+      _pick('Leave request rejected', 'تم رفض طلب الإجازة');
   String get annual => _pick('Annual', 'سنوية');
   String get sick => _pick('Sick', 'مرضية');
   String get unpaid => _pick('Unpaid', 'بدون راتب');
   String get activeContract => _pick('Active', 'نشط');
   String get endedContract => _pick('Ended', 'منتهي');
   String get openRoles => _pick('Open Roles', 'الأدوار المتاحة');
-  String get roleNameRequired => _pick('Role name is required', 'اسم الدور مطلوب');
+  String get roleNameRequired =>
+      _pick('Role name is required', 'اسم الدور مطلوب');
   String get clearFilters => _pick('Clear Filters', 'مسح التصفية');
-  String get noReportsMatch => _pick('No reports match the search', 'لا توجد تقارير تطابق البحث');
+  String get noReportsMatch =>
+      _pick('No reports match the search', 'لا توجد تقارير تطابق البحث');
   String get printReport => _pick('Print', 'طباعة');
   String get salesReportTitle => _pick('Sales Report', 'تقرير المبيعات');
   String get purchaseReportTitle => _pick('Purchase Report', 'تقرير المشتريات');
-  String get customerBalancesReport => _pick('Customer Balances', 'أرصدة العملاء');
-  String get supplierBalancesReport => _pick('Supplier Balances', 'أرصدة الموردين');
-  String get inventoryValuationReport => _pick('Inventory Valuation', 'تقييم المخزون');
-  String get lowStockReport => _pick('Low Stock Report', 'تقرير المخزون المنخفض');
+  String get customerBalancesReport =>
+      _pick('Customer Balances', 'أرصدة العملاء');
+  String get supplierBalancesReport =>
+      _pick('Supplier Balances', 'أرصدة الموردين');
+  String get inventoryValuationReport =>
+      _pick('Inventory Valuation', 'تقييم المخزون');
+  String get lowStockReport =>
+      _pick('Low Stock Report', 'تقرير المخزون المنخفض');
   String get stockMovementsReport => _pick('Stock Movements', 'حركات المخزون');
-  String get hrReportTitle => _pick('HR & Payroll Report', 'تقرير الموارد البشرية والرواتب');
+  String get hrReportTitle =>
+      _pick('HR & Payroll Report', 'تقرير الموارد البشرية والرواتب');
   String get customReportTitle => _pick('Custom Report', 'تقرير مخصص');
   String get profitAndLossReport => _pick('Profit & Loss', 'الأرباح والخسائر');
   String get balanceSheetReport => _pick('Balance Sheet', 'الميزانية العمومية');
   String get cashFlowReport => _pick('Cash Flow', 'التدفقات النقدية');
   String get taxReportTitle => _pick('Tax Report', 'تقرير الضرائب');
   String get attendanceSummary => _pick('Attendance Summary', 'ملخص الحضور');
-  String get loansSummary => _pick('Employee Loans & Advances', 'سلف وعهد الموظفين');
+  String get loansSummary =>
+      _pick('Employee Loans & Advances', 'سلف وعهد الموظفين');
   String get payrollSummary => _pick('Payroll Summary', 'ملخص الرواتب');
-  String get noPayrollData => _pick('No payroll records yet', 'لا توجد سجلات رواتب بعد');
+  String get noPayrollData =>
+      _pick('No payroll records yet', 'لا توجد سجلات رواتب بعد');
   String get moreActions => _pick('More Actions', 'إجراءات أخرى');
   String get lineCount => _pick('Lines', 'الأسطر');
   String get documentDetails => _pick('Document Details', 'تفاصيل المستند');
@@ -1312,20 +1519,46 @@ class AppStrings {
   String get time => _pick('Time', 'الوقت');
   String get open => _pick('Open', 'فتح');
   String get sessionInfo => _pick('Session Info', 'معلومات الجلسة');
-  String get cashExpectedNote => _pick('Expected cash = opening balance + POS receipts linked to the session.', 'النقد المتوقع = الرصيد الافتتاحي + المقبوضات المرتبطة بالجلسة.');
-  String get stockAdjustmentHint => _pick('Positive quantity increases stock, negative decreases it. A balanced journal is posted automatically.', 'الكمية الموجبة تزيد المخزون والسالبة تنقصه. يُرحّل قيد متوازن تلقائيًا.');
-  String get stockTransferHint => _pick('Moves stock at average cost without changing total inventory value.', 'ينقل المخزون بمتوسط التكلفة دون تغيير إجمالي قيمة المخزون.');
-  String get stockCountHint => _pick('Enter the counted quantity; any difference is posted as an adjustment.', 'أدخل الكمية المجرودة؛ يُرحّل أي فرق كتسوية مخزون.');
-  String get goodsReceiptHint => _pick('Receives stock into the warehouse at the given unit cost.', 'يستلم المخزون إلى المستودع بتكلفة الوحدة المحددة.');
-  String get openingBalanceHint => _pick('Stage debit or credit balances per account, then post them as one balanced opening journal.', 'أدخل الأرصدة المدينة أو الدائنة لكل حساب ثم رحّلها كقيد افتتاحي متوازن.');
-  String get openingBalanceUnbalanced => _pick('Total debits must equal total credits before posting.', 'يجب أن يتساوى مجموع المدين مع مجموع الدائن قبل الترحيل.');
-  String get transferHint => _pick('Transfers funds between two cash or bank accounts with a balanced journal.', 'ينقل الأموال بين حسابي نقدية أو بنك بقيد متوازن.');
+  String get cashExpectedNote => _pick(
+    'Expected cash = opening balance + POS receipts linked to the session.',
+    'النقد المتوقع = الرصيد الافتتاحي + المقبوضات المرتبطة بالجلسة.',
+  );
+  String get stockAdjustmentHint => _pick(
+    'Positive quantity increases stock, negative decreases it. A balanced journal is posted automatically.',
+    'الكمية الموجبة تزيد المخزون والسالبة تنقصه. يُرحّل قيد متوازن تلقائيًا.',
+  );
+  String get stockTransferHint => _pick(
+    'Moves stock at average cost without changing total inventory value.',
+    'ينقل المخزون بمتوسط التكلفة دون تغيير إجمالي قيمة المخزون.',
+  );
+  String get stockCountHint => _pick(
+    'Enter the counted quantity; any difference is posted as an adjustment.',
+    'أدخل الكمية المجرودة؛ يُرحّل أي فرق كتسوية مخزون.',
+  );
+  String get goodsReceiptHint => _pick(
+    'Receives stock into the warehouse at the given unit cost.',
+    'يستلم المخزون إلى المستودع بتكلفة الوحدة المحددة.',
+  );
+  String get openingBalanceHint => _pick(
+    'Stage debit or credit balances per account, then post them as one balanced opening journal.',
+    'أدخل الأرصدة المدينة أو الدائنة لكل حساب ثم رحّلها كقيد افتتاحي متوازن.',
+  );
+  String get openingBalanceUnbalanced => _pick(
+    'Total debits must equal total credits before posting.',
+    'يجب أن يتساوى مجموع المدين مع مجموع الدائن قبل الترحيل.',
+  );
+  String get transferHint => _pick(
+    'Transfers funds between two cash or bank accounts with a balanced journal.',
+    'ينقل الأموال بين حسابي نقدية أو بنك بقيد متوازن.',
+  );
   String get cashAccountType => _pick('Account Type', 'نوع الحساب');
   String get cashbox => _pick('Cashbox', 'صندوق النقدية');
   String get bankAccount => _pick('Bank Account', 'حساب بنكي');
   String get accountNumberLabel => _pick('Account Number', 'رقم الحساب');
-  String get defaultCashAccount => _pick('Default Cash Account', 'حساب النقدية الافتراضي');
-  String get cashAccountSaved => _pick('Cash account saved', 'تم حفظ حساب النقدية');
+  String get defaultCashAccount =>
+      _pick('Default Cash Account', 'حساب النقدية الافتراضي');
+  String get cashAccountSaved =>
+      _pick('Cash account saved', 'تم حفظ حساب النقدية');
   String get defaultPrinter => _pick('Default Printer', 'الطابعة الافتراضية');
   String get paperSize => _pick('Paper Size', 'حجم الورق');
   String get copies => _pick('Copies', 'عدد النسخ');
@@ -1333,7 +1566,8 @@ class AppStrings {
   String get dailySummary => _pick('Daily Summary', 'الملخص اليومي');
   String get overdueNotif => _pick('Overdue Invoices', 'الفواتير المتأخرة');
   String get expiryNotif => _pick('Expiry Alerts', 'تنبيهات الصلاحية');
-  String get lowStockNotif => _pick('Low Stock Alerts', 'تنبيهات المخزون المنخفض');
+  String get lowStockNotif =>
+      _pick('Low Stock Alerts', 'تنبيهات المخزون المنخفض');
   String get dateFormatLabel => _pick('Date Format', 'تنسيق التاريخ');
   String get numberLocaleLabel => _pick('Number Locale', 'لغة الأرقام');
   String get decimalPlacesLabel => _pick('Decimal Places', 'المنازل العشرية');
@@ -1349,7 +1583,8 @@ class AppStrings {
   String get stockSettings => _pick('Stock Settings', 'إعدادات المخزون');
   String get invoiceSettings => _pick('Invoice Settings', 'إعدادات الفواتير');
   String get receiptSettings => _pick('Receipt Settings', 'إعدادات الإيصالات');
-  String get accountingOptions => _pick('Accounting Options', 'خيارات المحاسبة');
+  String get accountingOptions =>
+      _pick('Accounting Options', 'خيارات المحاسبة');
   String get hrOptions => _pick('HR Options', 'خيارات الموارد البشرية');
   String get taxOptions => _pick('Tax Options', 'خيارات الضريبة');
   String get integrationStatus => _pick('Integration Status', 'حالة التكامل');
@@ -1360,7 +1595,8 @@ class AppStrings {
   String get never => _pick('Never', 'أبدًا');
   String get availableBalance => _pick('Available Balance', 'الرصيد المتاح');
   String get selectPeriod => _pick('Select Period', 'اختر الفترة');
-  String get noOpenPeriod => _pick('No open financial period', 'لا توجد فترة مالية مفتوحة');
+  String get noOpenPeriod =>
+      _pick('No open financial period', 'لا توجد فترة مالية مفتوحة');
   String get periodClosed => _pick('Closed', 'مغلق');
   String get periodOpen => _pick('Open', 'مفتوح');
   String get closePeriodLabel => _pick('Close Period', 'إغلاق الفترة');
@@ -1373,26 +1609,46 @@ class AppStrings {
   String get invoiceStatus => _pick('Invoice Status', 'حالة الفاتورة');
   String get applyFilters => _pick('Apply Filters', 'تطبيق التصفية');
   String get refreshData => _pick('Refresh', 'تحديث');
-  String get noMovements => _pick('No stock movements yet', 'لا توجد حركات مخزون بعد');
+  String get noMovements =>
+      _pick('No stock movements yet', 'لا توجد حركات مخزون بعد');
   String get noTransfers => _pick('No transfers yet', 'لا توجد تحويلات بعد');
-  String get noAdjustments => _pick('No stock adjustments yet', 'لا توجد تسويات مخزون بعد');
+  String get noAdjustments =>
+      _pick('No stock adjustments yet', 'لا توجد تسويات مخزون بعد');
   String get noCounts => _pick('No stock counts yet', 'لا توجد عمليات جرد بعد');
-  String get noReceipts => _pick('No goods receipts yet', 'لا توجد سندات استلام بعد');
-  String get noSessions => _pick('No POS sessions yet', 'لا توجد جلسات نقطة بيع بعد');
-  String get noDevices => _pick('No POS devices yet', 'لا توجد أجهزة نقطة بيع بعد');
-  String get noPayments => _pick('No payments recorded yet', 'لا توجد مدفوعات مسجلة بعد');
-  String get noOpeningBalances => _pick('No opening balances staged', 'لا توجد أرصدة افتتاحية');
+  String get noReceipts =>
+      _pick('No goods receipts yet', 'لا توجد سندات استلام بعد');
+  String get noSessions =>
+      _pick('No POS sessions yet', 'لا توجد جلسات نقطة بيع بعد');
+  String get noDevices =>
+      _pick('No POS devices yet', 'لا توجد أجهزة نقطة بيع بعد');
+  String get noPayments =>
+      _pick('No payments recorded yet', 'لا توجد مدفوعات مسجلة بعد');
+  String get noOpeningBalances =>
+      _pick('No opening balances staged', 'لا توجد أرصدة افتتاحية');
   String get noRoles => _pick('No custom roles yet', 'لا توجد أدوار مخصصة بعد');
-  String get noTemplates => _pick('No templates saved yet', 'لا توجد قوالب محفوظة بعد');
+  String get noTemplates =>
+      _pick('No templates saved yet', 'لا توجد قوالب محفوظة بعد');
   String get addTemplate => _pick('Add Template', 'إضافة قالب');
   String get templateName => _pick('Template Name', 'اسم القالب');
   String get templateContent => _pick('Template Content', 'محتوى القالب');
-  String get defaultTemplateLabel => _pick('Default Template', 'القالب الافتراضي');
-  String get templatesHint => _pick('Reusable content templates by category, stored locally.', 'قوالب محتوى قابلة لإعادة الاستخدام حسب الفئة ومحفوظة محليًا.');
-  String get openDocumentTemplates => _pick('Open Document Templates', 'فتح قوالب المستندات');
-  String get supportContactHint => _pick('For help, contact the support team or review diagnostics below.', 'للمساعدة تواصل مع فريق الدعم أو راجع التشخيص أدناه.');
-  String get diagnosticsHint => _pick('Share diagnostics with support if you encounter an issue.', 'شارك التشخيص مع الدعم عند مواجهة مشكلة.');
-  String get databaseVersion => _pick('Database Version', 'إصدار قاعدة البيانات');
+  String get defaultTemplateLabel =>
+      _pick('Default Template', 'القالب الافتراضي');
+  String get templatesHint => _pick(
+    'Reusable content templates by category, stored locally.',
+    'قوالب محتوى قابلة لإعادة الاستخدام حسب الفئة ومحفوظة محليًا.',
+  );
+  String get openDocumentTemplates =>
+      _pick('Open Document Templates', 'فتح قوالب المستندات');
+  String get supportContactHint => _pick(
+    'For help, contact the support team or review diagnostics below.',
+    'للمساعدة تواصل مع فريق الدعم أو راجع التشخيص أدناه.',
+  );
+  String get diagnosticsHint => _pick(
+    'Share diagnostics with support if you encounter an issue.',
+    'شارك التشخيص مع الدعم عند مواجهة مشكلة.',
+  );
+  String get databaseVersion =>
+      _pick('Database Version', 'إصدار قاعدة البيانات');
   String get appVersionLabel => _pick('App Version', 'إصدار التطبيق');
   String get platformLabel => _pick('Platform', 'المنصة');
   String get recordsCount => _pick('Records', 'السجلات');
@@ -1400,16 +1656,24 @@ class AppStrings {
   String get copied => _pick('Copied', 'تم النسخ');
   String get checkIntegrity => _pick('Check Integrity', 'فحص السلامة');
   String get aboutMuss => _pick('About MUSS', 'عن MUSS');
-  String get aboutText => _pick('MUSS is a complete offline-first accounting and business management system with double-entry accounting, inventory, POS, HR, and bilingual support.', 'MUSS نظام محاسبي متكامل لإدارة الأعمال يعمل دون اتصال مع محاسبة القيد المزدوج والمخزون ونقطة البيع والموارد البشرية ودعم اللغتين.');
+  String get aboutText => _pick(
+    'MUSS is a complete offline-first accounting and business management system with double-entry accounting, inventory, POS, HR, and bilingual support.',
+    'MUSS نظام محاسبي متكامل لإدارة الأعمال يعمل دون اتصال مع محاسبة القيد المزدوج والمخزون ونقطة البيع والموارد البشرية ودعم اللغتين.',
+  );
   String get releaseHistory => _pick('Release History', 'سجل الإصدارات');
   String get newInVersion => _pick('What is new', 'الجديد في الإصدار');
-  String get noReleaseNotes => _pick('No release notes available for this version.', 'لا توجد ملاحظات إصدار لهذا الإصدار.');
+  String get noReleaseNotes => _pick(
+    'No release notes available for this version.',
+    'لا توجد ملاحظات إصدار لهذا الإصدار.',
+  );
   String get retryConnection => _pick('Retry', 'إعادة المحاولة');
   String get emailSupport => _pick('Email Support', 'البريد الإلكتروني للدعم');
   String get website => _pick('Website', 'الموقع الإلكتروني');
   String get documentation => _pick('Documentation', 'الدليل');
-  String get createdSuccessfully => _pick('Created successfully', 'تم الإنشاء بنجاح');
-  String get updatedSuccessfully => _pick('Updated successfully', 'تم التحديث بنجاح');
+  String get createdSuccessfully =>
+      _pick('Created successfully', 'تم الإنشاء بنجاح');
+  String get updatedSuccessfully =>
+      _pick('Updated successfully', 'تم التحديث بنجاح');
   String get selectDateRange => _pick('Select date range', 'حدد الفترة');
   String get allTime => _pick('All Time', 'كل الفترات');
   String get net => _pick('Net', 'الصافي');

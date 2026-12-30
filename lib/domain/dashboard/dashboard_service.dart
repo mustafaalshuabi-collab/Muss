@@ -1469,11 +1469,9 @@ class DashboardService {
       if (isSale) {
         invoiceCountByContact[contactId] =
             (invoiceCountByContact[contactId] ?? 0) + 1;
-        salesByContact[contactId] =
-            (salesByContact[contactId] ?? zero) + total;
+        salesByContact[contactId] = (salesByContact[contactId] ?? zero) + total;
       } else {
-        salesByContact[contactId] =
-            (salesByContact[contactId] ?? zero) - total;
+        salesByContact[contactId] = (salesByContact[contactId] ?? zero) - total;
       }
       for (final Map<String, Object?> line
           in linesByDocument[documentId] ?? const <Map<String, Object?>>[]) {
@@ -1492,7 +1490,8 @@ class DashboardService {
             (soldQtyByProduct[productId] ?? Decimal.zero) +
             (qty * Decimal.fromInt(sign));
         salesByProduct[productId] =
-            (salesByProduct[productId] ?? zero) + (lineTotal * Decimal.fromInt(sign));
+            (salesByProduct[productId] ?? zero) +
+            (lineTotal * Decimal.fromInt(sign));
         productDescription.putIfAbsent(
           productId,
           () => (line['description'] as String?) ?? '',
@@ -1554,14 +1553,17 @@ class DashboardService {
             ),
           );
         } else {
-          final DateTime start = DateTime(anchor.year, anchor.month - offset, 1);
+          final DateTime start = DateTime(
+            anchor.year,
+            anchor.month - offset,
+            1,
+          );
           final DateTime end = DateTime(start.year, start.month + 1, 0);
           result.add(
             ChartBucket(
               start: start,
               end: end,
-              label:
-                  '${start.year}-${start.month.toString().padLeft(2, '0')}',
+              label: '${start.year}-${start.month.toString().padLeft(2, '0')}',
             ),
           );
         }
