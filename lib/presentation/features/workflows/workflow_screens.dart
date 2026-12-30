@@ -6,13 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:muss/core/errors/failures.dart';
 import 'package:muss/core/l10n/app_localizations.dart';
 import 'package:muss/core/money/money.dart';
 import 'package:muss/core/security/password_hasher.dart';
 import 'package:muss/core/storage/storage.dart';
-import 'package:muss/core/utils/id.dart';
 import 'package:muss/data/storage/sqlite_storage.dart';
+import 'package:muss/core/utils/id.dart';
 import 'package:muss/domain/entities/accounting.dart';
 import 'package:muss/domain/entities/commerce.dart';
 import 'package:muss/domain/entities/organization.dart';
@@ -25,11 +24,6 @@ import 'package:muss/presentation/providers/app_providers.dart';
 import 'package:muss/presentation/providers/update_providers.dart';
 import 'package:muss/presentation/widgets/ui_kit.dart';
 import 'package:url_launcher/url_launcher.dart';
-
-String _day(DateTime date) =>
-    '${date.year.toString().padLeft(4, '0')}-'
-    '${date.month.toString().padLeft(2, '0')}-'
-    '${date.day.toString().padLeft(2, '0')}';
 
 Future<void> _audit(
   StorageExecutor tx,
@@ -101,8 +95,8 @@ final statementsProvider = FutureProvider.family<StatementsData, bool>((
   final Organization? org = await ref.watch(activeOrganizationProvider.future);
   ref.watch(dataRevisionProvider);
   if (org == null) {
-    return StatementsData(
-      statements: const <ContactStatement>[],
+    return const StatementsData(
+      statements: <ContactStatement>[],
       currency: defaultCurrencyCode,
     );
   }
@@ -998,8 +992,9 @@ final ModuleDefinition closingEntriesDefinition = ModuleDefinition(
           ) async {
             if (row == null) return;
             final AppStrings s = AppLocalizations.of(context);
-            if (!ensurePermission(context, ref, Permissions.journalPost))
+            if (!ensurePermission(context, ref, Permissions.journalPost)) {
               return;
+            }
             final Organization? org = await ref.read(
               activeOrganizationProvider.future,
             );
@@ -1926,13 +1921,11 @@ class _SettingDef {
     this.key,
     this.label, {
     this.isBool = false,
-    this.options = const <ModuleFieldOption>[],
   });
 
   final String key;
   final String Function(AppStrings s) label;
   final bool isBool;
-  final List<ModuleFieldOption> options;
 }
 
 List<_SettingDef> _settingsSchema(String category) {
@@ -2198,13 +2191,13 @@ class _SettingsCategoryScreenState
     final AppStrings s = AppLocalizations.of(context);
     final String category = widget.category;
     if (category == 'payment_methods') {
-      return const ModuleScreen(definition: paymentMethodsDefinition);
+      return ModuleScreen(definition: paymentMethodsDefinition);
     }
     if (category == 'custom_fields') {
-      return const ModuleScreen(definition: customFieldsDefinition);
+      return ModuleScreen(definition: customFieldsDefinition);
     }
     if (category == 'taxes') {
-      return const ModuleScreen(definition: taxRatesDefinition);
+      return ModuleScreen(definition: taxRatesDefinition);
     }
     final AsyncValue<Map<String, String>> settings = ref.watch(
       _appSettingsMapProvider,
@@ -2579,7 +2572,7 @@ final _diagnosticsProvider = FutureProvider<_DiagnosticsData>((ref) async {
   final Organization? org = await ref.watch(activeOrganizationProvider.future);
   bool integrityOk = true;
   String message = 'ok';
-  if (storage is SQLiteStorage) {
+  if (storage is SqliteStorage) {
     try {
       final List<Map<String, Object?>> rows = await storage.rawQuery(
         'PRAGMA integrity_check',
@@ -2829,7 +2822,7 @@ class _BarcodeManagementScreenState
     final String barcodeValue = barcode.text.trim();
     sku.dispose();
     barcode.dispose();
-    if (ok != true || !context.mounted) return;
+    if (ok != true || !mounted) return;
     if (skuValue.isEmpty) {
       showFailure(context, Exception(s.requiredFields));
       return;
@@ -2852,12 +2845,12 @@ class _BarcodeManagementScreenState
           product['id'] as String,
         );
       });
-      if (!context.mounted) return;
+      if (!mounted) return;
       ref.read(dataRevisionProvider.notifier).bump();
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(s.barcodeSaved)));
     } catch (error) {
-      if (context.mounted) showFailure(context, error);
+      if (mounted) showFailure(context, error);
     }
   }
 

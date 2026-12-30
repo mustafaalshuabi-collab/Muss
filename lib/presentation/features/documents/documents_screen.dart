@@ -73,9 +73,6 @@ class DocumentsScreen extends ConsumerWidget {
 
   bool get _isSales => _docKind.isSales;
 
-  bool get _isReturn =>
-      _docKind == DocumentKind.creditNote || _docKind == DocumentKind.debitNote;
-
   String _addLabel(AppStrings s) => switch (_docKind) {
     DocumentKind.salesInvoice => s.newSalesInvoice,
     DocumentKind.creditNote => s.salesReturns,

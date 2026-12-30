@@ -19,13 +19,13 @@ class ExtendedService {
     this._ids, {
     required this.journalEngine,
     required this.inventoryService,
-    FinancialStatementService statements = const FinancialStatementService(),
-  }) : _statements = statements;
+    this.statements = const FinancialStatementService(),
+  });
 
   final IdGenerator _ids;
   final JournalEngine journalEngine;
   final InventoryService inventoryService;
-  final FinancialStatementService _statements;
+  final FinancialStatementService statements;
 
   static String _day(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-'
@@ -500,7 +500,7 @@ class ExtendedService {
       whereArgs: <Object?>[
         organizationId,
         accountId,
-        if (periodId != null) periodId,
+        ?periodId,
       ],
       limit: 1,
     );
@@ -657,7 +657,7 @@ class ExtendedService {
     final DateTime start = DateTime.parse(period['start_date'] as String);
     final DateTime end = DateTime.parse(period['end_date'] as String);
     final String currency = organization.functionalCurrency;
-    final IncomeStatement income = await _statements.incomeStatement(
+    final IncomeStatement income = await statements.incomeStatement(
       tx,
       organization.id,
       ReportFilter(fromDate: start, toDate: end, currency: currency),

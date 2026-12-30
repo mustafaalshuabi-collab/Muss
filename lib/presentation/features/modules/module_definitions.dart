@@ -8,11 +8,12 @@ import 'package:muss/core/utils/id.dart';
 import 'package:muss/domain/entities/commerce.dart';
 import 'package:muss/domain/entities/organization.dart';
 import 'package:muss/presentation/features/modules/module_screen.dart';
+import 'package:muss/presentation/features/dashboard/dashboard_workflows.dart';
 import 'package:muss/presentation/features/workflows/workflow_dialogs.dart';
 import 'package:muss/presentation/providers/app_providers.dart';
 import 'package:muss/presentation/widgets/ui_kit.dart';
 
-ModuleField _nameField([String? Function(AppStrings s)? label]) => ModuleField(
+ModuleField _nameField([String Function(AppStrings s)? label]) => ModuleField(
   key: 'name',
   label: label ?? (AppStrings s) => s.name,
   required: true,

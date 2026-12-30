@@ -6,6 +6,7 @@ import 'package:muss/core/errors/failures.dart';
 import 'package:muss/core/l10n/app_localizations.dart';
 import 'package:muss/core/money/money.dart';
 import 'package:muss/core/storage/storage.dart';
+import 'package:muss/domain/entities/commerce.dart';
 import 'package:muss/domain/entities/organization.dart';
 import 'package:muss/presentation/features/dashboard/dashboard_workflows.dart';
 import 'package:muss/presentation/providers/app_providers.dart';
@@ -16,8 +17,6 @@ String _skuLabel(Map<String, Object?> row) =>
 
 String _nameLabel(Map<String, Object?> row) =>
     (row['name'] as String?) ?? (row['id'] as String?) ?? '';
-
-String _todayText() => DateTime.now().toIso8601String().substring(0, 10);
 
 Widget _dateButton(
   BuildContext context,
@@ -1090,13 +1089,11 @@ Future<void> showClosePosSessionDialog(
     showFailure(context, Exception(s.invalidAmount));
     return;
   }
+  final String locale =
+      AppLocalizations.isArabic(Localizations.localeOf(context)) ? 'ar' : 'en';
   try {
     final Storage storage = await ref.read(storageProvider.future);
     final AppUser? user = ref.read(currentUserProvider);
-    final String locale =
-        AppLocalizations.isArabic(Localizations.localeOf(context))
-        ? 'ar'
-        : 'en';
     late Map<String, Object?> closed;
     await storage.transaction((StorageExecutor tx) async {
       closed = await ref

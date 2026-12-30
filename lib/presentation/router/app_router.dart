@@ -437,7 +437,7 @@ GoRouter createAppRouter(Ref ref, {GlobalKey<NavigatorState>? navigatorKey}) {
           ),
           _route(
             AppRoutes.customerPayments,
-            () => const ModuleScreen(definition: customerPaymentsDefinition),
+            () => ModuleScreen(definition: customerPaymentsDefinition),
           ),
           _route(
             AppRoutes.customerStatements,
@@ -448,11 +448,11 @@ GoRouter createAppRouter(Ref ref, {GlobalKey<NavigatorState>? navigatorKey}) {
           _route(AppRoutes.pos, () => const PosScreen()),
           _route(
             AppRoutes.posSessions,
-            () => const ModuleScreen(definition: posSessionsDefinition),
+            () => ModuleScreen(definition: posSessionsDefinition),
           ),
           _route(
             AppRoutes.posDevices,
-            () => const ModuleScreen(definition: posDevicesDefinition),
+            () => ModuleScreen(definition: posDevicesDefinition),
           ),
           _route(AppRoutes.posCashiers, () => const CashierManagementScreen()),
 
@@ -460,32 +460,32 @@ GoRouter createAppRouter(Ref ref, {GlobalKey<NavigatorState>? navigatorKey}) {
           _route(AppRoutes.inventory, () => const InventoryScreen()),
           _route(
             AppRoutes.productCategories,
-            () => const ModuleScreen(definition: categoriesDefinition),
+            () => ModuleScreen(definition: categoriesDefinition),
           ),
           _route(
             AppRoutes.brands,
-            () => const ModuleScreen(definition: brandsDefinition),
+            () => ModuleScreen(definition: brandsDefinition),
           ),
           _route(
             AppRoutes.units,
-            () => const ModuleScreen(definition: unitsDefinition),
+            () => ModuleScreen(definition: unitsDefinition),
           ),
           _route(AppRoutes.warehouses, () => const WarehousesScreen()),
           _route(
             AppRoutes.stockTransfers,
-            () => const ModuleScreen(definition: stockTransfersDefinition),
+            () => ModuleScreen(definition: stockTransfersDefinition),
           ),
           _route(
             AppRoutes.stockAdjustments,
-            () => const ModuleScreen(definition: stockAdjustmentsDefinition),
+            () => ModuleScreen(definition: stockAdjustmentsDefinition),
           ),
           _route(
             AppRoutes.stocktaking,
-            () => const ModuleScreen(definition: stockCountsDefinition),
+            () => ModuleScreen(definition: stockCountsDefinition),
           ),
           _route(
             AppRoutes.stockMovements,
-            () => const ModuleScreen(definition: stockMovementsDefinition),
+            () => ModuleScreen(definition: stockMovementsDefinition),
           ),
           _route(
             AppRoutes.barcodeManagement,
@@ -494,7 +494,7 @@ GoRouter createAppRouter(Ref ref, {GlobalKey<NavigatorState>? navigatorKey}) {
           _route(AppRoutes.lowStock, () => const LowStockScreen()),
           _route(
             AppRoutes.expiryTracking,
-            () => const ModuleScreen(definition: stockLotsDefinition),
+            () => ModuleScreen(definition: stockLotsDefinition),
           ),
 
           // Purchases
@@ -512,7 +512,7 @@ GoRouter createAppRouter(Ref ref, {GlobalKey<NavigatorState>? navigatorKey}) {
           ),
           _route(
             AppRoutes.supplierPayments,
-            () => const ModuleScreen(definition: supplierPaymentsDefinition),
+            () => ModuleScreen(definition: supplierPaymentsDefinition),
           ),
           _route(
             AppRoutes.purchaseOrders,
@@ -520,7 +520,7 @@ GoRouter createAppRouter(Ref ref, {GlobalKey<NavigatorState>? navigatorKey}) {
           ),
           _route(
             AppRoutes.goodsReceipts,
-            () => const ModuleScreen(definition: goodsReceiptsDefinition),
+            () => ModuleScreen(definition: goodsReceiptsDefinition),
           ),
 
           // Finance
@@ -539,15 +539,15 @@ GoRouter createAppRouter(Ref ref, {GlobalKey<NavigatorState>? navigatorKey}) {
           ),
           _route(
             AppRoutes.cashboxes,
-            () => const ModuleScreen(definition: cashboxesDefinition),
+            () => ModuleScreen(definition: cashboxesDefinition),
           ),
           _route(
             AppRoutes.bankAccounts,
-            () => const ModuleScreen(definition: bankAccountsDefinition),
+            () => ModuleScreen(definition: bankAccountsDefinition),
           ),
           _route(
             AppRoutes.financialTransfers,
-            () => const ModuleScreen(definition: financialTransfersDefinition),
+            () => ModuleScreen(definition: financialTransfersDefinition),
           ),
           _route(
             AppRoutes.financeCashFlow,
@@ -585,7 +585,7 @@ GoRouter createAppRouter(Ref ref, {GlobalKey<NavigatorState>? navigatorKey}) {
           ),
           _route(
             AppRoutes.fiscalPeriods,
-            () => const ModuleScreen(definition: fiscalPeriodsDefinition),
+            () => ModuleScreen(definition: fiscalPeriodsDefinition),
           ),
           _route(
             AppRoutes.openingBalances,
@@ -593,7 +593,7 @@ GoRouter createAppRouter(Ref ref, {GlobalKey<NavigatorState>? navigatorKey}) {
           ),
           _route(
             AppRoutes.closingEntries,
-            () => const ModuleScreen(definition: closingEntriesDefinition),
+            () => ModuleScreen(definition: closingEntriesDefinition),
           ),
           _route(AppRoutes.budgets, () => const BudgetsScreen()),
 
@@ -603,32 +603,32 @@ GoRouter createAppRouter(Ref ref, {GlobalKey<NavigatorState>? navigatorKey}) {
           _route(AppRoutes.hrEmployees, () => const EmployeesScreen()),
           _route(
             AppRoutes.hrContracts,
-            () => const ModuleScreen(definition: hrContractsDefinition),
+            () => ModuleScreen(definition: hrContractsDefinition),
           ),
           _route(AppRoutes.hrPayroll, () => const PayrollScreen()),
           _route(
             AppRoutes.salaryTransactions,
-            () => const ModuleScreen(definition: payslipsDefinition),
+            () => ModuleScreen(definition: payslipsDefinition),
           ),
           _route(
             AppRoutes.attendance,
-            () => const ModuleScreen(definition: attendanceDefinition),
+            () => ModuleScreen(definition: attendanceDefinition),
           ),
           _route(
             AppRoutes.leaves,
-            () => const ModuleScreen(definition: leavesDefinition),
+            () => ModuleScreen(definition: leavesDefinition),
           ),
           _route(
             AppRoutes.employeeLoans,
-            () => const ModuleScreen(definition: employeeLoansDefinition),
+            () => ModuleScreen(definition: employeeLoansDefinition),
           ),
           _route(
             AppRoutes.employeeAdvances,
-            () => const ModuleScreen(definition: employeeAdvancesDefinition),
+            () => ModuleScreen(definition: employeeAdvancesDefinition),
           ),
           _route(
             AppRoutes.departments,
-            () => const ModuleScreen(definition: departmentsDefinition),
+            () => ModuleScreen(definition: departmentsDefinition),
           ),
 
           // Reports
@@ -674,18 +674,18 @@ GoRouter createAppRouter(Ref ref, {GlobalKey<NavigatorState>? navigatorKey}) {
           _route(AppRoutes.permissions, () => const PermissionsMatrixScreen()),
           _route(
             AppRoutes.activityLogs,
-            () => const ModuleScreen(definition: auditLogsDefinition),
+            () => ModuleScreen(definition: auditLogsDefinition),
           ),
           _route(
             AppRoutes.loginHistory,
-            () => const ModuleScreen(definition: loginHistoryDefinition),
+            () => ModuleScreen(definition: loginHistoryDefinition),
           ),
 
           // Branches
           _route(AppRoutes.branches, () => const BranchesScreen()),
           _route(
             AppRoutes.branchTransfers,
-            () => const ModuleScreen(definition: branchTransfersDefinition),
+            () => ModuleScreen(definition: branchTransfersDefinition),
           ),
           _route(
             AppRoutes.branchPerformance,

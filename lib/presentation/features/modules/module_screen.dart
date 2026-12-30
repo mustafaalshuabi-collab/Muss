@@ -96,7 +96,7 @@ class ModuleDefinition {
   final String id;
   final String table;
   final String Function(AppStrings s) title;
-  final String? Function(AppStrings s)? subtitle;
+  final String Function(AppStrings s)? subtitle;
   final IconData icon;
   final String titleField;
   final List<ModuleField> fields;
